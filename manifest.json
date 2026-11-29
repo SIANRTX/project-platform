@@ -1,0 +1,13 @@
+{
+  "name": "هم‌کلاس | فضای یادگیری",
+  "short_name": "هم‌کلاس",
+  "description": "آموزش، کلاس زنده و اشتراک ویدئو",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#10131d",
+  "icons": []
+}
