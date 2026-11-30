@@ -1,168 +1,73 @@
 (() => {
-  "use strict";
-  const $ = (s, root = document) => root.querySelector(s);
-  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const content = $(".content");
-  if (!content) return;
-
-  const homeMarkup = content.innerHTML;
-  const labels = {
-    home: "خانه", explore: "کشف ویدئوها", classes: "کلاس‌های من",
-    live: "کلاس‌های زنده", people: "افراد و مدرس‌ها",
-    wallet: "کیف پول", profile: "پروفایل من"
-  };
-  let currentView = "home";
-  let searchTerm = "";
-
-  const toast = (message) => {
-    const el = $("#toast");
-    if (!el) return;
-    el.textContent = message;
-    el.classList.add("show");
-    clearTimeout(window.__hamkelasToast);
-    window.__hamkelasToast = setTimeout(() => el.classList.remove("show"), 2800);
-  };
-  const info = (title, message) => {
-    $("#infoTitle").textContent = title;
-    $("#infoText").textContent = message;
-    $("#infoDialog").showModal();
-  };
-  const escapeHTML = (value) => String(value).replace(/[&<>"']/g, ch => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[ch]);
-
-  const page = (title, subtitle, body) => `
-    <div class="welcome-row">
-      <div><div class="eyebrow"><span class="spark">✦</span> فضای رشد و یادگیری تو</div>
-      <h1>${title}</h1><p class="muted">${subtitle}</p></div>
-      <button class="primary-btn" data-action="home">⌂ بازگشت به خانه</button>
-    </div>
-    ${body}
-    <footer>© ۲۰۲۶ هم‌کلاس · نسخه اولیه نمایشی <span>ساخته‌شده برای یادگیری بهتر</span></footer>`;
-
-  const emptyCard = (icon, title, desc, action, label) => `
-    <article class="stat-card" style="display:block;padding:20px">
-      <span class="stat-icon purple">${icon}</span><h3 style="font-size:14px;margin:12px 0 6px">${title}</h3>
-      <p class="muted" style="line-height:2">${desc}</p>
-      <button class="outline-btn" data-action="${action}" style="margin-top:12px">${label}</button>
-    </article>`;
-
-  const views = {
-    explore: () => page("کشف ویدئوها", "ویدئوها و موضوعات مورد علاقه‌ات را پیدا کن", `
-      <div class="section-heading"><div><h2>جست‌وجوی محتوا</h2><p>عنوان ویدئو یا موضوع را بنویس</p></div></div>
-      <input id="contentSearch" type="search" value="${escapeHTML(searchTerm)}" placeholder="مثلاً آموزش ریاضی، برنامه‌نویسی..." style="width:100%;padding:13px;border:1px solid #e8e9f0;border-radius:12px;background:white;margin-bottom:16px">
-      <div class="category-grid">
-        ${["آموزش و درس","کسب‌وکار","فناوری","هنر و خلاقیت","زبان"].map((x,i)=>`<button class="category-card" data-filter="${x}"><span class="cat-icon cat-violet">${["▤","▥","⌘","✧","文"][i]}</span><b>${x}</b><small>نمایش محتوای این موضوع</small></button>`).join("")}
-      </div>
-      <div class="section-heading"><div><h2 id="exploreResultTitle">محتوای پیشنهادی</h2><p>نمونه‌های نمایشی تا زمان اتصال سامانه انتشار</p></div></div>
-      <div class="video-grid">
-        <article class="video-card"><div class="video-thumb thumb-one"><span class="play">▶</span><span class="thumb-label">آموزش</span></div><div class="video-info"><span class="avatar avatar-sm avatar-purple">م</span><div><b>چطور بهتر و عمیق‌تر یاد بگیریم؟</b><small>مدرس هم‌کلاس · نمونه نمایشی</small></div><button class="dots" data-action="video">•••</button></div></article>
-        <article class="video-card"><div class="video-thumb thumb-two"><span class="play">▶</span><span class="thumb-label">فناوری</span></div><div class="video-info"><span class="avatar avatar-sm avatar-blue">ر</span><div><b>شروع برنامه‌نویسی از صفر</b><small>آکادمی نمونه · نمونه نمایشی</small></div><button class="dots" data-action="video">•••</button></div></article>
-        <article class="video-card"><div class="video-thumb thumb-three"><span class="play">▶</span><span class="thumb-label">مهارت</span></div><div class="video-info"><span class="avatar avatar-sm avatar-orange">آ</span><div><b>مدیریت زمان برای روزهای شلوغ</b><small>آموزش‌یار · نمونه نمایشی</small></div><button class="dots" data-action="video">•••</button></div></article>
-      </div>`),
-    classes: () => page("کلاس‌های من", "دوره‌ها و کلاس‌هایی که در آن‌ها شرکت می‌کنی", `
-      <div class="stats-grid">${emptyCard("▣","هنوز کلاسی نداری","بعد از ثبت‌نام در یک دوره، کلاس‌هایت اینجا نمایش داده می‌شوند.","explore","کشف دوره‌ها")}</div>
-      <div class="bottom-banner"><div><span class="banner-icon">✦</span><div><b>مدرس هستی؟</b><p>می‌توانی در نسخه‌های بعدی دوره آموزشی خودت را بسازی.</p></div></div><button class="outline-btn" data-action="create">ایجاد محتوا</button></div>`),
-    live: () => page("کلاس‌های زنده", "اتاق‌های آموزشی زنده", `
-      <div class="bottom-banner"><div><span class="banner-icon">◉</span><div><b>هنوز کلاس زنده‌ای در دسترس نیست</b><p>اتصال صوت و تصویر و ساخت اتاق زنده به راه‌اندازی سرور و سرویس رسانه نیاز دارد.</p></div></div><button class="outline-btn" data-action="create-live">ساخت کلاس</button></div>`),
-    people: () => page("افراد و مدرس‌ها", "جامعه یادگیرنده‌ها و آموزگارها", `
-      <div class="stats-grid">${emptyCard("♧","فهرست مدرس‌ها","با فعال شدن حساب‌های واقعی، مدرس‌ها و پروفایل عمومی آن‌ها اینجا نمایش داده می‌شود.","login","ساخت حساب نمایشی")}</div>`),
-    wallet: () => page("کیف پول", "مدیریت اعتبار و تراکنش‌ها", `
-      <div class="stats-grid">${emptyCard("▤","موجودی نمایشی","۰ تومان · پرداخت و برداشت واقعی هنوز فعال نیست و به درگاه امن و سرور نیاز دارد.","about","اطلاعات بیشتر")}</div>`),
-    profile: () => page("پروفایل من", "اطلاعات حساب نمایشی تو", `
-      <div class="stats-grid">
-        <article class="stat-card" style="grid-column:1/-1;display:flex;gap:16px;align-items:center;padding:22px">
-          <span class="avatar avatar-purple" style="width:58px;height:58px;font-size:22px">س</span>
-          <div><strong id="profileName" style="font-size:17px">سینا دورقی</strong><small style="display:block">حساب شخصی · نسخه نمایشی</small></div>
-        </article>
-        ${emptyCard("✎","ویرایش اطلاعات","نام نمایشی را می‌توانی با فرم ورود/ثبت‌نام تغییر بدهی.","login","ویرایش نام نمایشی")}
-      </div>`)
-  };
-
-  function setView(view, updateHash = true) {
-    if (!labels[view]) view = "home";
-    currentView = view;
-    $$(".nav-item").forEach(btn => {
-      const active = btn.dataset.view === view;
-      btn.classList.toggle("active", active);
-      if (active) btn.setAttribute("aria-current", "page");
-      else btn.removeAttribute("aria-current");
-    });
-    $("#pageTitle").textContent = labels[view];
-    content.innerHTML = view === "home" ? homeMarkup : views[view]();
-    $("#sidebar").classList.remove("open");
-    if (updateHash && location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
-    if (view === "explore") {
-      const search = $("#contentSearch");
-      if (search) search.addEventListener("input", () => {
-        searchTerm = search.value;
-        $("#exploreResultTitle").textContent = searchTerm ? "نتایج جست‌وجو برای: " + searchTerm : "محتوای پیشنهادی";
-      });
-    }
-  }
-
-  function openAuth() { $("#authDialog").showModal(); }
-  function handleAction(action) {
-    switch (action) {
-      case "home": setView("home"); break;
-      case "explore": setView("explore"); break;
-      case "live": case "create-live": setView("live"); break;
-      case "login": openAuth(); break;
-      case "create": info("ایجاد محتوای جدید", "در این مرحله فقط ظاهر و مسیر این بخش آماده شده است. بارگذاری و انتشار واقعی ویدئو پس از ساخت سرور و فضای ذخیره‌سازی فعال می‌شود."); break;
-      case "search": setView("explore"); setTimeout(() => $("#contentSearch")?.focus(), 0); break;
-      case "notifications": info("اعلان‌ها", "فعلاً اعلان جدیدی نداری. اعلان‌های واقعی پس از راه‌اندازی حساب و سرور اضافه می‌شوند."); break;
-      case "about": info("هم‌کلاس چیست؟", "فضایی برای آموزش، کلاس زنده، ویدئو و ارتباط بین یادگیرنده‌ها و مدرس‌ها. این نسخه، نمونه اولیه رابط کاربری است."); break;
-      case "video": info("ویدئوی نمایشی", "پخش ویدئو در این نسخه هنوز به فایل ویدئویی واقعی متصل نشده است."); break;
-      default: break;
-    }
-  }
-
-  document.addEventListener("click", event => {
-    const nav = event.target.closest("[data-view]");
-    if (nav) { event.preventDefault(); setView(nav.dataset.view); return; }
-    const action = event.target.closest("[data-action]");
-    if (action) { event.preventDefault(); handleAction(action.dataset.action); return; }
-    const category = event.target.closest("[data-category], [data-filter]");
-    if (category) {
-      const value = category.dataset.category || category.dataset.filter;
-      searchTerm = value;
-      setView("explore");
-      const search = $("#contentSearch");
-      if (search) { search.value = value; $("#exploreResultTitle").textContent = "محتوای موضوع «" + value + "»"; }
-      return;
-    }
-    if (event.target.closest(".play")) info("پخش ویدئو", "این ویدئو در حال حاضر تصویر نمایشی دارد و فایل پخش واقعی هنوز اضافه نشده است.");
-  });
-
-  $("#menuBtn")?.addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-  $("#authForm")?.addEventListener("submit", event => {
-    event.preventDefault();
-    const name = $("#displayName").value.trim();
-    const type = $("#accountType").selectedOptions[0].textContent;
-    if (!name) { toast("لطفاً نام نمایشی را وارد کن."); return; }
-    localStorage.setItem("hamkelas_demo_name", name);
-    localStorage.setItem("hamkelas_demo_type", type);
-    $("#welcomeTitle") && ($("#welcomeTitle").textContent = "سلام " + name + "، خوش اومدی 👋");
-    $(".user-mini b") && ($(".user-mini b").textContent = name);
-    $(".user-mini small") && ($(".user-mini small").textContent = type);
-    $("#authDialog").close();
-    toast("پروفایل نمایشی ذخیره شد؛ هنوز حساب واقعی سروری نیست.");
-  });
-
-  const savedName = localStorage.getItem("hamkelas_demo_name");
-  const savedType = localStorage.getItem("hamkelas_demo_type");
-  if (savedName) {
-    $("#welcomeTitle").textContent = "سلام " + savedName + "، خوش اومدی 👋";
-    $(".user-mini b").textContent = savedName;
-    $(".user-mini small").textContent = savedType || "حساب شخصی";
-  }
-
-  // Always start at Home; an old profile hash or cached route must not trap the user there.
-  const initial = location.hash.slice(1);
-  setView("home", false);
-  if (initial !== "home") history.replaceState(null, "", location.pathname + location.search + "#home");
-
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-  }
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY="hamkelas_demo_v2";
+const initial={user:null,contents:[
+{id:1,title:"چطور بهتر و عمیق‌تر یاد بگیریم؟",category:"آموزش و درس",description:"چند روش ساده برای یادگیری بهتر و ماندگارتر.",author:"مدرس هم‌کلاس",views:0,likes:0},
+{id:2,title:"شروع برنامه‌نویسی از صفر",category:"فناوری",description:"نقشه راه شروع برنامه‌نویسی برای مبتدی‌ها.",author:"آکادمی نمونه",views:0,likes:0},
+{id:3,title:"مدیریت زمان برای روزهای شلوغ",category:"مهارت",description:"راهکارهای ساده برای برنامه‌ریزی روزانه.",author:"آموزش‌یار",views:0,likes:0}
+],courses:[],rooms:[],following:[],notifications:[],wallet:[],learningMinutes:0};
+let state;
+try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
+const toast=m=>{let t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(window.__hkToast);window.__hkToast=setTimeout(()=>t.classList.remove("show"),2600)};
+const modal=(title,body)=>{let d=$("#infoDialog");$("#infoTitle").textContent=title;$("#infoText").innerHTML=body;d.showModal()};
+const name=()=>state.user?.name||"کاربر مهمان";
+const cats=["آموزش و درس","کسب‌وکار","فناوری","هنر و خلاقیت","زبان","مهارت","سایر"];
+const nav={home:"خانه",explore:"کشف ویدئوها",classes:"کلاس‌های من",live:"کلاس‌های زنده",people:"افراد و مدرس‌ها",wallet:"کیف پول",profile:"پروفایل من"};
+const content=$(".content");
+const homeMarkup=content.innerHTML;
+let view="home",query="",category="همه";
+const balance=()=>state.wallet.reduce((a,x)=>a+(x.kind==="deposit"?x.amount:-x.amount),0);
+const page=(title,sub,body)=>`<div class="welcome-row"><div><div class="eyebrow">✦ فضای رشد و یادگیری تو</div><h1>${title}</h1><p class="muted">${sub}</p></div><button class="primary-btn" data-action="home">⌂ خانه</button></div>${body}<footer>© ۲۰۲۶ هم‌کلاس · نسخه آزمایشی تعاملی</footer>`;
+const btn=(a,t,cls="outline-btn")=>`<button class="${cls}" data-action="${a}">${t}</button>`;
+const card=(title,desc,action,label,icon="✦")=>`<article class="stat-card" style="display:block;padding:20px"><span class="stat-icon purple">${icon}</span><h3 style="font-size:14px;margin:12px 0 6px">${title}</h3><p class="muted" style="line-height:2">${desc}</p>${btn(action,label)}</article>`;
+function videoCards(items){return items.length?'<div class="video-grid">'+items.map(v=>`<article class="video-card"><button class="video-thumb thumb-one" style="width:100%;border:0" data-video="${v.id}"><span class="play">▶</span><span class="thumb-label">${esc(v.category)}</span></button><div class="video-info"><span class="avatar avatar-sm avatar-purple">${esc((v.author||"م")[0])}</span><div><b>${esc(v.title)}</b><small>${esc(v.author)} · ${Number(v.views||0).toLocaleString("fa-IR")} بازدید · ${Number(v.likes||0).toLocaleString("fa-IR")} پسند</small></div><button class="dots" data-video-menu="${v.id}">•••</button></div></article>`).join("")+'</div>':'<div class="bottom-banner"><div><b>محتوایی پیدا نشد</b><p>عبارت جست‌وجو یا دسته‌بندی دیگری را امتحان کن.</p></div></div>'}
+const views={
+explore:()=>page("کشف ویدئوها","جست‌وجو و پیدا کردن محتوای آموزشی",`<input id="contentSearch" type="search" value="${esc(query)}" placeholder="جست‌وجوی عنوان، موضوع یا مدرس..." style="width:100%;padding:13px;border:1px solid #e8e9f0;border-radius:12px;background:white;margin-bottom:14px"><div class="category-grid" style="margin-bottom:18px"><button class="category-card" data-cat="همه"><b>همه موضوعات</b></button>${cats.map(c=>`<button class="category-card" data-cat="${c}"><b>${c}</b></button>`).join("")}</div><div class="section-heading"><div><h2>ویدئوها</h2><p>${category==="همه"?"تمام محتواها":"دسته: "+esc(category)}</p></div>${btn("create","＋ انتشار محتوا","primary-btn")}</div><div id="videoResults">${videoCards(filtered())}</div>`),
+classes:()=>page("کلاس‌های من","دوره‌هایی که به آن‌ها پیوسته‌ای",state.courses.length?'<div class="category-grid">'+state.courses.map(id=>{let v=state.contents.find(x=>x.id===id);return v?`<article class="category-card"><b>${esc(v.title)}</b><small>${esc(v.category)}</small><button class="outline-btn" data-video="${id}">مشاهده دوره</button><button class="text-button" data-leave="${id}">لغو ثبت‌نام</button></article>`:""}).join("")+'</div>':card("هنوز عضو دوره‌ای نیستی","از بخش کشف ویدئوها یک محتوای آموزشی انتخاب کن و به دوره‌ات اضافه کن.","explore","کشف محتوا","▣")),
+live:()=>page("کلاس‌های زنده","اتاق‌های آزمایشی قابل ساخت و ورود",`<div class="bottom-banner"><div><b>اتاق آموزشی خودت را بساز</b><p>این اتاق‌ها شبیه‌سازی محلی هستند؛ تماس صوتی و تصویری واقعی ندارند.</p></div>${btn("create-room","＋ ساخت اتاق","primary-btn")}</div><div class="section-heading"><div><h2>اتاق‌های موجود</h2><p>اتاق‌های ایجادشده در همین مرورگر</p></div></div><div class="category-grid">${state.rooms.length?state.rooms.map(r=>`<article class="category-card"><span class="cat-icon cat-green">◉</span><b>${esc(r.title)}</b><small>مدرس: ${esc(r.host)} · کد: ${r.code}</small><button class="outline-btn" data-room="${r.code}">ورود به اتاق</button></article>`).join(""):'<p class="muted">هنوز اتاقی ساخته نشده است.</p>'}</div>`),
+people:()=>page("افراد و مدرس‌ها","مدرس‌های نمونه و دنبال‌کردن آن‌ها",`<div class="category-grid">${["مدرس هم‌کلاس","آکادمی نمونه","آموزش‌یار","مدرس فناوری","هنرآموز"].map((p,i)=>`<article class="category-card"><span class="avatar avatar-purple">${p[0]}</span><b>${p}</b><small>مدرس نمونه · ${i+3} دوره</small><button class="outline-btn" data-follow="${p}">${state.following.includes(p)?"دنبال می‌کنی":"＋ دنبال کردن"}</button></article>`).join("")}</div>`),
+wallet:()=>page("کیف پول","کیف پول آزمایشی؛ بدون اتصال به پول واقعی",`<div class="stat-card" style="display:block;padding:22px"><small>موجودی آزمایشی</small><strong style="font-size:24px">${money(balance())}</strong><div style="display:flex;gap:8px;margin-top:15px;flex-wrap:wrap">${btn("deposit","＋ افزایش اعتبار","primary-btn")}${btn("spend","− ثبت هزینه")}</div></div><div class="section-heading"><div><h2>تراکنش‌ها</h2><p>اطلاعات فقط روی همین مرورگر ذخیره می‌شود</p></div></div><div class="category-grid">${state.wallet.length?state.wallet.slice().reverse().map(x=>`<article class="category-card"><b>${x.kind==="deposit"?"افزایش اعتبار":"هزینه آزمایشی"}</b><small>${money(x.amount)} · ${esc(x.note)}</small><small>${new Date(x.date).toLocaleDateString("fa-IR")}</small></article>`).join(""):'<p class="muted">هنوز تراکنشی ثبت نشده است.</p>'}</div>`),
+profile:()=>page("پروفایل من","اطلاعات حساب آزمایشی",`<div class="stat-card" style="display:block;padding:22px"><span class="avatar avatar-purple" style="width:58px;height:58px;font-size:22px">${esc(name()[0])}</span><h2>${esc(name())}</h2><p class="muted">${esc(state.user?.type||"حساب مهمان")} · ${esc(state.user?.email||"بدون ایمیل")}</p>${btn("edit-profile","ویرایش پروفایل","primary-btn")} ${btn("logout","خروج از حساب")}</div><div class="stats-grid"><article class="stat-card"><div><small>دوره‌های من</small><strong>${state.courses.length}</strong></div></article><article class="stat-card"><div><small>محتوای منتشرشده</small><strong>${state.contents.filter(x=>x.owner).length}</strong></div></article><article class="stat-card"><div><small>دنبال‌شوندگان</small><strong>${state.following.length}</strong></div></article></div>`),
+};
+function filtered(){return state.contents.filter(v=>(category==="همه"||v.category===category)&&(!query||[v.title,v.description,v.author,v.category].join(" ").toLowerCase().includes(query.toLowerCase())))}
+function updateHome(){if(view!=="home")return;let n=state.user?.name;$("#welcomeTitle").textContent=n?"سلام "+n+"، خوش اومدی 👋":"سلام، خوش اومدی 👋";$(".user-mini b").textContent=n||"کاربر مهمان";$(".user-mini small").textContent=state.user?.type||"حساب مهمان";$(".user-mini .avatar").textContent=n?n[0]:"؟";const stats=$$(".stat-card");if(stats.length>=4){stats[0].querySelector("strong").innerHTML=state.courses.length+' <em>دوره</em>';stats[1].querySelector("strong").innerHTML=Math.floor(state.learningMinutes/60)+' <em>ساعت</em>';stats[2].querySelector("strong").innerHTML=state.following.length+' <em>نفر</em>';stats[3].querySelector("strong").innerHTML=money(balance())}}
+function setView(v){if(!nav[v])v="home";view=v;$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#pageTitle").textContent=nav[v];content.innerHTML=v==="home"?homeMarkup:views[v]();$("#sidebar").classList.remove("open");history.replaceState(null,"","#"+v);updateHome();if(v==="explore"){$("#contentSearch").addEventListener("input",e=>{query=e.target.value;$("#videoResults").innerHTML=videoCards(filtered())})}}
+function needUser(){if(!state.user){openAuth();return false}return true}
+function openAuth(edit=false){$("#displayName").value=state.user?.name||"";$("#email").value=state.user?.email||"";$("#accountType").value=state.user?.typeValue||"personal";$("#authDialog").dataset.edit=edit?"1":"0";$("#authDialog").showModal()}
+function formDialog(title,fields,submit){modal(title,`<form id="dynamicForm">${fields}<button class="primary-btn full" type="submit">ذخیره و ادامه</button></form>`);$("#dynamicForm").addEventListener("submit",e=>{e.preventDefault();let fd=new FormData(e.currentTarget);submit(fd);$("#infoDialog").close()})}
+function createContent(){if(!needUser())return;formDialog("انتشار محتوای جدید",`<label class="field-label">عنوان محتوا</label><input name="title" required maxlength="90" placeholder="عنوان ویدئو یا درس"><label class="field-label">دسته‌بندی</label><select name="category">${cats.map(c=>`<option>${c}</option>`).join("")}</select><label class="field-label">توضیحات</label><textarea name="description" rows="4" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:9px" placeholder="درباره محتوا بنویس..."></textarea><label class="field-label">انتخاب ویدئو (اختیاری)</label><input name="file" type="file" accept="video/*"><small class="form-note">نسخه آزمایشی: اطلاعات ویدئو ذخیره می‌شود؛ بارگذاری دائمی فایل به سرور نیاز دارد.</small>`,fd=>{let f=fd.get("file");state.contents.unshift({id:Date.now(),title:fd.get("title"),category:fd.get("category"),description:fd.get("description"),author:name(),views:0,likes:0,owner:true,fileName:f?.name||""});save();setView("explore");toast("محتوا با موفقیت در دموی محلی منتشر شد.")})}
+function action(a){
+switch(a){
+case"home":setView("home");break;case"explore":setView("explore");break;case"live":case"create-live":setView("live");break;
+case"login":openAuth();break;case"search":setView("explore");setTimeout(()=>$("#contentSearch")?.focus(),0);break;
+case"create":createContent();break;
+case"notifications":modal("اعلان‌ها",state.notifications.length?state.notifications.map(x=>`<p>${esc(x)}</p>`).join(""):"<p>اعلان تازه‌ای نداری.</p>");break;
+case"about":modal("درباره هم‌کلاس","هم‌کلاس یک محیط آزمایشی برای یادگیری، انتشار محتوا و تعامل آموزشی است. اطلاعات نسخه فعلی در مرورگر ذخیره می‌شود.");break;
+case"create-room":if(!needUser())break;formDialog("ساخت کلاس آزمایشی",'<label class="field-label">عنوان کلاس</label><input name="title" required maxlength="70" placeholder="مثلاً رفع اشکال حسابان"><label class="field-label">توضیحات</label><input name="desc" placeholder="موضوع کلاس">',fd=>{let code=Math.random().toString(36).slice(2,7).toUpperCase();state.rooms.push({title:fd.get("title"),desc:fd.get("desc"),host:name(),code,members:[name()]});state.notifications.push("اتاق جدید «"+fd.get("title")+"» ساخته شد.");save();setView("live");toast("اتاق ساخته شد؛ کد ورود: "+code) });break;
+case"deposit":case"spend":formDialog(a==="deposit"?"افزایش اعتبار آزمایشی":"ثبت هزینه آزمایشی",'<label class="field-label">مبلغ (تومان)</label><input name="amount" type="number" min="1" max="100000000" required><label class="field-label">شرح</label><input name="note" placeholder="شرح تراکنش">',fd=>{let amount=Number(fd.get("amount"));if(a==="spend"&&amount>balance()){toast("موجودی آزمایشی کافی نیست.");return}state.wallet.push({kind:a==="deposit"?"deposit":"spend",amount,note:fd.get("note")||"تراکنش آزمایشی",date:Date.now()});save();setView("wallet");toast("تراکنش آزمایشی ثبت شد.")});break;
+case"edit-profile":openAuth(true);break;
+case"logout":state.user=null;save();setView("home");toast("از حساب آزمایشی خارج شدی.");break;
+default:break;
+}}
+document.addEventListener("click",e=>{
+let n=e.target.closest("[data-view]");if(n){e.preventDefault();setView(n.dataset.view);return}
+let a=e.target.closest("[data-action]");if(a){e.preventDefault();action(a.dataset.action);return}
+let c=e.target.closest("[data-category],[data-cat]");if(c){category=c.dataset.category||c.dataset.cat;query="";setView("explore");return}
+let f=e.target.closest("[data-follow]");if(f){let p=f.dataset.follow;state.following=state.following.includes(p)?state.following.filter(x=>x!==p):[...state.following,p];save();setView("people");toast(state.following.includes(p)?"دنبال شد.":"لغو دنبال‌کردن انجام شد.");return}
+let leave=e.target.closest("[data-leave]");if(leave){state.courses=state.courses.filter(x=>x!==Number(leave.dataset.leave));save();setView("classes");toast("از دوره خارج شدی.");return}
+let v=e.target.closest("[data-video]");if(v){let item=state.contents.find(x=>x.id===Number(v.dataset.video));if(!item)return;item.views++;state.learningMinutes+=5;save();modal(item.title,`<p>${esc(item.description||"بدون توضیحات")}</p><p class="muted">مدرس: ${esc(item.author)} · ${esc(item.category)}</p><p>این صفحه پخش آزمایشی محتواست. فایل واقعی فقط در صورت اتصال ویدئو قابل پخش است.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary-btn" data-like="${item.id}">♡ پسندیدن (${item.likes})</button><button class="outline-btn" data-enroll="${item.id}">${state.courses.includes(item.id)?"عضو دوره هستی":"＋ افزودن به کلاس‌های من"}</button></div>`);return}
+let like=e.target.closest("[data-like]");if(like){let item=state.contents.find(x=>x.id===Number(like.dataset.like));item.likes++;save();modal("ثبت شد","این محتوا را پسندیدی. تعداد پسندها: "+item.likes);return}
+let en=e.target.closest("[data-enroll]");if(en){let id=Number(en.dataset.enroll);if(!state.courses.includes(id))state.courses.push(id);save();$("#infoDialog").close();toast("به دوره اضافه شد.");return}
+let room=e.target.closest("[data-room]");if(room){let r=state.rooms.find(x=>x.code===room.dataset.room);if(r){if(!r.members.includes(name()))r.members.push(name());save();modal("اتاق: "+r.title,`<p>مدرس: ${esc(r.host)}</p><p>اعضای حاضر: ${r.members.map(esc).join("، ")}</p><p>کد اتاق: ${r.code}</p><p class="muted">اتاق آزمایشی است؛ صدا و تصویر زنده فعال نیست.</p>`)}return}
+let vm=e.target.closest("[data-video-menu]");if(vm){let item=state.contents.find(x=>x.id===Number(vm.dataset.videoMenu));modal("مدیریت محتوا",`<p>${esc(item.title)}</p><button class="outline-btn" data-delete="${item.id}">حذف از دموی من</button>`);return}
+let del=e.target.closest("[data-delete]");if(del){state.contents=state.contents.filter(x=>x.id!==Number(del.dataset.delete)||!x.owner);save();$("#infoDialog").close();setView("explore");toast("محتوای متعلق به تو حذف شد.");return}
+});
+$("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+$("#authForm").addEventListener("submit",e=>{e.preventDefault();let n=$("#displayName").value.trim();if(!n){toast("نام نمایشی را وارد کن.");return}state.user={name:n,email:$("#email").value.trim(),type:$("#accountType").selectedOptions[0].textContent,typeValue:$("#accountType").value};save();$("#authDialog").close();updateHome();if(view==="profile")setView("profile");toast("پروفایل آزمایشی ذخیره شد.")});
+const init=location.hash.slice(1);setView("home");updateHome();
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
