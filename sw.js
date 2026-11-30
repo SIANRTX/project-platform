@@ -1,4 +1,4 @@
-const CACHE = "hamkelas-shell-v2";
+const CACHE = "hamkelas-shell-v3";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
