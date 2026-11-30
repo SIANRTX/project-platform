@@ -159,7 +159,7 @@
 
   // Always start at Home; an old profile hash or cached route must not trap the user there.
   const initial = location.hash.slice(1);
-  setView(initial === "home" || !labels[initial] ? "home" : initial, false);
+  setView("home", false);
   if (initial !== "home") history.replaceState(null, "", location.pathname + location.search + "#home");
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
