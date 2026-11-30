@@ -54,6 +54,7 @@ case"logout":state.user=null;save();setView("home");toast("از حساب آزم�
 default:break;
 }}
 document.addEventListener("click",e=>{
+if(e.target.closest("[data-close-dialog]")){$("#infoDialog").close();return}
 let n=e.target.closest("[data-view]");if(n){e.preventDefault();setView(n.dataset.view);return}
 let a=e.target.closest("[data-action]");if(a){e.preventDefault();action(a.dataset.action);return}
 let c=e.target.closest("[data-category],[data-cat]");if(c){category=c.dataset.category||c.dataset.cat;query="";setView("explore");return}
