@@ -110,3 +110,17 @@
 .reel-media video{pointer-events:auto}
 @media(max-width:800px){.top-profile{left:8px;width:39px;height:39px}.top-actions{margin-left:48px}.auth-page{grid-template-columns:1fr;min-height:0}.auth-art{padding:24px 24px 18px;min-height:170px}.auth-art h2{font-size:21px;line-height:1.5}.auth-art p{font-size:10px;margin:3px 0}.auth-logo{width:40px;height:40px;margin-bottom:10px}.auth-art-orbit{width:100px;height:100px;bottom:10%;left:8%}.auth-panel{padding:25px 20px 30px}.topbar{padding-left:12px}}
 @media(max-width:480px){.auth-art{min-height:150px;padding:18px}.auth-panel{padding:22px 16px}.auth-panel h2{font-size:19px}.top-profile{left:5px}.top-actions{margin-left:42px}.upload-type-tabs{gap:5px}.upload-type-tabs .feed-tab{padding:8px 9px;font-size:9px}}
+
+/* Final layout refinements */
+.content:has(.auth-page)>.welcome-row .outline-btn{display:none}
+body:has(.auth-page) .mobile-tabbar{display:none}
+body:has(.auth-page) .top-profile{display:none!important}
+.publish-shortcuts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.publish-shortcuts .outline-btn{padding:8px 12px}
+.upload-type-tabs{border-bottom:1px solid var(--line);padding-bottom:13px}
+.upload-type-tabs .feed-tab{cursor:pointer}
+.auth-page{width:100%}
+.auth-panel .field-label{margin-top:14px}
+.user-mini{cursor:pointer;border-radius:10px}
+.user-mini:hover{background:#faf9ff}
+@media(max-width:800px){.publish-shortcuts{width:100%;margin-top:8px}.publish-shortcuts button{flex:1}.auth-page{border-radius:16px}.auth-art{min-height:145px}}
