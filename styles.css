@@ -237,3 +237,7 @@ body:has(#reelsFeed) .reel-actions button{min-width:42px}
  .hk-control-settings{gap:4px}
  .hk-icon-btn{min-width:31px;height:32px;padding:0 5px}
 }
+
+/* Audio controls */
+.reel-sound-btn{position:absolute;top:14px;left:14px;z-index:5;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#171321b8;color:#fff;font-size:19px;display:grid;place-items:center;backdrop-filter:blur(8px);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reel-sound-btn:active{transform:scale(.94)}
