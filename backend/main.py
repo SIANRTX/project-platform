@@ -265,7 +265,7 @@ async def create_post(
                 target.write(chunk)
         if size == 0:
             raise HTTPException(400, "فایل خالی است.")
-        key = f"{uuid.uuid4().hex}{Path(file.filename or "").suffix[:12]}"
+        key = f"{uuid.uuid4().hex}{Path(file.filename or '').suffix[:12]}"
         media_url = save_media(file, key, temp_path)
     finally:
         temp_path.unlink(missing_ok=True)
