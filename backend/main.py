@@ -1,0 +1,323 @@
+from __future__ import annotations
+
+import os
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Optional
+
+import boto3
+import jwt
+from botocore.exceptions import BotoCoreError, ClientError
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pwdlib import PasswordHash
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, func, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+
+APP_DIR = Path(__file__).resolve().parent
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{APP_DIR / 'hamkelas.db'}")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://") and "+psycopg" not in DATABASE_URL:
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {})
+SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+if not SECRET_KEY and os.getenv("ENVIRONMENT") == "production":
+    raise RuntimeError("SECRET_KEY must be configured in production")
+SECRET_KEY = SECRET_KEY or "dev-only-change-this-secret-before-deploy"
+TOKEN_MINUTES = int(os.getenv("TOKEN_MINUTES", "10080"))
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(APP_DIR / "uploads")))
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(500 * 1024 * 1024)))
+ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "*").split(",") if x.strip()]
+
+S3_BUCKET = os.getenv("S3_BUCKET", "")
+S3_PUBLIC_BASE_URL = os.getenv("S3_PUBLIC_BASE_URL", "").rstrip("/")
+s3 = None
+if S3_BUCKET:
+    s3 = boto3.client(
+        "s3",
+        endpoint_url=os.getenv("S3_ENDPOINT_URL") or None,
+        aws_access_key_id=os.getenv("S3_ACCESS_KEY") or None,
+        aws_secret_access_key=os.getenv("S3_SECRET_KEY") or None,
+        region_name=os.getenv("S3_REGION") or None,
+    )
+
+password_hash = PasswordHash.recommended()
+bearer = HTTPBearer(auto_error=False)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(60))
+    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    account_type: Mapped[str] = mapped_column(String(30), default="personal")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    posts: Mapped[list["Post"]] = relationship(back_populates="owner")
+
+
+class Post(Base):
+    __tablename__ = "posts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(12), index=True)
+    title: Mapped[str] = mapped_column(String(100))
+    description: Mapped[str] = mapped_column(Text, default="")
+    category: Mapped[str] = mapped_column(String(60), default="سایر")
+    visibility: Mapped[str] = mapped_column(String(12), default="public", index=True)
+    media_key: Mapped[str] = mapped_column(String(500))
+    media_url: Mapped[str] = mapped_column(String(1000))
+    mime_type: Mapped[str] = mapped_column(String(120))
+    file_name: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+    owner: Mapped[User] = relationship(back_populates="posts")
+    likes: Mapped[list["Like"]] = relationship(back_populates="post", cascade="all, delete-orphan")
+
+
+class Like(Base):
+    __tablename__ = "likes"
+    __table_args__ = (UniqueConstraint("post_id", "user_id", name="uq_like_post_user"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    post: Mapped[Post] = relationship(back_populates="likes")
+
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="Hamkelas API", version="0.3.0", description="Python API for the Hamkelas learning and video platform")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS if ALLOWED_ORIGINS != ["*"] else ["*"],
+    allow_credentials=ALLOWED_ORIGINS != ["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def issue_token(user: User) -> str:
+    now = datetime.now(timezone.utc)
+    return jwt.encode({"sub": str(user.id), "iat": now, "exp": now + timedelta(minutes=TOKEN_MINUTES)}, SECRET_KEY, algorithm="HS256")
+
+
+def current_user(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> User:
+    if not credentials:
+        raise HTTPException(status_code=401, detail="برای این کار وارد حساب شو.")
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
+        user_id = int(payload["sub"])
+    except (jwt.InvalidTokenError, KeyError, ValueError):
+        raise HTTPException(status_code=401, detail="نشست معتبر نیست؛ دوباره وارد شو.")
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=401, detail="حساب کاربری پیدا نشد.")
+    return user
+
+
+def user_json(user: User) -> dict:
+    return {"id": user.id, "name": user.name, "email": user.email, "type": user.account_type}
+
+
+def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
+    return {
+        "id": post.id,
+        "kind": post.kind,
+        "title": post.title,
+        "description": post.description,
+        "category": post.category,
+        "visibility": post.visibility,
+        "author": post.owner.name,
+        "owner_id": post.owner_id,
+        "likes": len(post.likes),
+        "liked": viewer_id is not None and any(x.user_id == viewer_id for x in post.likes),
+        "media_url": post.media_url,
+        "mime_type": post.mime_type,
+        "file_name": post.file_name,
+        "created_at": post.created_at.isoformat(),
+    }
+
+
+def save_media(upload: UploadFile, key: str, data: bytes) -> str:
+    if s3:
+        try:
+            s3.put_object(Bucket=S3_BUCKET, Key=key, Body=data, ContentType=upload.content_type or "application/octet-stream")
+        except (BotoCoreError, ClientError) as exc:
+            raise HTTPException(status_code=502, detail="ذخیره فایل در فضای ابری ناموفق بود.") from exc
+        if S3_PUBLIC_BASE_URL:
+            return f"{S3_PUBLIC_BASE_URL}/{key}"
+        return f"/api/media/{key}"
+    destination = UPLOAD_DIR / key
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(data)
+    return f"/api/media/{key}"
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True, "service": "hamkelas-api", "version": "0.3.0"}
+
+
+@app.post("/api/auth/register", status_code=201)
+def register(
+    name: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(...),
+    account_type: str = Form("personal"),
+    db: Session = Depends(get_db),
+):
+    clean_email = email.strip().lower()
+    clean_name = name.strip()
+    if len(clean_name) < 2 or len(clean_name) > 60:
+        raise HTTPException(422, "نام نمایشی باید بین ۲ تا ۶۰ نویسه باشد.")
+    if "@" not in clean_email or len(clean_email) > 254:
+        raise HTTPException(422, "ایمیل معتبر وارد کن.")
+    if len(password) < 8:
+        raise HTTPException(422, "رمز عبور باید حداقل ۸ نویسه باشد.")
+    if db.scalar(select(User).where(User.email == clean_email)):
+        raise HTTPException(409, "این ایمیل قبلاً ثبت شده است.")
+    allowed_types = {"personal", "student", "teacher", "school", "business"}
+    user = User(name=clean_name, email=clean_email, password_hash=password_hash.hash(password), account_type=account_type if account_type in allowed_types else "personal")
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return {"access_token": issue_token(user), "token_type": "bearer", "user": user_json(user)}
+
+
+@app.post("/api/auth/login")
+def login(email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.email == email.strip().lower()))
+    if not user or not password_hash.verify(password, user.password_hash):
+        raise HTTPException(401, "ایمیل یا رمز عبور اشتباه است.")
+    return {"access_token": issue_token(user), "token_type": "bearer", "user": user_json(user)}
+
+
+@app.get("/api/auth/me")
+def me(user: User = Depends(current_user)):
+    return user_json(user)
+
+
+@app.get("/api/posts")
+def list_posts(db: Session = Depends(get_db), credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer)):
+    viewer_id = None
+    if credentials:
+        try:
+            viewer_id = int(jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])["sub"])
+        except (jwt.InvalidTokenError, KeyError, ValueError):
+            viewer_id = None
+    posts = db.scalars(select(Post).where(Post.visibility == "public").order_by(Post.created_at.desc()).limit(100)).all()
+    return [post_json(post, viewer_id) for post in posts]
+
+
+@app.post("/api/posts", status_code=201)
+async def create_post(
+    file: UploadFile = File(...),
+    title: str = Form(...),
+    description: str = Form(""),
+    category: str = Form("سایر"),
+    kind: str = Form(...),
+    visibility: str = Form("public"),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    if kind not in {"short", "photo", "long"}:
+        raise HTTPException(422, "نوع محتوا معتبر نیست.")
+    mime = file.content_type or "application/octet-stream"
+    if kind == "photo" and not mime.startswith("image/"):
+        raise HTTPException(415, "برای انتشار عکس باید فایل تصویری انتخاب کنی.")
+    if kind != "photo" and not mime.startswith("video/"):
+        raise HTTPException(415, "برای انتشار ویدئو باید فایل ویدئویی انتخاب کنی.")
+    if not title.strip() or len(title.strip()) > 100:
+        raise HTTPException(422, "عنوان محتوا الزامی و حداکثر ۱۰۰ نویسه است.")
+    chunks = []
+    size = 0
+    while chunk := await file.read(1024 * 1024):
+        size += len(chunk)
+        if size > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "حجم فایل از حد مجاز بیشتر است.")
+        chunks.append(chunk)
+    if size == 0:
+        raise HTTPException(400, "فایل خالی است.")
+    key = f"{uuid.uuid4().hex}{Path(file.filename or '').suffix[:12]}"
+    media_url = save_media(file, key, b"".join(chunks))
+    post = Post(owner_id=user.id, kind=kind, title=title.strip(), description=description[:2000], category=category[:60], visibility="private" if visibility == "private" else "public", media_key=key, media_url=media_url, mime_type=mime, file_name=(file.filename or "upload")[:255])
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    return post_json(post, user.id)
+
+
+@app.post("/api/posts/{post_id}/like")
+def toggle_like(post_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    post = db.get(Post, post_id)
+    if not post or (post.visibility != "public" and post.owner_id != user.id):
+        raise HTTPException(404, "محتوا پیدا نشد.")
+    like = db.scalar(select(Like).where(Like.post_id == post_id, Like.user_id == user.id))
+    if like:
+        db.delete(like)
+        liked = False
+    else:
+        db.add(Like(post_id=post_id, user_id=user.id))
+        liked = True
+    db.commit()
+    count = db.scalar(select(func.count(Like.id)).where(Like.post_id == post_id)) or 0
+    return {"liked": liked, "likes": count}
+
+
+@app.delete("/api/posts/{post_id}")
+def delete_post(post_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    post = db.get(Post, post_id)
+    if not post or post.owner_id != user.id:
+        raise HTTPException(404, "محتوا پیدا نشد.")
+    if not s3:
+        try:
+            (UPLOAD_DIR / post.media_key).unlink(missing_ok=True)
+        except OSError:
+            pass
+    elif s3:
+        try:
+            s3.delete_object(Bucket=S3_BUCKET, Key=post.media_key)
+        except (BotoCoreError, ClientError):
+            pass
+    db.delete(post)
+    db.commit()
+    return {"deleted": True}
+
+
+@app.get("/api/media/{key}")
+def get_media(key: str):
+    if "/" in key or "\\" in key or key.startswith("."):
+        raise HTTPException(400, "مسیر فایل نامعتبر است.")
+    if s3:
+        try:
+            obj = s3.get_object(Bucket=S3_BUCKET, Key=key)
+            from fastapi.responses import StreamingResponse
+            return StreamingResponse(obj["Body"], media_type=obj.get("ContentType", "application/octet-stream"))
+        except (BotoCoreError, ClientError):
+            raise HTTPException(404, "فایل پیدا نشد.")
+    path = UPLOAD_DIR / key
+    if not path.is_file():
+        raise HTTPException(404, "فایل پیدا نشد.")
+    return FileResponse(path)
