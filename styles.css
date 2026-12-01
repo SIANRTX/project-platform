@@ -52,3 +52,5 @@
 #homeVideoGrid:empty:after{content:"هنوز ویدئویی منتشر نشده است؛ اولین ویدئو را تو منتشر کن.";display:block;background:#fff;border:1px dashed #dedbed;border-radius:13px;padding:22px;color:#9294a4;font-size:11px;text-align:center}
 @media(max-width:800px){.upload-layout,.watch-layout{grid-template-columns:1fr}.upload-tip{margin-top:0}.watch-sidebar .video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.watch-sidebar .video-thumb{height:100px}}
 @media(max-width:480px){.drop-zone{min-height:165px}.form-panel{padding:15px}.watch-title-row{display:block}.watch-actions{margin-top:12px}.watch-actions button{flex:1}.watch-sidebar .video-grid{grid-template-columns:1fr}}
+
+.ui-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cat-icon.ui-icon svg{width:20px;height:20px}.stat-icon.ui-icon svg{width:19px;height:19px}.banner-icon.ui-icon svg{width:19px;height:19px}
