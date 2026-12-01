@@ -5,7 +5,8 @@ const KEY="hamkelas_demo_v3";
 const initial={user:null,contents:[],courses:[],rooms:[],following:[],notifications:[],wallet:[],learningMinutes:0};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
-state.contents=(state.contents||[]).filter(v=>v.owner||![1,2,3].includes(Number(v.id)));\nconst save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+state.contents=(state.contents||[]).filter(v=>v.owner||![1,2,3].includes(Number(v.id)));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
 const toast=m=>{let t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(window.__hkToast);window.__hkToast=setTimeout(()=>t.classList.remove("show"),2600)};
