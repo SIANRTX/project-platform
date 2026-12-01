@@ -18,6 +18,8 @@ from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstr
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 APP_DIR = Path(__file__).resolve().parent
+if os.getenv("ENVIRONMENT") == "production" and not os.getenv("DATABASE_URL"):
+    raise RuntimeError("DATABASE_URL must point to a persistent PostgreSQL database in production")
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{APP_DIR / 'hamkelas.db'}")
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
@@ -37,6 +39,8 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(500 * 1024 * 1024)))
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "*").split(",") if x.strip()]
 
+if os.getenv("ENVIRONMENT") == "production" and not os.getenv("S3_BUCKET"):
+    raise RuntimeError("S3_BUCKET must be configured for durable media storage in production")
 S3_BUCKET = os.getenv("S3_BUCKET", "")
 S3_PUBLIC_BASE_URL = os.getenv("S3_PUBLIC_BASE_URL", "").rstrip("/")
 s3 = None
@@ -160,20 +164,19 @@ def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
     }
 
 
-def save_media(upload: UploadFile, key: str, data: bytes) -> str:
+def save_media(upload: UploadFile, key: str, temp_path: Path) -> str:
     if s3:
         try:
-            s3.put_object(Bucket=S3_BUCKET, Key=key, Body=data, ContentType=upload.content_type or "application/octet-stream")
+            s3.upload_file(str(temp_path), S3_BUCKET, key, ExtraArgs={"ContentType": upload.content_type or "application/octet-stream"})
         except (BotoCoreError, ClientError) as exc:
             raise HTTPException(status_code=502, detail="ذخیره فایل در فضای ابری ناموفق بود.") from exc
-        if S3_PUBLIC_BASE_URL:
-            return f"{S3_PUBLIC_BASE_URL}/{key}"
+        finally:
+            temp_path.unlink(missing_ok=True)
         return f"/api/media/{key}"
     destination = UPLOAD_DIR / key
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_bytes(data)
+    os.replace(temp_path, destination)
     return f"/api/media/{key}"
-
 
 @app.get("/healthz")
 def healthz():
@@ -251,17 +254,21 @@ async def create_post(
         raise HTTPException(415, "برای انتشار ویدئو باید فایل ویدئویی انتخاب کنی.")
     if not title.strip() or len(title.strip()) > 100:
         raise HTTPException(422, "عنوان محتوا الزامی و حداکثر ۱۰۰ نویسه است.")
-    chunks = []
+    temp_path = UPLOAD_DIR / (".upload-" + uuid.uuid4().hex)
     size = 0
-    while chunk := await file.read(1024 * 1024):
-        size += len(chunk)
-        if size > MAX_UPLOAD_BYTES:
-            raise HTTPException(413, "حجم فایل از حد مجاز بیشتر است.")
-        chunks.append(chunk)
-    if size == 0:
-        raise HTTPException(400, "فایل خالی است.")
-    key = f"{uuid.uuid4().hex}{Path(file.filename or '').suffix[:12]}"
-    media_url = save_media(file, key, b"".join(chunks))
+    try:
+        with temp_path.open("wb") as target:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    raise HTTPException(413, "حجم فایل از حد مجاز بیشتر است.")
+                target.write(chunk)
+        if size == 0:
+            raise HTTPException(400, "فایل خالی است.")
+        key = f"{uuid.uuid4().hex}{Path(file.filename or "").suffix[:12]}"
+        media_url = save_media(file, key, temp_path)
+    finally:
+        temp_path.unlink(missing_ok=True)
     post = Post(owner_id=user.id, kind=kind, title=title.strip(), description=description[:2000], category=category[:60], visibility="private" if visibility == "private" else "public", media_key=key, media_url=media_url, mime_type=mime, file_name=(file.filename or "upload")[:255])
     db.add(post)
     db.commit()
@@ -307,9 +314,21 @@ def delete_post(post_id: int, user: User = Depends(current_user), db: Session = 
 
 
 @app.get("/api/media/{key}")
-def get_media(key: str):
-    if "/" in key or "\\" in key or key.startswith("."):
+def get_media(key: str, credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer), db: Session = Depends(get_db)):
+    if "/" in key or chr(92) in key or key.startswith("."):
         raise HTTPException(400, "مسیر فایل نامعتبر است.")
+    post = db.scalar(select(Post).where(Post.media_key == key))
+    if not post:
+        raise HTTPException(404, "فایل پیدا نشد.")
+    if post.visibility != "public":
+        if not credentials:
+            raise HTTPException(401, "برای دیدن این محتوای خصوصی وارد حساب شو.")
+        try:
+            viewer_id = int(jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])["sub"])
+        except (jwt.InvalidTokenError, KeyError, ValueError):
+            raise HTTPException(401, "نشست معتبر نیست.")
+        if viewer_id != post.owner_id:
+            raise HTTPException(403, "اجازه دسترسی به این فایل را نداری.")
     if s3:
         try:
             obj = s3.get_object(Bucket=S3_BUCKET, Key=key)
