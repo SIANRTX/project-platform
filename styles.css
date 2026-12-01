@@ -124,3 +124,10 @@ body:has(.auth-page) .top-profile{display:none!important}
 .user-mini{cursor:pointer;border-radius:10px}
 .user-mini:hover{background:#faf9ff}
 @media(max-width:800px){.publish-shortcuts{width:100%;margin-top:8px}.publish-shortcuts button{flex:1}.auth-page{border-radius:16px}.auth-art{min-height:145px}}
+
+body:has(.auth-page) .sidebar{display:none!important}
+body:has(.auth-page) .main{margin:0}
+body:has(.auth-page) .topbar{display:none}
+body:has(.auth-page) .content{max-width:1050px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:34px}
+.upload-type-tabs .feed-tab.active{background:#f0edff;color:var(--purple-dark);border-color:#d6ceff;font-weight:800}
+@media(max-width:800px){body:has(.auth-page) .content{padding:18px 12px 26px;min-height:100svh}}
