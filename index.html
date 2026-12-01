@@ -57,5 +57,5 @@
 window.addEventListener("error",function(e){var box=document.getElementById("hk-runtime-error");if(!box){box=document.createElement("div");box.id="hk-runtime-error";box.dir="rtl";box.style.cssText="position:fixed;z-index:99999;bottom:12px;right:12px;left:12px;padding:14px;background:#7f1d1d;color:white;border-radius:12px;font:13px/1.8 sans-serif";document.body.appendChild(box)}box.textContent="خطای اجرای هم‌کلاس: "+(e.message||"بارگذاری برنامه ناموفق بود")+"؛ لطفاً از صفحه عکس بفرست."});
 window.addEventListener("unhandledrejection",function(e){var box=document.getElementById("hk-runtime-error");if(!box){box=document.createElement("div");box.id="hk-runtime-error";box.dir="rtl";box.style.cssText="position:fixed;z-index:99999;bottom:12px;right:12px;left:12px;padding:14px;background:#7f1d1d;color:white;border-radius:12px;font:13px/1.8 sans-serif";document.body.appendChild(box)}box.textContent="خطای برنامه: "+String(e.reason||"عملیات ناموفق")+"؛ لطفاً از صفحه عکس بفرست."});
 </script>
-<script src="./app.js?v=0.5.0" defer></script>
+<script src="./app.js?v=0.5.1" defer></script>
 </body></html>
