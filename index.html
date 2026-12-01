@@ -17,21 +17,22 @@
       <div class="workspace"><span class="avatar avatar-purple">هـ</span><span><b>فضای شخصی</b><small>نسخه آزمایشی</small></span><span class="chevron">⌄</span></div>
       <nav class="nav">
         <p class="nav-label">فضای اصلی</p>
-        <button class="nav-item active" data-view="home"><span>⌂</span> خانه</button>
-        <button class="nav-item" data-view="explore"><span>◉</span> کشف ویدئوها</button>
-        <button class="nav-item" data-view="classes"><span>▣</span> کلاس‌های من</button>
-        <button class="nav-item" data-view="live"><span>◉</span> کلاس‌های زنده <i class="live-dot"></i></button>
-        <button class="nav-item" data-view="people"><span>♧</span> افراد و مدرس‌ها</button>
+        <button class="nav-item active" data-view="home"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span> خانه</button>
+        <button class="nav-item" data-view="explore"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span> کشف ویدئوها</button>
+        <button class="nav-item" data-view="upload"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></span> انتشار ویدئو</button>
+        <button class="nav-item" data-view="classes"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M3 9h5"/></svg></span> کلاس‌های من</button>
+        <button class="nav-item" data-view="live"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span> کلاس‌های زنده <i class="live-dot"></i></button>
+        <button class="nav-item" data-view="people"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zM17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5v1"/></svg></span> افراد و مدرس‌ها</button>
         <p class="nav-label">حساب کاربری</p>
-        <button class="nav-item" data-view="wallet"><span>▤</span> کیف پول</button>
-        <button class="nav-item" data-view="profile"><span>◎</span> پروفایل من</button>
+        <button class="nav-item" data-view="wallet"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m-5 5h2"/></svg></span> کیف پول</button>
+        <button class="nav-item" data-view="profile"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span> پروفایل من</button>
       </nav>
       <div class="sidebar-bottom"><div class="help-card"><span class="help-icon">✦</span><b>همیشه در حال یادگیری</b><p>مسیر پیشرفتت را در هم‌کلاس بساز.</p><button class="text-button" data-action="about">آشنایی با امکانات ←</button></div><div class="user-mini"><span class="avatar">؟</span><span><b>کاربر مهمان</b><small>حساب مهمان</small></span><button class="dots" aria-label="بیشتر">•••</button></div></div>
     </aside>
     <main class="main">
       <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="باز کردن منو">☰</button><div class="crumb">فضای شخصی <span>/</span> <b id="pageTitle">خانه</b></div><div class="top-actions"><button class="icon-btn" aria-label="جستجو" data-action="search">⌕</button><button class="icon-btn notification" aria-label="اعلان‌ها" data-action="notifications">♧<i></i></button><button class="primary-btn small" data-action="login">ورود / ثبت‌نام</button></div></header>
       <section class="content">
-        <div class="welcome-row"><div><div class="eyebrow"><span class="spark">✦</span> فضای رشد و یادگیری تو</div><h1 id="welcomeTitle">سلام، خوش اومدی 👋</h1><p class="muted">امروز برای یادگیری چه برنامه‌ای داری؟</p></div><button class="primary-btn" data-action="create">＋ ایجاد محتوای جدید</button></div>
+        <div class="welcome-row"><div><div class="eyebrow"><span class="spark">✦</span> فضای رشد و یادگیری تو</div><h1 id="welcomeTitle">سلام، خوش اومدی 👋</h1><p class="muted">امروز برای یادگیری چه برنامه‌ای داری؟</p></div><button class="primary-btn" data-action="upload">＋ انتشار ویدئو</button></div>
         <div class="hero">
           <div class="hero-copy"><span class="hero-tag">یک قدم جلوتر</span><h2>یادگیری، فقط<br>یک کلیک فاصله دارد.</h2><p>کلاس زنده برگزار کن، ویدئو ببین و با جامعه‌ای از یادگیرنده‌ها همراه شو.</p><div class="hero-actions"><button class="light-btn" data-action="explore">شروع کشف کردن <span>←</span></button><button class="hero-link" data-action="live">مشاهده کلاس‌های زنده</button></div></div>
           <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book-emoji">▤</div><div class="floating-card fc-top"><span>✦</span><b>یادگیری هوشمند</b></div><div class="floating-card fc-bottom"><span class="pulse"></span><b>کلاس زنده</b><small>همین حالا</small></div></div>
@@ -40,9 +41,9 @@
         <div class="section-heading"><div><h2>دسته‌بندی‌ها</h2><p>موضوع مورد علاقه‌ات را انتخاب کن</p></div><button class="plain-link" data-action="explore">مشاهده همه ←</button></div>
         <div class="category-grid"><button class="category-card" data-category="آموزش و درس"><span class="cat-icon cat-violet">▤</span><b>آموزش و درس</b><small>مدرسه، دانشگاه و مهارت</small></button><button class="category-card" data-category="کسب‌وکار"><span class="cat-icon cat-blue">▥</span><b>کسب‌وکار</b><small>مدیریت و کارآفرینی</small></button><button class="category-card" data-category="فناوری"><span class="cat-icon cat-orange">⌘</span><b>فناوری</b><small>برنامه‌نویسی و تکنولوژی</small></button><button class="category-card" data-category="هنر و خلاقیت"><span class="cat-icon cat-pink">✧</span><b>هنر و خلاقیت</b><small>طراحی، هنر و رسانه</small></button><button class="category-card" data-category="زبان"><span class="cat-icon cat-green">文</span><b>زبان</b><small>یادگیری زبان‌های جدید</small></button></div>
         <div class="section-heading video-heading"><div><h2>پیشنهادهای امروز</h2><p>محتوای منتخب برای شروع</p></div><button class="plain-link" data-action="explore">رفتن به ویدئوها ←</button></div>
-        <div class="video-grid"><article class="video-card"><div class="video-thumb thumb-one"><span class="play">▶</span><span class="duration">۱۲:۴۸</span><span class="thumb-label">آموزش</span></div><div class="video-info"><span class="avatar avatar-sm avatar-purple">م</span><div><b>چطور بهتر و عمیق‌تر یاد بگیریم؟</b><small>مدرس هم‌کلاس · هنوز بازدیدی ثبت نشده</small></div><button class="dots">•••</button></div></article><article class="video-card"><div class="video-thumb thumb-two"><span class="play">▶</span><span class="duration">۰۸:۲۰</span><span class="thumb-label">فناوری</span></div><div class="video-info"><span class="avatar avatar-sm avatar-blue">ر</span><div><b>شروع برنامه‌نویسی از صفر</b><small>آکادمی نمونه · محتوای نمایشی</small></div><button class="dots">•••</button></div></article><article class="video-card"><div class="video-thumb thumb-three"><span class="play">▶</span><span class="duration">۱۵:۰۵</span><span class="thumb-label">مهارت</span></div><div class="video-info"><span class="avatar avatar-sm avatar-orange">آ</span><div><b>مدیریت زمان برای روزهای شلوغ</b><small>آموزش‌یار · محتوای نمایشی</small></div><button class="dots">•••</button></div></article></div>
+        <div class="video-grid" id="homeVideoGrid"></div>
         <div class="bottom-banner"><div><span class="banner-icon">◉</span><div><b>کلاس زنده بعدی می‌تونه مال تو باشه!</b><p>با چند کلیک اتاق آموزشی خودت را راه‌اندازی کن.</p></div></div><button class="outline-btn" data-action="create-live">ایجاد کلاس زنده ←</button></div>
-        <footer>© ۲۰۲۶ هم‌کلاس · نسخه اولیه نمایشی <span>ساخته‌شده برای یادگیری بهتر</span></footer>
+        <footer>© ۲۰۲۶ هم‌کلاس · نسخه آزمایشی <span>ساخته‌شده برای یادگیری بهتر</span></footer>
       </section>
     </main>
   </div>
