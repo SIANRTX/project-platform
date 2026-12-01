@@ -1,11 +1,11 @@
 (() => {
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY="hamkelas_demo_v2";
+const KEY="hamkelas_demo_v3";
 const initial={user:null,contents:[],courses:[],rooms:[],following:[],notifications:[],wallet:[],learningMinutes:0};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+state.contents=(state.contents||[]).filter(v=>v.owner||![1,2,3].includes(Number(v.id)));\nconst save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
 const toast=m=>{let t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(window.__hkToast);window.__hkToast=setTimeout(()=>t.classList.remove("show"),2600)};
@@ -67,8 +67,8 @@ let c=e.target.closest("[data-category],[data-cat]");if(c){category=c.dataset.ca
 let f=e.target.closest("[data-follow]");if(f){let p=f.dataset.follow;state.following=state.following.includes(p)?state.following.filter(x=>x!==p):[...state.following,p];save();setView("people");toast(state.following.includes(p)?"دنبال شد.":"لغو دنبال‌کردن انجام شد.");return}
 let leave=e.target.closest("[data-leave]");if(leave){state.courses=state.courses.filter(x=>x!==Number(leave.dataset.leave));save();setView("classes");toast("از دوره خارج شدی.");return}
 let v=e.target.closest("[data-video]");if(v){openVideo(v.dataset.video);return}
-let like=e.target.closest("[data-like]");if(like){let item=state.contents.find(x=>x.id===Number(like.dataset.like));item.likes++;save();modal("ثبت شد","این محتوا را پسندیدی. تعداد پسندها: "+item.likes);return}
-let en=e.target.closest("[data-enroll]");if(en){let id=Number(en.dataset.enroll);if(!state.courses.includes(id))state.courses.push(id);save();$("#infoDialog").close();toast("به دوره اضافه شد.");return}
+let like=e.target.closest("[data-like]");if(like){let item=state.contents.find(x=>x.id===Number(like.dataset.like));if(!item)return;item.likes++;save();if(view==="watch")setView("watch");else modal("ثبت شد","این محتوا را پسندیدی. تعداد پسندها: "+item.likes);return}
+let en=e.target.closest("[data-enroll]");if(en){let id=Number(en.dataset.enroll);if(!state.courses.includes(id))state.courses.push(id);save();if($("#infoDialog").open)$("#infoDialog").close();if(view==="watch")setView("watch");toast("به کلاس‌های من اضافه شد.");return}
 let room=e.target.closest("[data-room]");if(room){let r=state.rooms.find(x=>x.code===room.dataset.room);if(r){if(!r.members.includes(name()))r.members.push(name());save();modal("اتاق: "+r.title,`<p>مدرس: ${esc(r.host)}</p><p>اعضای حاضر: ${r.members.map(esc).join("، ")}</p><p>کد اتاق: ${r.code}</p><p class="muted">اتاق آزمایشی است؛ صدا و تصویر زنده فعال نیست.</p>`)}return}
 let vm=e.target.closest("[data-video-menu]");if(vm){let item=state.contents.find(x=>x.id===Number(vm.dataset.videoMenu));modal("مدیریت محتوا",`<p>${esc(item.title)}</p><button class="outline-btn" data-delete="${item.id}">حذف از دموی من</button>`);return}
 let del=e.target.closest("[data-delete]");if(del){state.contents=state.contents.filter(x=>x.id!==Number(del.dataset.delete)||!x.owner);save();$("#infoDialog").close();setView("explore");toast("محتوای متعلق به تو حذف شد.");return}
