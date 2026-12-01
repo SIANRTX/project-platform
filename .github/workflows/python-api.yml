@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - "sw.js"
       - "render.yaml"
       - ".github/workflows/python-api.yml"
   pull_request:
@@ -21,4 +25,6 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r backend/requirements.txt
       - run: python -m compileall -q backend
+      - run: python -c "import sys; sys.path.insert(0, \"backend\"); import main; print(main.app.title)"
+      - run: python -m pytest -q backend/tests
       - run: node --check app.js
