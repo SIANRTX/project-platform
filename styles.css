@@ -216,3 +216,24 @@ body:has(#reelsFeed) .reel-shade{inset:45% 0 0}
 .hk-comments-modal .hk-comments-list{max-height:45vh}
 body:has(#reelsFeed) .reel-actions{gap:13px}
 body:has(#reelsFeed) .reel-actions button{min-width:42px}
+
+/* Icon-only player settings with click-to-open popovers */
+.hk-control-settings{display:flex;align-items:center;gap:8px}
+.hk-icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 8px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(20,20,24,.78);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.hk-setting-menu{position:relative;display:inline-flex}
+.hk-setting-menu>summary{list-style:none}
+.hk-setting-menu>summary::-webkit-details-marker{display:none}
+.hk-setting-popover{position:absolute;bottom:calc(100% + 10px);inset-inline-end:0;z-index:20;min-width:150px;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(24,24,29,.97);box-shadow:0 8px 26px rgba(0,0,0,.32);color:#fff}
+.hk-setting-popover .hk-select-wrap{display:flex;flex-direction:column;gap:7px;min-width:130px;font-size:12px}
+.hk-setting-popover select{width:100%;height:38px;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:#303038;color:#fff;font:inherit}
+@media(max-width:700px){
+ .hk-control-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px}
+ .hk-control-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .hk-control-settings{justify-content:flex-end;gap:6px}
+ .hk-icon-btn{min-width:34px;height:34px;font-size:17px}
+ .hk-setting-popover{min-width:135px}
+}
+@media(max-width:380px){
+ .hk-control-settings{gap:4px}
+ .hk-icon-btn{min-width:31px;height:32px;padding:0 5px}
+}
