@@ -5,7 +5,12 @@ const KEY="hamkelas_demo_v3";
 const initial={user:null,contents:[],courses:[],rooms:[],following:[],notifications:[],wallet:[],learningMinutes:0};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("hamkelas_demo_v2")||"{}")}}catch{state={...initial}}
-state.contents=(state.contents||[]).filter(v=>v.owner||![1,2,3].includes(Number(v.id)));
+state.contents=(Array.isArray(state.contents)?state.contents:[]).filter(v=>v&& (v.owner||![1,2,3].includes(Number(v.id))));
+state.courses=Array.isArray(state.courses)?state.courses:[];
+state.rooms=Array.isArray(state.rooms)?state.rooms:[];
+state.following=Array.isArray(state.following)?state.following:[];
+state.notifications=Array.isArray(state.notifications)?state.notifications:[];
+state.wallet=Array.isArray(state.wallet)?state.wallet:[];
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
@@ -76,6 +81,6 @@ let del=e.target.closest("[data-delete]");if(del){state.contents=state.contents.
 });
 $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
 $("#authForm").addEventListener("submit",e=>{e.preventDefault();let n=$("#displayName").value.trim();if(!n){toast("نام نمایشی را وارد کن.");return}state.user={name:n,email:$("#email").value.trim(),type:$("#accountType").selectedOptions[0].textContent,typeValue:$("#accountType").value};save();$("#authDialog").close();updateHome();if(view==="profile")setView("profile");toast("پروفایل آزمایشی ذخیره شد.")});
-const init=location.hash.slice(1);if(init.startsWith("watch-")){currentVideoId=Number(init.slice(6));setView("watch")}else setView(nav[init]?init:"home");updateHome();
+const init=location.hash.slice(1);if(init.startsWith("watch-")){currentVideoId=Number(init.slice(6));setView("watch")}else setView(nav[init]?init:"home");updateHome();window.__HK_APP_READY__=true;
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
