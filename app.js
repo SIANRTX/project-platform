@@ -11,6 +11,7 @@ state.rooms=Array.isArray(state.rooms)?state.rooms:[];
 state.following=Array.isArray(state.following)?state.following:[];
 state.notifications=Array.isArray(state.notifications)?state.notifications:[];
 state.wallet=Array.isArray(state.wallet)?state.wallet:[];
+if(state.user&&!state.user.id)state.user.id="local-"+Date.now();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
@@ -80,7 +81,7 @@ function bindAuthPage(){
     state.user={...result.user,token:result.access_token,typeValue:result.user.type};
    }else if(authMode==="register"){state.user={id:"local-"+Date.now(),name:String(fd.get("name")||"").trim(),email,type:String(fd.get("account_type")||"personal"),typeValue:String(fd.get("account_type")||"personal")};}
    else{if(!state.user||state.user.email!==email){toast("در حالت پیش‌نمایش، ابتدا ثبت‌نام کن؛ ورود مشترک پس از اتصال API فعال می‌شود.");return}}
-   save();setView("home");updateHome();toast("با موفقیت وارد هم‌کلاس شدی.");
+   save();await syncPublicPosts();setView("home");updateHome();toast("با موفقیت وارد هم‌کلاس شدی.");
   }catch(err){toast(err.message||"ارتباط با سرور برقرار نشد.")}
  });
 }
@@ -110,18 +111,27 @@ case"edit-profile":openAuth(true);break;
 case"logout":state.user=null;save();setView("home");toast("از حساب آزمایشی خارج شدی.");break;
 default:break;
 }}
+function isLiked(item){return !!item.liked||Array.isArray(item.likedBy)&&item.likedBy.includes(state.user?.id)}
+async function toggleLike(item){if(!item||!needUser())return false;if(item.remote){const result=await apiRequest("/api/posts/"+item.id+"/like",{method:"POST"});item.likes=result.likes;item.liked=result.liked;}else{const uid=state.user.id||"local";item.likedBy=Array.isArray(item.likedBy)?item.likedBy:[];if(item.likedBy.includes(uid)){item.likedBy=item.likedBy.filter(x=>x!==uid);item.likes=Math.max(0,Number(item.likes||0)-1);item.liked=false;}else{item.likedBy.push(uid);item.likes=Number(item.likes||0)+1;item.liked=true;}}save();return isLiked(item);}
+function paintLike(button,item){button.classList.toggle("liked",isLiked(item));button.innerHTML=(isLiked(item)?"♥":"♡")+"<small>"+Number(item.likes||0).toLocaleString("fa-IR")+"</small>";}
+function floatHeart(target,x,y){const heart=document.createElement("span");heart.className="floating-heart";heart.textContent="♥";const rect=target.getBoundingClientRect();heart.style.left=(x-rect.left)+"px";heart.style.top=(y-rect.top)+"px";target.appendChild(heart);setTimeout(()=>heart.remove(),950);}
+document.addEventListener("dblclick",e=>{const target=e.target.closest(".reel-media");if(!target)return;const card=target.closest("[data-reel-id]"),item=state.contents.find(x=>x.id===Number(card?.dataset.reelId));if(!item)return;e.preventDefault();toggleLike(item).then(liked=>{if(liked)floatHeart(target,e.clientX,e.clientY);const button=card.querySelector("[data-reel-like]");if(button)paintLike(button,item)}).catch(err=>toast(err.message));});
+let holdTimer=null,heldVideo=null,wasPlaying=false;
+document.addEventListener("pointerdown",e=>{const video=e.target.closest(".reel-media video,.player-frame video");if(!video)return;heldVideo=video;wasPlaying=!video.paused;holdTimer=setTimeout(()=>{if(wasPlaying){video.pause();video.classList.add("held");}},220)});
+function clearVideoHold(){clearTimeout(holdTimer);if(heldVideo&&wasPlaying){heldVideo.play().catch(()=>{});heldVideo.classList.remove("held")}heldVideo=null;wasPlaying=false;}
+document.addEventListener("pointerup",clearVideoHold);document.addEventListener("pointercancel",clearVideoHold);document.addEventListener("pointerleave",clearVideoHold);
 document.addEventListener("click",e=>{
 if(e.target.closest("[data-close-dialog]")){$("#infoDialog").close();return}
 let n=e.target.closest("[data-view]");if(n){e.preventDefault();setView(n.dataset.view);return}
 let a=e.target.closest("[data-action]");if(a){e.preventDefault();action(a.dataset.action);return}
 let profile=e.target.closest("[data-profile],[data-reel-profile]");if(profile){selectedProfile=profile.dataset.profile||profile.dataset.reelProfile;setView("profile");return}
 let post=e.target.closest("[data-profile-post]");if(post){const item=state.contents.find(x=>x.id===Number(post.dataset.profilePost));if(item){if(item.kind==="short")setView("explore");else modal(item.title,"این تصویر در فید اکسپلورر نمایش داده می‌شود.")}return}
-let reelLike=e.target.closest("[data-reel-like]");if(reelLike){const item=state.contents.find(x=>x.id===Number(reelLike.dataset.reelLike));if(item){item.likes=Number(item.likes||0)+1;save();reelLike.innerHTML="♥<small>"+item.likes.toLocaleString("fa-IR")+"</small>"}return}
+let reelLike=e.target.closest("[data-reel-like]");if(reelLike){const item=state.contents.find(x=>x.id===Number(reelLike.dataset.reelLike));if(item)toggleLike(item).then(()=>paintLike(reelLike,item)).catch(err=>toast(err.message));return}
 let c=e.target.closest("[data-category],[data-cat]");if(c){category=c.dataset.category||c.dataset.cat;query="";setView("explore");return}
 let f=e.target.closest("[data-follow]");if(f){let p=f.dataset.follow;state.following=state.following.includes(p)?state.following.filter(x=>x!==p):[...state.following,p];save();setView("people");toast(state.following.includes(p)?"دنبال شد.":"لغو دنبال‌کردن انجام شد.");return}
 let leave=e.target.closest("[data-leave]");if(leave){state.courses=state.courses.filter(x=>x!==Number(leave.dataset.leave));save();setView("classes");toast("از دوره خارج شدی.");return}
 let v=e.target.closest("[data-video]");if(v){openVideo(v.dataset.video);return}
-let like=e.target.closest("[data-like]");if(like){let item=state.contents.find(x=>x.id===Number(like.dataset.like));if(!item)return;item.likes++;save();if(view==="watch")setView("watch");else modal("ثبت شد","این محتوا را پسندیدی. تعداد پسندها: "+item.likes);return}
+let like=e.target.closest("[data-like]");if(like){let item=state.contents.find(x=>x.id===Number(like.dataset.like));if(!item)return;toggleLike(item).then(()=>{if(view==="watch")setView("watch")}).catch(err=>toast(err.message));return}
 let en=e.target.closest("[data-enroll]");if(en){let id=Number(en.dataset.enroll);if(!state.courses.includes(id))state.courses.push(id);save();if($("#infoDialog").open)$("#infoDialog").close();if(view==="watch")setView("watch");toast("به کلاس‌های من اضافه شد.");return}
 let room=e.target.closest("[data-room]");if(room){let r=state.rooms.find(x=>x.code===room.dataset.room);if(r){if(!r.members.includes(name()))r.members.push(name());save();modal("اتاق: "+r.title,`<p>مدرس: ${esc(r.host)}</p><p>اعضای حاضر: ${r.members.map(esc).join("، ")}</p><p>کد اتاق: ${r.code}</p><p class="muted">اتاق آزمایشی است؛ صدا و تصویر زنده فعال نیست.</p>`)}return}
 let vm=e.target.closest("[data-video-menu]");if(vm){let item=state.contents.find(x=>x.id===Number(vm.dataset.videoMenu));modal("مدیریت محتوا",`<p>${esc(item.title)}</p><button class="outline-btn" data-delete="${item.id}">حذف از دموی من</button>`);return}
@@ -129,6 +139,6 @@ let del=e.target.closest("[data-delete]");if(del){state.contents=state.contents.
 });
 $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));const topProfile=$("#topProfile");if(topProfile)topProfile.addEventListener("click",()=>{selectedProfile=name();setView("profile")});
 $("#authForm").addEventListener("submit",e=>{e.preventDefault();let n=$("#displayName").value.trim();if(!n){toast("نام نمایشی را وارد کن.");return}state.user={name:n,email:$("#email").value.trim(),type:$("#accountType").selectedOptions[0].textContent,typeValue:$("#accountType").value};save();$("#authDialog").close();updateHome();if(view==="profile")setView("profile");toast("پروفایل آزمایشی ذخیره شد.")});
-const init=location.hash.slice(1);if(init.startsWith("watch-")){currentVideoId=Number(init.slice(6));setView("watch")}else setView(state.user?(nav[init]&&init!=="auth"?init:"home"):"auth");updateHome();window.__HK_APP_READY__=true;
+const init=location.hash.slice(1);if(init.startsWith("watch-")){currentVideoId=Number(init.slice(6));setView("watch")}else setView(state.user?(nav[init]&&init!=="auth"?init:"home"):"auth");updateHome();syncPublicPosts();window.__HK_APP_READY__=true;
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
