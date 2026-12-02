@@ -59,7 +59,7 @@ function openImageCropper(file,key,onConfirm){
    canvas.addEventListener("pointerup",release);canvas.addEventListener("pointercancel",release);
    let closed=false;const close=()=>{if(closed)return;closed=true;document.body.classList.remove("hk-crop-open");overlay.remove()};
    overlay.querySelectorAll("[data-crop-cancel]").forEach(b=>b.addEventListener("click",close));
-   overlay.querySelector("[data-crop-confirm]").addEventListener("click",async()=>{const button=overlay.querySelector("[data-crop-confirm]");button.disabled=true;button.textContent="در حال آماده‌سازی…";try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.94));if(!blob)throw new Error("crop failed");close();await onConfirm(blob)}catch(err){console.error(err);button.disabled=false;button.textContent="تأیید تصویر";toast("ذخیره تصویر انجام نشد؛ دوباره تلاش کن.")}});
+   overlay.querySelector("[data-crop-confirm]").addEventListener("click",async()=>{const button=overlay.querySelector("[data-crop-confirm]");button.disabled=true;button.textContent="در حال آماده‌سازی…";try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.94));if(!blob)throw new Error("crop failed");await onConfirm(blob);close()}catch(err){console.error(err);button.disabled=false;button.textContent="تأیید تصویر";toast("ذخیره تصویر انجام نشد؛ دوباره تلاش کن.")}});
    draw();overlay.querySelector("[data-crop-confirm]").focus();
   };
   image.src=reader.result;
