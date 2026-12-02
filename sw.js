@@ -1,4 +1,4 @@
-const CACHE = "hamkelas-shell-v17";
+const CACHE = "hamkelas-shell-v18";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", event => {
