@@ -248,3 +248,21 @@ body:has(#reelsFeed) .reel-actions button{min-width:42px}
 .video-thumb .play{position:relative;z-index:2}
 .video-thumb .thumb-label{z-index:2}
 .video-thumb-loading{position:absolute;inset:0;display:grid;place-items:center;color:#fff;opacity:0}
+
+/* Refined sticky site header */
+.topbar{gap:20px;padding:0 28px;height:78px;box-shadow:0 4px 18px #25204a08}
+.brand-mark{display:flex;align-items:center;gap:9px;flex:none;border:0;background:transparent;color:#282442;font-size:17px;font-weight:900;white-space:nowrap;cursor:pointer}
+.brand-symbol{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:linear-gradient(145deg,#7868eb,#5141bd);color:#fff;font-size:21px;box-shadow:0 6px 15px #6555d52b}
+.crumb{white-space:nowrap;flex:none}
+.top-search{height:40px;min-width:170px;max-width:290px;flex:1;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #ecebf4;border-radius:12px;background:#f8f8fc;color:#85839b}
+.top-search>span{font-size:23px;line-height:1}
+.top-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#33334a;font:inherit;font-size:11px}
+.top-search:focus-within{border-color:#9b8ff0;background:#fff;box-shadow:0 0 0 3px #7969e815}
+.top-nav{display:flex;align-items:center;gap:4px;flex:none}
+.top-nav button{border:0;background:transparent;color:#74758a;border-radius:9px;padding:10px 9px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer;transition:.18s}
+.top-nav button:hover,.top-nav button.active{background:#f0edff;color:#6554d2}
+.top-actions{flex:none}
+@media(max-width:1250px){.topbar{gap:12px;padding:0 18px}.top-nav{gap:0}.top-nav button{padding:9px 7px}.crumb{display:none}}
+@media(max-width:900px){.top-nav{display:none}.top-search{max-width:none}.brand-mark{font-size:15px}}
+@media(max-width:800px){.topbar{height:64px;gap:10px;padding:0 14px}.mobile-menu{display:none}.brand-mark{font-size:14px}.brand-symbol{width:34px;height:34px}.top-search{height:38px;min-width:0;max-width:none;flex:1}.top-actions .notification{display:grid}.top-actions .primary-btn{display:none}.top-profile{display:grid;margin:0}.crumb{display:none}}
+@media(max-width:480px){.topbar{height:60px;padding:0 10px;gap:8px}.brand-mark{gap:6px;font-size:12px}.brand-symbol{width:31px;height:31px;border-radius:10px}.top-search{height:35px;padding:0 8px}.top-search input{font-size:10px}.top-actions .icon-btn{width:32px;height:32px}}
