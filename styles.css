@@ -331,3 +331,5 @@ body:has(#reelsFeed) .reel-actions button{min-width:42px}
  .crop-stage.crop-round{width:145px}
  .profile-edit-form{max-height:none}
 }
+
+.brand-logo{display:block;width:100%;height:100%;object-fit:contain;padding:5px}.brand-mark:has(.brand-logo){overflow:hidden}
