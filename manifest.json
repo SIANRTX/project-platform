@@ -9,5 +9,12 @@
   "display": "standalone",
   "background_color": "#f6f7fb",
   "theme_color": "#10131d",
-  "icons": []
+  "icons": [
+    {
+      "src": "./assets/hamkelasi-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
