@@ -266,3 +266,68 @@ body:has(#reelsFeed) .reel-actions button{min-width:42px}
 @media(max-width:900px){.top-nav{display:none}.top-search{max-width:none}.brand-mark{font-size:15px}}
 @media(max-width:800px){.topbar{height:64px;gap:10px;padding:0 14px}.mobile-menu{display:none}.brand-mark{font-size:14px}.brand-symbol{width:34px;height:34px}.top-search{height:38px;min-width:0;max-width:none;flex:1}.top-actions .notification{display:grid}.top-actions .primary-btn{display:none}.top-profile{display:grid;margin:0}.crumb{display:none}}
 @media(max-width:480px){.topbar{height:60px;padding:0 10px;gap:8px}.brand-mark{gap:6px;font-size:12px}.brand-symbol{width:31px;height:31px;border-radius:10px}.top-search{height:35px;padding:0 8px}.top-search input{font-size:10px}.top-actions .icon-btn{width:32px;height:32px}}
+
+
+/* Mobile-first compact header: logo, search, wallet, bell, profile */
+.topbar{height:64px;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 14px;box-shadow:0 3px 14px #25204a08}
+.topbar .brand-mark{position:static;transform:none;display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;padding:0;margin:0;background:transparent!important;box-shadow:none!important;border:0!important}
+.topbar .brand-symbol{width:36px;height:36px;border-radius:11px;font-size:20px;box-shadow:0 4px 11px #6555d522}
+.topbar .top-search{height:39px;min-width:55px;max-width:none;flex:1;margin:0;padding:0 9px;gap:5px;border-radius:11px}
+.topbar .top-search>span{font-size:20px;flex:0 0 auto}
+.topbar .top-search input{font-size:12px}
+.top-wallet{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:70px;max-width:116px;height:40px;padding:0 7px;border:1px solid #eeedf5;border-radius:11px;background:#fff;color:#5e51c5}
+.top-wallet>svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.top-wallet-copy{display:grid;gap:1px;min-width:0;text-align:right}
+.top-wallet-copy small{font-size:8px;color:#9694a8;line-height:1.2}
+.top-wallet-copy b{font-size:9px;color:#39354f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px}
+.topbar .notification{display:grid;place-items:center;flex:0 0 36px;width:36px;height:38px;border:0;background:transparent;box-shadow:none;padding:6px}
+.topbar .notification svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topbar .top-profile{position:relative;inset:auto;transform:none;display:grid!important;place-items:center;flex:0 0 39px;width:39px;height:39px;margin:0;padding:0;border:0!important;border-radius:50%;outline:0!important;background:#eeeaff!important;color:#6554d2!important;box-shadow:none!important;overflow:hidden;font-size:16px}
+.topbar .top-profile img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;border:0!important;border-radius:50%;outline:0!important;box-shadow:none!important;filter:none}
+.topbar .top-profile:hover,.topbar .top-profile:focus,.topbar .top-profile:focus-visible{background:#eeeaff!important;outline:0!important;box-shadow:none!important}
+@media(max-width:480px){
+ .topbar{height:60px;padding:0 8px;gap:6px}
+ .topbar .brand-mark{flex-basis:34px;width:34px;height:36px}
+ .topbar .brand-symbol{width:32px;height:32px;border-radius:10px;font-size:18px}
+ .topbar .top-search{height:36px;padding:0 7px;min-width:48px}
+ .topbar .top-search input{font-size:10px}
+ .top-wallet{min-width:62px;max-width:88px;height:36px;gap:4px;padding:0 5px}
+ .top-wallet>svg{width:17px;height:17px}
+ .top-wallet-copy small{font-size:7px}
+ .top-wallet-copy b{font-size:8px;max-width:58px}
+ .topbar .notification{flex-basis:31px;width:31px;height:34px;padding:4px}
+ .topbar .notification svg{width:20px;height:20px}
+ .topbar .top-profile{flex-basis:35px;width:35px;height:35px}
+}
+@media(max-width:350px){
+ .topbar{gap:4px;padding:0 6px}
+ .topbar .brand-mark{flex-basis:31px;width:31px}
+ .topbar .brand-symbol{width:30px;height:30px}
+ .top-wallet{min-width:55px;max-width:72px}
+ .top-wallet-copy b{max-width:43px;font-size:7px}
+ .topbar .notification{flex-basis:28px;width:28px}
+ .topbar .top-profile{flex-basis:32px;width:32px;height:32px}
+}
+/* Accurate image crop previews and clean avatar edges */
+.profile-edit-form{gap:13px;max-height:76dvh;overflow-y:auto;padding:2px 3px 8px}
+.crop-field{display:grid;gap:6px;min-width:0}
+.crop-field .field-label{margin:4px 0 0}
+.crop-field .form-note{text-align:right;margin:0 0 3px}
+.crop-file{height:auto!important;min-height:38px;padding:7px 9px!important;border:1px solid #e8e9f0!important;background:#fff}
+.crop-stage{width:100%;overflow:hidden;border-radius:12px;background:#eceaf4;line-height:0;border:1px solid #e5e2ef}
+.crop-stage canvas{display:block;width:100%;height:auto;max-height:180px;object-fit:contain;touch-action:none;cursor:grab}
+.crop-stage canvas:active{cursor:grabbing}
+.crop-stage.crop-round{width:min(180px,58vw);aspect-ratio:1;border-radius:50%;margin:2px auto}
+.crop-stage.crop-round canvas{width:100%;height:100%;max-height:none;border-radius:50%;object-fit:cover}
+.crop-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center}
+.crop-tools label{display:grid;gap:3px;font-size:9px;color:#77758a}
+.crop-tools input[type=range]{width:100%;height:18px!important;padding:0!important;border:0!important;box-shadow:none!important;accent-color:#7564ee;background:transparent}
+.crop-reset{justify-self:start;padding:7px 11px}
+.profile-avatar{border:0!important;box-shadow:none!important;background:transparent!important;outline:0!important}
+.profile-avatar img{display:block;border:0!important;box-shadow:none!important;outline:0!important;filter:none!important;transform:none!important;backface-visibility:hidden}
+@media(max-width:480px){
+ .modal:has(.profile-edit-form){padding:15px;width:calc(100% - 18px);max-height:92dvh;overflow-y:auto}
+ .crop-stage canvas{max-height:145px}
+ .crop-stage.crop-round{width:145px}
+ .profile-edit-form{max-height:none}
+}
