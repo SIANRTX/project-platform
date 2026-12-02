@@ -333,3 +333,20 @@ body:has(#reelsFeed) .reel-actions button{min-width:42px}
 }
 
 .brand-logo{display:block;width:100%;height:100%;object-fit:contain;padding:5px}.brand-mark:has(.brand-logo){overflow:hidden}
+
+.topbar .notification i{display:none}.topbar .notification.has-unread i{display:block}
+body.hk-crop-open{overflow:hidden}
+.hk-crop-screen{position:fixed;inset:0;z-index:10000;background:#f7f6fc;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);color:#242238}
+.hk-crop-header{display:flex;align-items:center;gap:14px;min-height:76px;border-bottom:1px solid #e8e5f1}
+.hk-crop-header>div{display:grid;gap:5px}.hk-crop-header b{font-size:16px}.hk-crop-header small{font-size:11px;color:#858397}
+.hk-crop-close{width:38px;height:38px;border:0;border-radius:12px;background:#eeeaf7;color:#6254c8;font-size:27px;line-height:1}
+.hk-crop-main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:20px 0}
+.hk-crop-frame{width:min(86vw,520px);overflow:hidden;background:#fff;border:5px solid #fff;box-shadow:0 12px 42px #211a4924,0 0 0 1px #dcd7ec;border-radius:13px;touch-action:none}
+.hk-crop-frame.is-avatar{width:min(76vw,360px);aspect-ratio:1;border-radius:50%}.hk-crop-frame.is-cover{width:min(92vw,760px);aspect-ratio:3.2/1}
+.hk-crop-frame canvas{display:block;width:100%;height:100%;object-fit:cover;touch-action:none}
+.hk-crop-main p{font-size:11px;color:#858397;text-align:center;line-height:1.9;margin:0}
+.hk-crop-footer{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0 max(12px,env(safe-area-inset-bottom));background:#f7f6fc}
+.hk-crop-footer button{height:48px;border:0;border-radius:13px;color:#fff;font:inherit;font-size:14px;font-weight:800}
+.hk-crop-confirm{background:#7564ee;box-shadow:0 7px 18px #7564ee35}.hk-crop-cancel{background:#e34f5f;box-shadow:0 7px 18px #e34f5f25}.hk-crop-footer button:disabled{opacity:.65}
+.crop-selected-status{color:#77758d}
+@media(max-width:480px){.hk-crop-header{min-height:66px}.hk-crop-header b{font-size:14px}.hk-crop-header small{font-size:10px}.hk-crop-frame.is-avatar{width:min(78vw,330px)}.hk-crop-frame.is-cover{width:94vw}.hk-crop-main{gap:14px;padding:12px 0}.hk-crop-main p{font-size:10px}.hk-crop-footer button{height:46px}}
