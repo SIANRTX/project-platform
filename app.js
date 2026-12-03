@@ -323,10 +323,16 @@ let reelSound=e.target.closest("[data-reel-sound]");if(reelSound){const card=ree
  let reelLike=e.target.closest("[data-reel-like]");if(reelLike){const item=state.contents.find(x=>x.id===Number(reelLike.dataset.reelLike));if(item)toggleLike(item).then(()=>paintLike(reelLike,item)).catch(err=>toast(err.message));return}
 let c=e.target.closest("[data-category],[data-cat]");if(c){category=c.dataset.category||c.dataset.cat;query="";setView("explore");return}
 let f=e.target.closest("[data-follow]");if(f){let p=f.dataset.follow;state.following=state.following.includes(p)?state.following.filter(x=>x!==p):[...state.following,p];save();setView("people");toast(state.following.includes(p)?"دنبال شد.":"لغو دنبال‌کردن انجام شد.");return}
-let leave=e.target.closest("[data-leave]");if(leave){state.courses=state.courses.filter(x=>x!==Number(leave.dataset.leave));save();setView("classes");toast("از دوره خارج شدی.");return}
+
+ let openClass=e.target.closest("[data-open-class]");if(openClass){currentClassId=Number(openClass.dataset.openClass);setView("class-detail");return}
+ let joinClass=e.target.closest("[data-join-class]");if(joinClass){const c=state.classes.find(x=>x.id===Number(joinClass.dataset.joinClass));if(c&&c.priceType==="paid"){modal("ثبت‌نام پولی","<p>هزینه این کلاس "+esc(money(c.price))+" است.</p><p>درگاه پرداخت واقعی هنوز متصل نیست؛ هیچ پولی دریافت نمی‌شود و ثبت‌نام انجام نخواهد شد.</p>")}else if(c){if(!state.enrolledClassIds.includes(c.id))state.enrolledClassIds.push(c.id);save();setView("class-detail");toast("ثبت‌نام رایگان انجام شد.")}return}
+ let addLesson=e.target.closest("[data-add-lesson]");if(addLesson){addClassLesson(addLesson.dataset.addLesson);return}
+ let deleteClass=e.target.closest("[data-delete-class]");if(deleteClass){const id=Number(deleteClass.dataset.deleteClass);state.classes=state.classes.filter(c=>c.id!==id);state.enrolledClassIds=state.enrolledClassIds.filter(x=>x!==id);save();setView("classes");toast("کلاس آزمایشی حذف شد.");return}
+
+ let leave=e.target.closest("[data-leave]");if(leave){state.courses=state.courses.filter(x=>x!==Number(leave.dataset.leave));save();setView("classes");toast("از دوره خارج شدی.");return}
 let v=e.target.closest("[data-video]");if(v){openVideo(v.dataset.video);return}
 let like=e.target.closest("[data-like]");if(like){let item=state.contents.find(x=>x.id===Number(like.dataset.like));if(!item)return;toggleLike(item).then(()=>{if(view==="watch")paintWatchLike(like,item)}).catch(err=>toast(err.message));return}
-let en=e.target.closest("[data-enroll]");if(en){let id=Number(en.dataset.enroll);if(!state.courses.includes(id))state.courses.push(id);save();if($("#infoDialog").open)$("#infoDialog").close();if(view==="watch")setView("watch");toast("به کلاس‌های من اضافه شد.");return}
+
 let room=e.target.closest("[data-room]");if(room){let r=state.rooms.find(x=>x.code===room.dataset.room);if(r){if(!r.members.includes(name()))r.members.push(name());save();modal("اتاق: "+r.title,`<p>مدرس: ${esc(r.host)}</p><p>اعضای حاضر: ${r.members.map(esc).join("، ")}</p><p>کد اتاق: ${r.code}</p><p class="muted">اتاق آزمایشی است؛ صدا و تصویر زنده فعال نیست.</p>`)}return}
 let vm=e.target.closest("[data-video-menu]");if(vm){let item=state.contents.find(x=>x.id===Number(vm.dataset.videoMenu));modal("مدیریت محتوا",`<p>${esc(item.title)}</p><button class="outline-btn" data-delete="${item.id}">حذف از دموی من</button>`);return}
 let del=e.target.closest("[data-delete]");if(del){state.contents=state.contents.filter(x=>x.id!==Number(del.dataset.delete)||!x.owner);save();$("#infoDialog").close();setView("explore");toast("محتوای متعلق به تو حذف شد.");return}
