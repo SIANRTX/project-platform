@@ -392,3 +392,52 @@ body.hk-crop-open{overflow:hidden}
 .hk-crop-frame{position:relative;border:1px solid rgba(255,255,255,.58);box-shadow:0 0 0 5px rgba(255,255,255,.13),0 0 28px rgba(255,255,255,.38),0 12px 42px #211a4924,0 0 0 1px #dcd7ec}
 .hk-crop-frame:after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.68);border-radius:inherit;box-shadow:inset 0 0 22px rgba(255,255,255,.16);pointer-events:none}
 @media(max-width:480px){.profile-post-grid{gap:9px}.profile-filter-tab{padding:8px 13px;font-size:11px}.profile-post-caption b{font-size:10px}}
+
+
+/* Independent instructor classes and consistent profile identity */
+.hk-class-create-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;margin:18px 0;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#f7f5ff,#fff)}
+.hk-class-create-row b{font-size:14px}.hk-class-create-row p{margin:5px 0 0;color:var(--muted);font-size:11px}
+.hk-class-section{margin:26px 0}
+.hk-class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.hk-class-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 6px 20px #211a4908}
+.hk-class-cover{height:132px;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#e9e5ff,#d6e8ff);color:#7564ee;font-size:36px}
+.hk-class-cover img,.hk-class-detail-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hk-class-price{position:absolute;bottom:10px;right:10px;padding:6px 9px;border-radius:8px;background:#171321c9;color:#fff;font-size:10px}
+.hk-class-copy{padding:14px;display:grid;gap:8px}
+.hk-class-category{font-size:10px;color:#7564ee;font-weight:800}
+.hk-class-copy h3{margin:0;font-size:14px}
+.hk-class-copy p{margin:0;color:var(--muted);font-size:11px;line-height:1.9;min-height:38px}
+.hk-class-teacher{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hk-class-teacher>small{font-size:10px;color:var(--muted)}
+.hk-class-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.hk-joined{font-size:10px;color:#16865a;font-weight:800}
+.hk-class-detail{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff}
+.hk-class-detail-cover{height:210px;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#e9e5ff,#d6e8ff);color:#7564ee;font-size:46px}
+.hk-class-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px}
+.hk-class-detail-head h2{margin:7px 0;font-size:21px}
+.hk-class-detail-head p{max-width:720px;color:var(--muted);font-size:12px;line-height:2}
+.hk-lessons{padding:0 22px 22px}
+.hk-lesson{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.hk-lesson>span{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;background:#f0edff;color:#7564ee;font-weight:800}
+.hk-lesson>div{display:grid;gap:4px;flex:1;min-width:0}
+.hk-lesson b{font-size:12px}.hk-lesson small{font-size:10px;color:var(--muted)}
+.hk-lesson a{font-size:11px;color:#6554d2;text-decoration:none}
+.hk-people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.hk-person-card{display:grid;gap:10px;align-content:start;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.hk-person-card>small{font-size:10px;color:var(--muted)}
+.hk-profile-badge{display:inline-flex;align-items:center;gap:8px;width:max-content;max-width:100%;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+.hk-profile-badge>span:last-child{font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hk-profile-badge.is-small>span:last-child{font-size:10px}
+.hk-avatar-fallback{width:34px;height:34px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#eeeaff;color:#6554d2;font-size:13px;font-weight:900}
+.hk-profile-badge.is-small .hk-avatar-fallback{width:27px;height:27px;font-size:11px}
+.hk-avatar-fallback img{width:100%;height:100%;object-fit:cover}
+.video-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 0}
+.video-title{padding:5px 10px 0;font-size:12px;font-weight:800}
+.video-meta{display:block;padding:3px 10px 10px;color:var(--muted);font-size:9px}
+.watch-author{display:flex;align-items:center;gap:8px;margin-top:8px}
+.watch-author>small{font-size:10px;color:var(--muted)}
+.hk-comment{align-items:flex-start}
+.hk-comment .hk-profile-badge{flex:none}
+.hk-comment .hk-profile-badge>span:last-child{font-size:10px}
+@media(max-width:600px){.hk-class-create-row,.hk-class-detail-head{align-items:stretch;flex-direction:column}.hk-class-grid{grid-template-columns:1fr 1fr;gap:9px}.hk-class-cover{height:105px}.hk-class-copy{padding:10px}.hk-class-copy h3{font-size:12px}.hk-class-detail-cover{height:150px}.hk-class-detail-head{padding:16px}.hk-lessons{padding:0 16px 16px}.hk-lesson{gap:8px}.hk-lesson a{font-size:10px}}
+@media(max-width:370px){.hk-class-grid{grid-template-columns:1fr}}
