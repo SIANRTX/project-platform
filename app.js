@@ -44,6 +44,7 @@ function profileCardMarkup(v,reposted=false){
 }
 function profileMarkup(){
  const author=selectedProfile||name(),mine=author===name();
+ if(!mine&&profileFilter==="saved")profileFilter="explore";
  const allPosts=state.contents.filter(v=>(v.author||"کاربر")===author);
  const repostEntries=state.reposts.filter(r=>r.author===author).map(r=>state.contents.find(v=>Number(v.id)===Number(r.contentId))).filter(Boolean);
  const savedPosts=mine?state.savedContentIds.map(id=>state.contents.find(v=>Number(v.id)===Number(id))).filter(Boolean):[];
@@ -123,7 +124,7 @@ async function hydrateReels(){
  for(const node of nodes){const id=Number(node.dataset.reelId),v=state.contents.find(x=>x.id===id),target=$("#reelMedia-"+id);if(!v||!target)continue;
   try{const url=await getVideoObjectUrl(v);
    if((v.kind||"")==="photo")target.innerHTML='<img src="'+url+'" alt="'+esc(v.title)+'" draggable="false">';
-   else{target.innerHTML='<video src="'+url+'" playsinline webkit-playsinline muted loop preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate" draggable="false"></video>';const video=target.querySelector("video");video.addEventListener("contextmenu",e=>e.preventDefault())}
+   else{target.innerHTML='<video src="'+url+'" playsinline webkit-playsinline muted loop preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate" draggable="false"></video>';const video=target.querySelector("video");video.addEventListener("playing",()=>recordVideoView(v),{once:true});video.addEventListener("contextmenu",e=>e.preventDefault())}
    const likeButton=node.querySelector("[data-reel-like]");if(likeButton)paintLike(likeButton,v);
   }catch{setText(target,"خطا در بارگذاری محتوا")}
  }
@@ -258,7 +259,8 @@ function isSavedContent(id){return state.savedContentIds.includes(Number(id))}
 function toggleSavedContent(id){const value=Number(id);state.savedContentIds=isSavedContent(value)?state.savedContentIds.filter(x=>x!==value):[...state.savedContentIds,value];save();return isSavedContent(value)}
 function isRepostedContent(id){return state.reposts.some(r=>r.author===name()&&Number(r.contentId)===Number(id))}
 function toggleRepostContent(id){const value=Number(id);if(isRepostedContent(value))state.reposts=state.reposts.filter(r=>!(r.author===name()&&Number(r.contentId)===value));else state.reposts.push({contentId:value,author:name(),createdAt:new Date().toISOString()});save();return isRepostedContent(value)}
-function openVideo(id){const item=state.contents.find(x=>x.id===Number(id));if(!item)return;currentVideoId=item.id;const viewerId=state.user?.id||("local-"+name());item.viewerIds=Array.isArray(item.viewerIds)?item.viewerIds:[];if(!item.viewerIds.includes(viewerId)){item.viewerIds.push(viewerId);item.views=Number(item.views||0)+1;state.learningMinutes+=5;save()}setView("watch")}
+function recordVideoView(item){if(!item||!state.user)return false;const viewerId=state.user.id||("local-"+name());item.viewerIds=Array.isArray(item.viewerIds)?item.viewerIds:[];if(item.viewerIds.includes(viewerId))return false;item.viewerIds.push(viewerId);item.views=Number(item.views||0)+1;state.learningMinutes+=5;save();return true}
+function openVideo(id){const item=state.contents.find(x=>x.id===Number(id));if(!item)return;currentVideoId=item.id;recordVideoView(item);setView("watch")}
 function needUser(){if(!state.user||(document.querySelector("meta[name=api-base]")?.content?.trim()&&!state.user.token)){openAuth();return false}return true}
 function openAuth(edit=false){authMode=edit?"register":"login";setView("auth")}
 function formDialog(title,fields,submit){modal(title,`<form id="dynamicForm">${fields}<button class="primary-btn full" type="submit">ذخیره و ادامه</button></form>`);$("#dynamicForm").addEventListener("submit",e=>{e.preventDefault();let fd=new FormData(e.currentTarget);submit(fd);$("#infoDialog").close()})}
