@@ -2,11 +2,13 @@
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const KEY="hamkelas_demo_v3";
-const initial={user:null,contents:[],courses:[],rooms:[],following:[],notifications:[],wallet:[],comments:[],reposts:[],savedContentIds:[],learningMinutes:0};
+const initial={user:null,contents:[],courses:[],classes:[],enrolledClassIds:[],rooms:[],following:[],notifications:[],wallet:[],comments:[],reposts:[],savedContentIds:[],learningMinutes:0};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("hamkelas_demo_v2")||"{}")}}catch{state={...initial}}
 state.contents=(Array.isArray(state.contents)?state.contents:[]).filter(v=>v&& (v.owner||![1,2,3].includes(Number(v.id))));
 state.courses=Array.isArray(state.courses)?state.courses:[];
+state.classes=Array.isArray(state.classes)?state.classes:[];
+state.enrolledClassIds=Array.isArray(state.enrolledClassIds)?state.enrolledClassIds:[];
 state.rooms=Array.isArray(state.rooms)?state.rooms:[];
 state.following=Array.isArray(state.following)?state.following:[];
 state.notifications=Array.isArray(state.notifications)?state.notifications:[];
@@ -25,10 +27,10 @@ const modal=(title,body)=>{let d=$("#infoDialog"),heading=$("#infoTitle"),textBo
 const name=()=>state.user?.name||"کاربر مهمان";
 function updateNotificationBadge(){const button=$(".topbar .notification");if(!button)return;const unread=Math.max(0,state.notifications.length-state.notificationsRead);button.classList.toggle("has-unread",unread>0);button.setAttribute("aria-label",unread?"اعلان‌ها، "+unread.toLocaleString("fa-IR")+" خوانده‌نشده":"اعلان‌ها")}
 const cats=["آموزش و درس","کسب‌وکار","فناوری","هنر و خلاقیت","زبان","مهارت","سایر"];
-const nav={auth:"ورود / ثبت‌نام",home:"خانه",explore:"اکسپلورر",longvideos:"ویدئوهای بلند",upload:"انتشار محتوا",watch:"تماشای ویدئو",notifications:"اعلان‌ها","notification-detail":"جزئیات اعلان",classes:"کلاس‌های من",live:"کلاس‌های زنده",people:"افراد و مدرس‌ها",wallet:"کیف پول",profile:"پروفایل من"};
+const nav={auth:"ورود / ثبت‌نام",home:"خانه",explore:"اکسپلورر",longvideos:"ویدئوهای بلند",upload:"انتشار محتوا",watch:"تماشای ویدئو",notifications:"اعلان‌ها","notification-detail":"جزئیات اعلان",classes:"کلاس‌ها","class-detail":"جزئیات کلاس",live:"کلاس‌های زنده",people:"افراد و مدرس‌ها",wallet:"کیف پول",profile:"پروفایل من"};
 const content=$(".content");
 const homeMarkup=content.innerHTML;
-let view="home",query="",category="همه",currentVideoId=null,currentNotificationIndex=0,selectedProfile=null,profileFilter="explore",authMode="login",uploadKind="long",remotePosts=[];
+let view="home",query="",category="همه",currentVideoId=null,currentClassId=null,currentNotificationIndex=0,selectedProfile=null,profileFilter="explore",authMode="login",uploadKind="long",remotePosts=[];
 const balance=()=>state.wallet.reduce((a,x)=>a+(x.kind==="deposit"?x.amount:-x.amount),0);
 const page=(title,sub,body)=>`<div class="welcome-row"><div><div class="eyebrow">هم‌کلاسی / فضای یادگیری</div><h1>${title}</h1><p class="muted">${sub}</p></div><button class="outline-btn" data-action="home">⌂ بازگشت به خانه</button></div>${body}<footer>© ۲۰۲۶ هم‌کلاسی <span>فضای یادگیری و اشتراک ویدئو</span></footer>`;
 const btn=(a,t,cls="outline-btn")=>`<button class="${cls}" data-action="${a}">${t}</button>`;
