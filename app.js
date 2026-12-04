@@ -217,22 +217,41 @@ function setupWhiteboard(canvas){
  let drawing=false;canvas.addEventListener("pointerdown",e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const r=canvas.getBoundingClientRect(),ctx=canvas.getContext("2d");ctx.beginPath();ctx.moveTo(e.clientX-r.left,e.clientY-r.top)});
  canvas.addEventListener("pointermove",e=>{if(!drawing)return;const r=canvas.getBoundingClientRect(),ctx=canvas.getContext("2d");ctx.lineTo(e.clientX-r.left,e.clientY-r.top);ctx.stroke()});const stop=()=>drawing=false;canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
 }
+let liveOverlayTimer=null;
+function showLiveOverlay(){
+ const controls=$("#liveCornerControls");if(!controls)return;
+ controls.classList.add("visible");
+ clearTimeout(liveOverlayTimer);
+ liveOverlayTimer=setTimeout(()=>controls.classList.remove("visible"),6000);
+}
+function setupLiveRoomSurface(){
+ document.body.classList.add("live-class-active");
+ const stage=$("#liveStageScreen");
+ if(stage&&!stage.dataset.overlayBound){stage.dataset.overlayBound="1";stage.addEventListener("pointerdown",e=>{if(e.target.closest("#liveCornerControls"))return;showLiveOverlay()});stage.addEventListener("mousemove",showLiveOverlay);stage.addEventListener("touchstart",showLiveOverlay,{passive:true});}
+ showLiveOverlay();
+}
 function liveRoomMarkup(){
- const r=state.rooms.find(x=>x.code===state.activeRoomCode);if(!r)return page("اتاق پیدا نشد","اتاقی برای نمایش وجود ندارد.",btn("live","بازگشت به کلاس‌های زنده"));
+ const r=state.rooms.find(x=>x.code===state.activeRoomCode);if(!r)return '<section class="live-standalone-error"><h2>اتاق پیدا نشد</h2><button data-action="live">بازگشت به کلاس‌های زنده</button></section>';
  const host=r.hostId===state.user?.id;r.members=Array.isArray(r.members)?r.members:[];r.chat=Array.isArray(r.chat)?r.chat:[];r.controls=r.controls||{};r.raisedHands=Array.isArray(r.raisedHands)?r.raisedHands:[];
  const icons={share:"M4 5h16v11H4z M8 20h8 M12 16v4",board:"M3 4h18v13H3z M8 21l4-4 4 4",camera:"M3 7h13v11H3z M16 10l5-3v11l-5-3z",mic:"M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M6 11a6 6 0 0 0 12 0 M12 17v4 M9 21h6",chat:"M3 4h18v14H8l-5 3z",people:"M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 11a4 4 0 0 0 0-8 M17 15h1a4 4 0 0 1 4 4v2",hand:"M8 12V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v8c0 5-3 7-8 7h-1c-3 0-5-2-7-5l-2-3a2 2 0 0 1 3-2z",fullscreen:"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",rotate:"M4 8V4h4 M4 4l4 4 M20 16v4h-4 M20 20l-4-4 M5 15a8 8 0 0 0 13 2 M19 9A8 8 0 0 0 6 7",settings:"M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z M19 15l2 1-2 4-2-1-2 1v2h-5v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V6h5v2l2 1 2-1 2 4-2 1z",end:"M6 6h12v12H6z"};
  const labels={share:"اشتراک صفحه",board:"تخته جادویی",camera:"دوربین",mic:"میکروفون",chat:"گفت‌وگو",people:"شرکت‌کنندگان",hand:"درخواست صحبت",fullscreen:"تمام‌صفحه",rotate:"چرخش صفحه",settings:"تنظیمات میزبان",end:"پایان کلاس"};
- const keys=["share","board","camera","mic","chat","people","hand","fullscreen","rotate",...(host?["settings","end"]:[])];
+ const keys=["share","board","camera","mic","chat","people","hand",...(host?["settings","end"]:[])];
  const toolbar=keys.map(k=>'<button type="button" class="live-tool" data-room-tool="'+k+'" aria-label="'+labels[k]+'" title="'+labels[k]+'" '+(r.controls[k]===false?'hidden':'')+'><svg viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'+(k==="people"?'<i>'+r.members.length+'</i>':'')+'</button>').join("");
  const chat=r.chat.map(m=>'<p><b>'+esc(m.author)+':</b> '+esc(m.text)+'</p>').join("")||'<p class="muted">هنوز پیامی ارسال نشده است.</p>';
- const participants=r.members.map(m=>'<div class="live-member"><span>'+esc(m[0]||"؟")+'</span><b>'+esc(m)+'</b>'+(m===r.host?'<small>مدرس</small>':'')+'</div>').join("");
- return page("کلاس زنده",esc(r.title)+' · کد '+esc(r.code),
- '<section class="live-room-shell live-room-mobile" id="liveRoomShell" data-host="'+(host?'true':'false')+'">'+
- '<header class="live-room-head"><div><span class="live-status"><i></i>'+(r.status==="live"?"در حال برگزاری":"پایان‌یافته")+'</span><h2>'+esc(r.title)+'</h2><small>مدرس: '+esc(r.host)+'</small></div><span class="live-room-count" id="livePeopleCount">👥 '+r.members.length+'</span></header>'+
- '<main class="live-stage" id="liveStage"><div class="live-stage-screen" id="liveStageScreen"><video id="roomScreenVideo" autoplay playsinline muted hidden></video><div class="live-stage-avatar" id="liveStageAvatar">'+esc((r.host||"م")[0])+'</div><b id="liveStageName">'+esc(r.host)+'</b><small id="liveStageHint">برای اشتراک صفحه، دکمه نمایش را بزن</small><span class="live-demo-watermark">LIVE · LOCAL</span><video id="roomCameraVideo" autoplay playsinline muted hidden></video><canvas id="roomWhiteboard" aria-label="تخته جادویی" hidden></canvas></div>'+
+ const handIds=new Set(r.raisedHands.map(x=>typeof x==="string"?x:x.id));
+ const handNames=new Set(r.raisedHands.map(x=>typeof x==="object"?x.name:""));
+ const hostName=r.host||"مدرس";
+ const names=[...new Set(r.members)];
+ const ordered=[hostName,...names.filter(n=>n!==hostName&&((n===name()&&handIds.has(state.user?.id))||handNames.has(n))),...names.filter(n=>n!==hostName&&!((n===name()&&handIds.has(state.user?.id))||handNames.has(n)))];
+ const participants=ordered.map((n,i)=>'<div class="live-member '+(i===0?'is-host':(handNames.has(n)||(n===name()&&handIds.has(state.user?.id))?'has-raised-hand':''))+'"><span>'+(i===0?'★':(handNames.has(n)||(n===name()&&handIds.has(state.user?.id))?'✋':esc((n||"؟")[0])))+'</span><b>'+esc(n)+'</b>'+(i===0?'<small>برگزارکننده</small>':(handNames.has(n)||(n===name()&&handIds.has(state.user?.id))?'<small>درخواست صحبت</small>':''))+'</div>').join("");
+ return '<section class="live-standalone" id="liveRoomShell" data-host="'+(host?'true':'false')+'">'+
+ '<main class="live-stage" id="liveStage"><div class="live-stage-screen" id="liveStageScreen">'+
+ '<div class="live-room-topline"><span class="live-status"><i></i>'+(r.status==="live"?"در حال برگزاری":"پایان‌یافته")+'</span><div><b>'+esc(r.title)+'</b><small>'+esc(hostName)+'</small></div><span class="live-room-count" id="livePeopleCount">👥 '+r.members.length+'</span></div>'+
+ '<div class="live-corner-controls" id="liveCornerControls"><button type="button" data-room-tool="fullscreen" aria-label="تمام‌صفحه" title="تمام‌صفحه"><svg viewBox="0 0 24 24"><path d="'+icons.fullscreen+'"/></svg></button><button type="button" data-room-tool="rotate" aria-label="چرخش صفحه" title="چرخش صفحه"><svg viewBox="0 0 24 24"><path d="'+icons.rotate+'"/></svg></button></div>'+
+ '<video id="roomScreenVideo" autoplay playsinline muted hidden></video><div class="live-stage-avatar" id="liveStageAvatar">'+esc((hostName||"م")[0])+'</div><b id="liveStageName">'+esc(hostName)+'</b><small id="liveStageHint">برای اشتراک صفحه، دکمه نمایش را از نوار پایین بزن</small><span class="live-demo-watermark">LIVE</span><video id="roomCameraVideo" autoplay playsinline muted hidden></video><canvas id="roomWhiteboard" aria-label="تخته جادویی" hidden></canvas></div>'+
  '<div class="live-chat-drawer" id="liveChatDrawer"><div class="live-drawer-head"><b>گفت‌وگوی کلاس</b><button type="button" data-room-close-panel="chat">×</button></div><div class="live-chat-log" id="liveChatLog">'+chat+'</div><form class="live-chat-form" data-live-chat="'+esc(r.code)+'"><input name="message" maxlength="300" required placeholder="پیام برای کلاس…"><button type="submit" aria-label="ارسال پیام">➤</button></form></div>'+
  '<div class="live-participants-drawer" id="liveParticipantsDrawer" hidden><div class="live-drawer-head"><b>شرکت‌کنندگان · '+r.members.length+' · ✋ '+r.raisedHands.length+' درخواست صحبت</b><button type="button" data-room-close-panel="people">×</button></div>'+participants+'</div>'+
- '<div class="live-toolbar" id="liveToolbar">'+toolbar+'</div><p class="live-demo-note" id="liveDemoNote">امکانات محلی این دستگاه؛ ارتباط زنده چندکاربره هنوز به سرور متصل نیست.</p></main></section>');
+ '<div class="live-toolbar" id="liveToolbar">'+toolbar+'</div><p class="live-demo-note" id="liveDemoNote">نسخه آزمایشی محلی · برای خروج از کلاس از دکمه پایان یا بازگشت مرورگر استفاده کن.</p></main></section>';
 }
 function settingsMarkup(){
  const theme=state.settings?.theme||"system";
