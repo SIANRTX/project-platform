@@ -816,3 +816,29 @@ body.live-class-active .content{position:fixed!important;inset:0!important;width
 .whiteboard-tools input[type=color]{width:32px;height:30px;padding:2px;border:1px solid #ffffff40;border-radius:7px;background:#202638}
 .whiteboard-tools input[type=range]{width:82px;accent-color:#9487ff}
 @media(max-width:600px){.whiteboard-tools{top:calc(52px + env(safe-area-inset-top));right:8px;left:8px;max-width:none;gap:5px;padding:6px}.whiteboard-tools button{font-size:9px;padding:5px 7px}.whiteboard-tools input[type=range]{width:62px}}
+
+/* Additional white surfaces used by editing, profile and account views */
+:root[data-theme="dark"] .icon-btn,
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .empty-feed,
+:root[data-theme="dark"] .auth-page,
+:root[data-theme="dark"] .auth-panel,
+:root[data-theme="dark"] .auth-tab.active,
+:root[data-theme="dark"] .top-wallet,
+:root[data-theme="dark"] .crop-file,
+:root[data-theme="dark"] .hk-crop-frame,
+:root[data-theme="dark"] .hk-notification-item,
+:root[data-theme="dark"] .hk-notification-detail,
+:root[data-theme="dark"] .profile-filter-tab,
+:root[data-theme="dark"] .hk-class-card,
+:root[data-theme="dark"] .hk-class-detail,
+:root[data-theme="dark"] .hk-person-card,
+:root[data-theme="dark"] .live-room-shell,
+:root[data-theme="dark"] .live-controls button,
+:root[data-theme="dark"] .live-room-side,
+:root[data-theme="dark"] #homeVideoGrid:empty:after{background:#222635!important;color:#f4f5fb!important;border-color:#3a3e50!important}
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .auth-panel input,
+:root[data-theme="dark"] .auth-panel select{background:#292f40!important;color:#f4f5fb!important;border-color:#485067!important}
+:root[data-theme="dark"] .profile-filter-tab.active{background:#403b68!important;color:#fff!important}
+:root[data-theme="dark"] .icon-btn{background:#2b3041!important;color:#e7e9f2!important}
