@@ -755,3 +755,188 @@ body.live-class-active .content{position:fixed!important;inset:0!important;width
  .live-standalone .live-toolbar{right:50%;left:auto;transform:translateX(50%);width:max-content;max-width:90vw}
  .live-standalone .live-chat-drawer,.live-standalone .live-participants-drawer{right:18px;bottom:90px}
 }
+
+
+/* 0.0.17 — dark surfaces, live controls and whiteboard tools */
+:root[data-theme="dark"] .category-card,
+:root[data-theme="dark"] .creator-strip,
+:root[data-theme="dark"] .form-panel,
+:root[data-theme="dark"] .upload-tip,
+:root[data-theme="dark"] .watch-sidebar,
+:root[data-theme="dark"] .watch-description,
+:root[data-theme="dark"] .feed-search,
+:root[data-theme="dark"] .feed-toolbar,
+:root[data-theme="dark"] .feed-switch,
+:root[data-theme="dark"] .bottom-banner,
+:root[data-theme="dark"] .upload-progress,
+:root[data-theme="dark"] .drop-zone,
+:root[data-theme="dark"] .creator-bubble,
+:root[data-theme="dark"] .settings-content,
+:root[data-theme="dark"] .settings-list,
+:root[data-theme="dark"] .profile-owner-actions,
+:root[data-theme="dark"] .search-panel,
+:root[data-theme="dark"] .filter-menu,
+:root[data-theme="dark"] .comment-panel,
+:root[data-theme="dark"] .comments-panel,
+:root[data-theme="dark"] .class-detail-card,
+:root[data-theme="dark"] .class-enroll-card,
+:root[data-theme="dark"] .wallet-card,
+:root[data-theme="dark"] .data-manager,
+:root[data-theme="dark"] .notification-list,
+:root[data-theme="dark"] .empty-state,
+:root[data-theme="dark"] .profile-grid-empty{background:#222635!important;color:#f4f5fb!important;border-color:#3a3e50!important}
+:root[data-theme="dark"] .drop-zone{background:linear-gradient(145deg,#252b3b,#202635)!important;border-color:#555078!important}
+:root[data-theme="dark"] .bottom-banner{background:linear-gradient(90deg,#28243d,#222635)!important}
+:root[data-theme="dark"] .feed-switch{background:#292f40!important}
+:root[data-theme="dark"] .feed-tab{color:#c3c7d5}
+:root[data-theme="dark"] .feed-tab.active{background:#3a3d55!important;color:#fff!important}
+:root[data-theme="dark"] .category-card b,
+:root[data-theme="dark"] .creator-strip b,
+:root[data-theme="dark"] .form-panel h3,
+:root[data-theme="dark"] .upload-tip b,
+:root[data-theme="dark"] .watch-description b{color:#f4f5fb!important}
+:root[data-theme="dark"] .category-card small,
+:root[data-theme="dark"] .creator-strip span,
+:root[data-theme="dark"] .upload-tip li,
+:root[data-theme="dark"] .watch-description p{color:#b7bbca!important}
+:root[data-theme="dark"] .outline-btn{color:#e7e9f2!important}
+:root[data-theme="dark"] .stat-icon,:root[data-theme="dark"] .cat-icon{filter:brightness(.82) saturate(.9)}
+
+/* Fullscreen and rotate controls sit at the bottom-left and auto-hide */
+.live-corner-controls{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));left:14px;right:auto;transform:translateY(5px)}
+.live-corner-controls.visible{transform:translateY(0)}
+@media(max-width:600px){.live-corner-controls{top:auto;bottom:calc(58px + env(safe-area-inset-bottom));left:9px;right:auto}}
+
+/* Whiteboard drawing palette */
+.whiteboard-tools{position:absolute;top:calc(64px + env(safe-area-inset-top));right:14px;z-index:7;display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:min(620px,calc(100% - 28px));padding:8px 10px;border:1px solid #ffffff30;border-radius:13px;background:#111827df;color:#fff;box-shadow:0 6px 24px #0005;backdrop-filter:blur(16px)}
+.whiteboard-tools[hidden]{display:none!important}
+.whiteboard-tools button{min-height:34px;padding:6px 10px;border:1px solid #ffffff28;border-radius:9px;background:#ffffff12;color:#f4f6ff;font:inherit;font-size:10px}
+.whiteboard-tools button.is-active{background:#6556c8;border-color:#a99cff;color:#fff}
+.whiteboard-tools label{display:flex;align-items:center;gap:6px;color:#f4f6ff;font-size:10px;white-space:nowrap}
+.whiteboard-tools input[type=color]{width:32px;height:30px;padding:2px;border:1px solid #ffffff40;border-radius:7px;background:#202638}
+.whiteboard-tools input[type=range]{width:82px;accent-color:#9487ff}
+@media(max-width:600px){.whiteboard-tools{top:calc(52px + env(safe-area-inset-top));right:8px;left:8px;max-width:none;gap:5px;padding:6px}.whiteboard-tools button{font-size:9px;padding:5px 7px}.whiteboard-tools input[type=range]{width:62px}}
+
+/* Additional white surfaces used by editing, profile and account views */
+:root[data-theme="dark"] .icon-btn,
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .empty-feed,
+:root[data-theme="dark"] .auth-page,
+:root[data-theme="dark"] .auth-panel,
+:root[data-theme="dark"] .auth-tab.active,
+:root[data-theme="dark"] .top-wallet,
+:root[data-theme="dark"] .crop-file,
+:root[data-theme="dark"] .hk-crop-frame,
+:root[data-theme="dark"] .hk-notification-item,
+:root[data-theme="dark"] .hk-notification-detail,
+:root[data-theme="dark"] .profile-filter-tab,
+:root[data-theme="dark"] .hk-class-card,
+:root[data-theme="dark"] .hk-class-detail,
+:root[data-theme="dark"] .hk-person-card,
+:root[data-theme="dark"] .live-room-shell,
+:root[data-theme="dark"] .live-controls button,
+:root[data-theme="dark"] .live-room-side,
+:root[data-theme="dark"] #homeVideoGrid:empty:after{background:#222635!important;color:#f4f5fb!important;border-color:#3a3e50!important}
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .auth-panel input,
+:root[data-theme="dark"] .auth-panel select{background:#292f40!important;color:#f4f5fb!important;border-color:#485067!important}
+:root[data-theme="dark"] .profile-filter-tab.active{background:#403b68!important;color:#fff!important}
+:root[data-theme="dark"] .icon-btn{background:#2b3041!important;color:#e7e9f2!important}
+
+
+/* 0.0.18 — complete dark surfaces and responsive live drawers */
+:root[data-theme="dark"] body{background:#141722!important;color:#eef1f7}
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .mobile-tabbar,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .category-card,
+:root[data-theme="dark"] .video-card,
+:root[data-theme="dark"] .form-panel,
+:root[data-theme="dark"] .upload-tip,
+:root[data-theme="dark"] .watch-description,
+:root[data-theme="dark"] .upload-progress,
+:root[data-theme="dark"] .watch-sidebar,
+:root[data-theme="dark"] .creator-strip,
+:root[data-theme="dark"] .empty-feed,
+:root[data-theme="dark"] .profile-cover,
+:root[data-theme="dark"] .profile-stats,
+:root[data-theme="dark"] .auth-page,
+:root[data-theme="dark"] .auth-panel,
+:root[data-theme="dark"] .hk-notification-item,
+:root[data-theme="dark"] .hk-notification-detail,
+:root[data-theme="dark"] .hk-class-card,
+:root[data-theme="dark"] .hk-class-detail,
+:root[data-theme="dark"] .hk-person-card,
+:root[data-theme="dark"] .data-manager>article,
+:root[data-theme="dark"] .live-room-shell,
+:root[data-theme="dark"] .live-room-side,
+:root[data-theme="dark"] .settings-content,
+:root[data-theme="dark"] .search-panel,
+:root[data-theme="dark"] .filter-menu,
+:root[data-theme="dark"] .comment-panel,
+:root[data-theme="dark"] .comments-panel,
+:root[data-theme="dark"] .class-detail-card,
+:root[data-theme="dark"] .class-enroll-card,
+:root[data-theme="dark"] .wallet-card,
+:root[data-theme="dark"] .notification-list,
+:root[data-theme="dark"] .empty-state,
+:root[data-theme="dark"] .profile-grid-empty{background:#222838!important;color:#eef1f7!important;border-color:#394153!important}
+:root[data-theme="dark"] .workspace,
+:root[data-theme="dark"] .user-mini,
+:root[data-theme="dark"] .feed-search,
+:root[data-theme="dark"] .feed-toolbar,
+:root[data-theme="dark"] .feed-switch,
+:root[data-theme="dark"] .top-search,
+:root[data-theme="dark"] .top-wallet,
+:root[data-theme="dark"] .icon-btn,
+:root[data-theme="dark"] .outline-btn,
+:root[data-theme="dark"] .secondary-btn,
+:root[data-theme="dark"] .light-btn,
+:root[data-theme="dark"] .profile-filter-tab,
+:root[data-theme="dark"] .crop-file,
+:root[data-theme="dark"] .modal-close,
+:root[data-theme="dark"] .upload-type-tabs .feed-tab,
+:root[data-theme="dark"] .live-controls button{background:#2b3243!important;color:#e8ecf5!important;border-color:#465067!important}
+:root[data-theme="dark"] .drop-zone{background:linear-gradient(145deg,#272e40,#202737)!important;border-color:#59627b!important}
+:root[data-theme="dark"] .bottom-banner{background:linear-gradient(90deg,#2b2941,#222838)!important;color:#eef1f7!important}
+:root[data-theme="dark"] .feed-tab.active,
+:root[data-theme="dark"] .auth-tab.active,
+:root[data-theme="dark"] .upload-type-tabs .feed-tab.active,
+:root[data-theme="dark"] .profile-filter-tab.active{background:#3a4356!important;color:#f5f7fb!important;border-color:#66748b!important}
+:root[data-theme="dark"] .modal input,
+:root[data-theme="dark"] .modal select,
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .auth-panel input,
+:root[data-theme="dark"] .auth-panel select,
+:root[data-theme="dark"] .live-chat-form input{background:#292f40!important;color:#f4f6fb!important;border-color:#4b566e!important}
+:root[data-theme="dark"] .auth-tabs,:root[data-theme="dark"] .live-chat-log{background:#191f2c!important;color:#e8ecf5!important}
+:root[data-theme="dark"] .hk-crop-screen,:root[data-theme="dark"] .hk-crop-footer{background:#171d29!important;color:#eef1f7!important}
+:root[data-theme="dark"] .hk-crop-frame{background:#252c3b!important;border-color:#343d51!important}
+:root[data-theme="dark"] .player-placeholder span{background:#30394d!important;color:#e7eaff!important}
+:root[data-theme="dark"] .feed-tab{color:#c5ccda}
+:root[data-theme="dark"] .live-room-count{background:#2e3548!important;color:#e9edf5!important}
+:root[data-theme="dark"] .live-stage{background:#171d29!important}
+:root[data-theme="dark"] .live-controls button.is-off{background:#512d37!important;color:#ffdce2!important;border-color:#884554!important}
+:root[data-theme="dark"] #homeVideoGrid:empty:after{background:#222838!important;color:#c5ccda!important;border-color:#465067!important}
+:root[data-theme="dark"] .live-standalone .live-tool.is-on,
+:root[data-theme="dark"] .live-standalone [data-room-tool][aria-pressed="true"],
+:root[data-theme="dark"] .live-standalone .whiteboard-tools .is-active{background:#14532d!important;color:#dcfce7!important;border-color:#22c55e!important;box-shadow:0 0 0 1px #22c55e40}
+:root[data-theme="dark"] .live-standalone .live-tool[data-room-tool="end"]{background:#713744!important;color:#fff!important;border-color:#a34b5b!important}
+:root[data-theme="dark"] .live-standalone .live-chat-drawer,
+:root[data-theme="dark"] .live-standalone .live-participants-drawer{background:#202838f5!important;color:#eef1f7!important;border-color:#48536a!important}
+:root[data-theme="dark"] .live-standalone .live-chat-log{background:#151c29!important}
+:root[data-theme="dark"] .live-standalone .live-chat-form input{background:#293246!important;color:#fff!important;border-color:#4a5872!important}
+
+/* Opening a class panel takes real space instead of covering the lesson stage */
+.live-standalone .live-chat-drawer,
+.live-standalone .live-participants-drawer{top:calc(64px + env(safe-area-inset-top));right:12px;bottom:calc(72px + env(safe-area-inset-bottom));width:min(340px,34vw);max-height:none;z-index:15}
+.live-standalone.has-open-panel .live-stage-screen{right:min(364px,calc(34vw + 24px));left:0;width:auto}
+.live-standalone .live-stage-screen{transition:right .22s ease,bottom .22s ease,width .22s ease}
+@media(max-width:699px){
+ .live-standalone .live-chat-drawer,.live-standalone .live-participants-drawer{top:auto;right:7px;left:7px;bottom:calc(56px + env(safe-area-inset-bottom));width:auto;max-height:31dvh}
+ .live-standalone.has-open-panel .live-stage-screen{right:0;left:0;bottom:calc(31dvh + 72px + env(safe-area-inset-bottom));width:100%;height:auto}
+}
+
+:root[data-theme="dark"] .drop-zone:hover,:root[data-theme="dark"] .top-search:focus-within,:root[data-theme="dark"] .top-profile:hover,:root[data-theme="dark"] .user-mini:hover{background:#30394c!important;border-color:#68748c!important;color:#f5f7fb!important}
+:root[data-theme="dark"] .live-standalone .live-tool.is-on{background:#14532d!important;color:#dcfce7!important}
