@@ -18,7 +18,7 @@ state.comments=Array.isArray(state.comments)?state.comments:[];
 state.reposts=Array.isArray(state.reposts)?state.reposts:[];
 state.savedContentIds=Array.isArray(state.savedContentIds)?state.savedContentIds:[];
 if(state.user&&!state.user.id)state.user.id="local-"+Date.now();
-const save=()=>{state.schemaVersion=2;state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("فضای ذخیره‌سازی مرورگر پر شده است؛ از داده‌ها خروجی بگیر.")}persistStateToDB().catch(e=>console.warn("IndexedDB state backup failed",e))};
+const save=()=>{state.schemaVersion=3;state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("فضای ذخیره‌سازی مرورگر پر شده است؛ از داده‌ها خروجی بگیر.")}persistStateToDB().catch(e=>console.warn("IndexedDB state backup failed",e))};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
 const setText=(node,value)=>{if(node)node.textContent=value};
@@ -219,7 +219,7 @@ function setupWhiteboard(canvas){
 }
 function liveRoomMarkup(){
  const r=state.rooms.find(x=>x.code===state.activeRoomCode);if(!r)return page("اتاق پیدا نشد","اتاقی برای نمایش وجود ندارد.",btn("live","بازگشت به کلاس‌های زنده"));
- const host=r.hostId===state.user?.id;r.members=Array.isArray(r.members)?r.members:[];r.chat=Array.isArray(r.chat)?r.chat:[];r.controls=r.controls||{};
+ const host=r.hostId===state.user?.id;r.members=Array.isArray(r.members)?r.members:[];r.chat=Array.isArray(r.chat)?r.chat:[];r.controls=r.controls||{};r.raisedHands=Array.isArray(r.raisedHands)?r.raisedHands:[];
  const icons={share:"M4 5h16v11H4z M8 20h8 M12 16v4",board:"M3 4h18v13H3z M8 21l4-4 4 4",camera:"M3 7h13v11H3z M16 10l5-3v11l-5-3z",mic:"M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M6 11a6 6 0 0 0 12 0 M12 17v4 M9 21h6",chat:"M3 4h18v14H8l-5 3z",people:"M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 11a4 4 0 0 0 0-8 M17 15h1a4 4 0 0 1 4 4v2",hand:"M8 12V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v8c0 5-3 7-8 7h-1c-3 0-5-2-7-5l-2-3a2 2 0 0 1 3-2z",fullscreen:"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",rotate:"M4 8V4h4 M4 4l4 4 M20 16v4h-4 M20 20l-4-4 M5 15a8 8 0 0 0 13 2 M19 9A8 8 0 0 0 6 7",settings:"M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z M19 15l2 1-2 4-2-1-2 1v2h-5v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V6h5v2l2 1 2-1 2 4-2 1z",end:"M6 6h12v12H6z"};
  const labels={share:"اشتراک صفحه",board:"تخته جادویی",camera:"دوربین",mic:"میکروفون",chat:"گفت‌وگو",people:"شرکت‌کنندگان",hand:"درخواست صحبت",fullscreen:"تمام‌صفحه",rotate:"چرخش صفحه",settings:"تنظیمات میزبان",end:"پایان کلاس"};
  const keys=["share","board","camera","mic","chat","people","hand","fullscreen","rotate",...(host?["settings","end"]:[])];
@@ -231,7 +231,7 @@ function liveRoomMarkup(){
  '<header class="live-room-head"><div><span class="live-status"><i></i>'+(r.status==="live"?"در حال برگزاری":"پایان‌یافته")+'</span><h2>'+esc(r.title)+'</h2><small>مدرس: '+esc(r.host)+'</small></div><span class="live-room-count" id="livePeopleCount">👥 '+r.members.length+'</span></header>'+
  '<main class="live-stage" id="liveStage"><div class="live-stage-screen" id="liveStageScreen"><video id="roomScreenVideo" autoplay playsinline muted hidden></video><div class="live-stage-avatar" id="liveStageAvatar">'+esc((r.host||"م")[0])+'</div><b id="liveStageName">'+esc(r.host)+'</b><small id="liveStageHint">برای اشتراک صفحه، دکمه نمایش را بزن</small><span class="live-demo-watermark">LIVE · LOCAL</span><video id="roomCameraVideo" autoplay playsinline muted hidden></video><canvas id="roomWhiteboard" aria-label="تخته جادویی" hidden></canvas></div>'+
  '<div class="live-chat-drawer" id="liveChatDrawer"><div class="live-drawer-head"><b>گفت‌وگوی کلاس</b><button type="button" data-room-close-panel="chat">×</button></div><div class="live-chat-log" id="liveChatLog">'+chat+'</div><form class="live-chat-form" data-live-chat="'+esc(r.code)+'"><input name="message" maxlength="300" required placeholder="پیام برای کلاس…"><button type="submit" aria-label="ارسال پیام">➤</button></form></div>'+
- '<div class="live-participants-drawer" id="liveParticipantsDrawer" hidden><div class="live-drawer-head"><b>شرکت‌کنندگان · '+r.members.length+'</b><button type="button" data-room-close-panel="people">×</button></div>'+participants+'</div>'+
+ '<div class="live-participants-drawer" id="liveParticipantsDrawer" hidden><div class="live-drawer-head"><b>شرکت‌کنندگان · '+r.members.length+' · ✋ '+r.raisedHands.length+' درخواست صحبت</b><button type="button" data-room-close-panel="people">×</button></div>'+participants+'</div>'+
  '<div class="live-toolbar" id="liveToolbar">'+toolbar+'</div><p class="live-demo-note" id="liveDemoNote">امکانات محلی این دستگاه؛ ارتباط زنده چندکاربره هنوز به سرور متصل نیست.</p></main></section>');
 }
 function settingsMarkup(){
