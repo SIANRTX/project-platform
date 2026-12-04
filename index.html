@@ -174,7 +174,7 @@
   function reportText() {
     return JSON.stringify({
       application: "Hamkelasi",
-      version: "0.0.20",
+      version: "0.0.21",
       capturedAt: new Date().toISOString(),
       page: location.origin + location.pathname + location.hash,
       userAgent: navigator.userAgent,
@@ -213,12 +213,21 @@
       }
       if (event.target.closest("[data-hk-diag-refresh]")) renderLogs();
       if (event.target.closest("[data-hk-diag-copy]")) {
+        var copyButton = event.target.closest("[data-hk-diag-copy]");
         var text = reportText();
+        copyButton.textContent = "در حال کپی…";
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
-            event.target.closest("button").textContent = "کپی شد ✓";
-          }).catch(function () { fallbackCopy(text); });
-        } else fallbackCopy(text);
+            copyButton.textContent = "کپی شد ✓";
+          }).catch(function () {
+            copyButton.textContent = fallbackCopy(text) ? "کپی شد ✓" : "متن را از کادر پایین کپی کن";
+            showCopyFallback(text);
+          });
+        } else {
+          var copied = fallbackCopy(text);
+          copyButton.textContent = copied ? "کپی شد ✓" : "متن را از کادر پایین کپی کن";
+          if (!copied) showCopyFallback(text);
+        }
       }
       if (event.target.closest("[data-hk-diag-download]")) {
         var blob = new Blob([reportText()], {type:"application/json;charset=utf-8"});
@@ -250,8 +259,38 @@
     area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
-    try { document.execCommand("copy"); } catch (_) {}
+    var copied = false;
+    try { copied = document.execCommand("copy"); } catch (_) {}
     area.remove();
+    return copied;
+  }
+
+  function showCopyFallback(text) {
+    var area = document.getElementById("hkDiagnosticCopyFallback");
+    if (!area) {
+      area = document.createElement("textarea");
+      area.id = "hkDiagnosticCopyFallback";
+      area.className = "hk-diagnostic-copy-fallback";
+      area.setAttribute("aria-label", "متن گزارش برای کپی دستی");
+      area.placeholder = "متن گزارش برای کپی دستی";
+      var actions = document.querySelector("#hkDiagnosticPanel .hk-diagnostic-actions");
+      if (actions) actions.insertAdjacentElement("afterend", area);
+    }
+    area.value = text;
+    area.hidden = false;
+    area.focus();
+    area.select();
+  }
+
+  function ensureLauncher() {
+    if (document.getElementById("hkDiagnosticLauncher")) return;
+    var launcher = document.createElement("button");
+    launcher.type = "button";
+    launcher.id = "hkDiagnosticLauncher";
+    launcher.className = "hk-diagnostic-launcher";
+    launcher.textContent = "گزارش فنی";
+    launcher.addEventListener("click", openPanel);
+    document.body.appendChild(launcher);
   }
 
   function renderLogs() {
@@ -261,7 +300,7 @@
     var count = document.getElementById("hkDiagnosticCount");
     var meta = document.getElementById("hkDiagnosticMeta");
     if (count) count.textContent = logs.length.toLocaleString("fa-IR") + " رویداد ذخیره‌شده";
-    if (meta) meta.textContent = "نسخه ۰٫۰٫۲۰ · " + (location.hash || "#home") + " · " + new Date().toLocaleString("fa-IR");
+    if (meta) meta.textContent = "نسخه ۰٫۰٫۲۱ · " + (location.hash || "#home") + " · " + new Date().toLocaleString("fa-IR");
     list.innerHTML = logs.length ? logs.map(function (entry, index) {
       var details = [entry.source, entry.line ? "خط " + entry.line : "", entry.column ? "ستون " + entry.column : ""].filter(Boolean).join(" · ");
       return '<details class="hk-diagnostic-entry" ' + (index === 0 ? "open" : "") + '><summary><span class="hk-diagnostic-type">' + escapeHtml(entry.type) + '</span><b>' + escapeHtml(entry.message) + '</b><time>' + escapeHtml(new Date(entry.time).toLocaleString("fa-IR")) + '</time></summary>' +
@@ -283,7 +322,12 @@
   });
 
   function initializeDiagnostics() {
-    if (new URLSearchParams(location.search).get("hklogs") === "1") openPanel();
+    var params = new URLSearchParams(location.search);
+    var enabled = params.get("hklogs") === "1" || location.hash === "#hklogs";
+    if (enabled) {
+      ensureLauncher();
+      openPanel();
+    }
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializeDiagnostics, {once:true});
@@ -292,5 +336,5 @@
   }
 })();
 </script>
-<script src="./app.js?v=0.0.20" defer></script>
+<script src="./app.js?v=0.0.21" defer></script>
 </body></html>
