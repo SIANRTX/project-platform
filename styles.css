@@ -937,3 +937,6 @@ body.live-class-active .content{position:fixed!important;inset:0!important;width
  .live-standalone .live-chat-drawer,.live-standalone .live-participants-drawer{top:auto;right:7px;left:7px;bottom:calc(56px + env(safe-area-inset-bottom));width:auto;max-height:31dvh}
  .live-standalone.has-open-panel .live-stage-screen{right:0;left:0;bottom:calc(31dvh + 72px + env(safe-area-inset-bottom));width:100%;height:auto}
 }
+
+:root[data-theme="dark"] .drop-zone:hover,:root[data-theme="dark"] .top-search:focus-within,:root[data-theme="dark"] .top-profile:hover,:root[data-theme="dark"] .user-mini:hover{background:#30394c!important;border-color:#68748c!important;color:#f5f7fb!important}
+:root[data-theme="dark"] .live-standalone .live-tool.is-on{background:#14532d!important;color:#dcfce7!important}
