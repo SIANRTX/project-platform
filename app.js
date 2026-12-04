@@ -2,7 +2,7 @@
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const KEY="hamkelas_demo_v3";
-const initial={user:null,contents:[],courses:[],classes:[],enrolledClassIds:[],rooms:[],following:[],notifications:[],wallet:[],comments:[],reposts:[],savedContentIds:[],learningMinutes:0};
+const initial={schemaVersion:2,user:null,contents:[],courses:[],classes:[],enrolledClassIds:[],rooms:[],activeRoomCode:null,following:[],notifications:[],wallet:[],comments:[],reposts:[],savedContentIds:[],learningMinutes:0};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("hamkelas_demo_v2")||"{}")}}catch{state={...initial}}
 state.contents=(Array.isArray(state.contents)?state.contents:[]).filter(v=>v&& (v.owner||![1,2,3].includes(Number(v.id))));
@@ -18,7 +18,7 @@ state.comments=Array.isArray(state.comments)?state.comments:[];
 state.reposts=Array.isArray(state.reposts)?state.reposts:[];
 state.savedContentIds=Array.isArray(state.savedContentIds)?state.savedContentIds:[];
 if(state.user&&!state.user.id)state.user.id="local-"+Date.now();
-const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const save=()=>{state.schemaVersion=2;state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("فضای ذخیره‌سازی مرورگر پر شده است؛ از داده‌ها خروجی بگیر.")}persistStateToDB().catch(e=>console.warn("IndexedDB state backup failed",e))};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
 const setText=(node,value)=>{if(node)node.textContent=value};
@@ -27,7 +27,7 @@ const modal=(title,body)=>{let d=$("#infoDialog"),heading=$("#infoTitle"),textBo
 const name=()=>state.user?.name||"کاربر مهمان";
 function updateNotificationBadge(){const button=$(".topbar .notification");if(!button)return;const unread=Math.max(0,state.notifications.length-state.notificationsRead);button.classList.toggle("has-unread",unread>0);button.setAttribute("aria-label",unread?"اعلان‌ها، "+unread.toLocaleString("fa-IR")+" خوانده‌نشده":"اعلان‌ها")}
 const cats=["آموزش و درس","کسب‌وکار","فناوری","هنر و خلاقیت","زبان","مهارت","سایر"];
-const nav={auth:"ورود / ثبت‌نام",home:"خانه",explore:"اکسپلورر",longvideos:"ویدئوهای بلند",upload:"انتشار محتوا",watch:"تماشای ویدئو",notifications:"اعلان‌ها","notification-detail":"جزئیات اعلان",classes:"کلاس‌ها","class-detail":"جزئیات کلاس",live:"کلاس‌های زنده",people:"افراد و مدرس‌ها",wallet:"کیف پول",profile:"پروفایل من"};
+const nav={auth:"ورود / ثبت‌نام",home:"خانه",explore:"اکسپلورر",longvideos:"ویدئوهای بلند",upload:"انتشار محتوا",watch:"تماشای ویدئو",notifications:"اعلان‌ها","notification-detail":"جزئیات اعلان",classes:"کلاس‌ها","class-detail":"جزئیات کلاس",live:"کلاس‌های زنده","live-room":"اتاق برگزاری کلاس",people:"افراد و مدرس‌ها",wallet:"کیف پول",profile:"پروفایل من",data:"مدیریت داده‌ها"};
 const content=$(".content");
 const homeMarkup=content.innerHTML;
 let view="home",query="",category="همه",currentVideoId=null,currentClassId=null,currentNotificationIndex=0,selectedProfile=null,profileFilter="explore",authMode="login",uploadKind="long",remotePosts=[];
@@ -42,7 +42,7 @@ function exploreMarkup(){const reels=filtered().filter(v=>(v.kind||"long")==="sh
 function longVideosMarkup(){const long=filtered().filter(v=>(v.kind||"long")==="long");return page("ویدئوهای بلند","آموزش‌ها، فیلم‌ها و محتوای طولانی",`<div class="feed-toolbar"><div class="feed-switch"><button class="feed-tab" data-view="explore">اکسپلورر</button><button class="feed-tab active" data-view="longvideos">ویدئوهای بلند</button></div><button class="primary-btn small" data-action="upload-long">＋ انتشار ویدئوی بلند</button></div><input id="contentSearch" type="search" value="${esc(query)}" placeholder="جست‌وجوی عنوان، موضوع یا مدرس..." class="feed-search"><div class="section-heading"><div><h2>همه ویدئوهای بلند</h2><p>${long.length.toLocaleString("fa-IR")} ویدئو</p></div></div><div id="videoResults">${videoCards(long)}</div>`)}
 function profileCardMarkup(v,reposted=false){
  const kind=v.kind||"long",isLong=kind==="long",isPhoto=kind==="photo";
- return '<article class="profile-post-card"><button type="button" class="profile-post profile-post-media" '+(isLong?'data-video="'+v.id+'"':'data-profile-post="'+v.id+'"')+' data-video-thumb="'+v.id+'" aria-label="'+esc(v.title||"محتوا")+'"><span class="profile-post-type">'+(isPhoto?"▧":kind==="short"?"▶":"▣")+'</span>'+(isPhoto?"":'<span class="profile-post-duration" aria-label="مدت ویدئو">--:--</span>')+'</button><div class="profile-post-caption"><b>'+esc(v.title||"بدون عنوان")+'</b><small>'+esc(v.description||"بدون توضیح")+'</small>'+(reposted?'<span class="profile-post-repost-label">بازنشرشده</span>':'')+'</div></article>';
+ return '<article class="profile-post-card"><button type="button" class="profile-post profile-post-media" '+(isLong?'data-video="'+v.id+'"':'data-profile-post="'+v.id+'"')+' data-video-thumb="'+v.id+'" aria-label="'+esc(v.title||"محتوا")+'"><span class="profile-post-type '+(isLong?"is-long":"")+'">'+(isPhoto?"▧":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>')+'</span>'+(isPhoto?"":'<span class="profile-post-duration" aria-label="مدت ویدئو">--:--</span>')+'</button><div class="profile-post-caption"><b>'+esc(v.title||"بدون عنوان")+'</b><small>'+esc(v.description||"بدون توضیح")+'</small>'+(reposted?'<span class="profile-post-repost-label">بازنشرشده</span>':'')+'</div></article>';
 }
 function profileMarkup(){
  const author=selectedProfile||name(),mine=author===name();
