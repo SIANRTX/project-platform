@@ -940,3 +940,11 @@ body.live-class-active .content{position:fixed!important;inset:0!important;width
 
 :root[data-theme="dark"] .drop-zone:hover,:root[data-theme="dark"] .top-search:focus-within,:root[data-theme="dark"] .top-profile:hover,:root[data-theme="dark"] .user-mini:hover{background:#30394c!important;border-color:#68748c!important;color:#f5f7fb!important}
 :root[data-theme="dark"] .live-standalone .live-tool.is-on{background:#14532d!important;color:#dcfce7!important}
+
+/* Session attendance report and shared 6-second room overlay */
+.live-standalone .live-room-topline{opacity:0;visibility:hidden;transform:translateY(-5px);transition:opacity .2s ease,transform .2s ease,visibility .2s;pointer-events:none}
+.live-standalone .live-room-topline.visible{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+.live-standalone .live-report-actions{display:flex;gap:8px;padding:10px 12px 4px}
+.live-standalone .live-report-actions button{flex:1;min-height:36px;border:1px solid #22c55e66;border-radius:10px;background:#14532d;color:#dcfce7;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.live-standalone .live-report-note{margin:4px 12px 10px;color:#aab4c8;font-size:10px;line-height:1.8}
+.live-standalone .live-participants-drawer{overflow:auto}
