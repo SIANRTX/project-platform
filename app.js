@@ -32,7 +32,7 @@ const content=$(".content");
 const homeMarkup=content.innerHTML;
 let view="home",query="",category="همه",currentVideoId=null,currentClassId=null,currentNotificationIndex=0,selectedProfile=null,profileFilter="explore",authMode="login",uploadKind="long",remotePosts=[];
 const balance=()=>state.wallet.reduce((a,x)=>a+(x.kind==="deposit"?x.amount:-x.amount),0);
-const APP_VERSION="0.0.19";
+const APP_VERSION="0.0.20";
 function applyTheme(){const pref=state.settings?.theme||"system";document.documentElement.dataset.theme=pref==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):pref;}
 if(window.matchMedia){const themeQuery=matchMedia("(prefers-color-scheme: dark)");themeQuery.addEventListener?.("change",()=>{if((state.settings?.theme||"system")==="system")applyTheme()});applyTheme()}
 const page=(title,sub,body)=>`<div class="welcome-row"><div><div class="eyebrow">هم‌کلاسی / فضای یادگیری</div><h1>${title}</h1><p class="muted">${sub}</p></div><button class="outline-btn" data-action="home">⌂ بازگشت به خانه</button></div>${body}<footer>© ۲۰۲۶ هم‌کلاسی <span>فضای یادگیری و اشتراک ویدئو</span></footer>`;

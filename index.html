@@ -56,21 +56,241 @@
   <script>
 (function () {
   "use strict";
+  var STORAGE_KEY = "hk_diagnostic_logs_v1";
+  var MAX_LOGS = 120;
+  var memoryLogs = [];
+
+  function redact(value) {
+    return String(value == null ? "" : value)
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
+      .replace(/\b(?:Bearer\s+)[A-Z0-9._~+\/-]+=*/gi, "Bearer [redacted]")
+      .replace(/\b(password|passwd|token|secret|authorization|api[_-]?key)\s*[:=]\s*[^,\s;]+/gi, "$1=[redacted]")
+      .replace(/\b(?:\+?\d[\d\s().-]{7,}\d)\b/g, "[phone]")
+      .slice(0, 5000);
+  }
+
+  function safeSource(value) {
+    if (!value) return "";
+    try {
+      var parsed = new URL(value, location.href);
+      return parsed.origin + parsed.pathname;
+    } catch (_) {
+      return redact(value).split("?")[0].split("#")[0].slice(0, 500);
+    }
+  }
+
+  function readLogs() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(saved) ? saved : memoryLogs.slice();
+    } catch (_) {
+      return memoryLogs.slice();
+    }
+  }
+
+  function addLog(type, details) {
+    details = details || {};
+    var entry = {
+      time: new Date().toISOString(),
+      type: redact(type || "log"),
+      message: redact(details.message || "بدون پیام"),
+      source: safeSource(details.source || ""),
+      line: Number(details.line || 0) || null,
+      column: Number(details.column || 0) || null,
+      stack: redact(details.stack || "")
+    };
+    memoryLogs.push(entry);
+    if (memoryLogs.length > MAX_LOGS) memoryLogs = memoryLogs.slice(-MAX_LOGS);
+    try {
+      var logs = readLogs();
+      logs.push(entry);
+      if (logs.length > MAX_LOGS) logs = logs.slice(-MAX_LOGS);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    } catch (_) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryLogs.slice(-30))); } catch (ignored) {}
+    }
+  }
+
+  window.__HK_DIAG_ADD__ = addLog;
+  ["error", "warn"].forEach(function (level) {
+    var original = console[level] && console[level].bind(console);
+    if (!original) return;
+    console[level] = function () {
+      var parts = Array.prototype.slice.call(arguments).map(function (value) {
+        if (value && value.stack) return value.message + "\n" + value.stack;
+        if (typeof value === "string") return value;
+        try { return JSON.stringify(value); } catch (_) { return String(value); }
+      });
+      addLog(level === "error" ? "console-error" : "console-warning", {
+        message: parts.join(" ").slice(0, 2500),
+        stack: parts.filter(function (part) { return part.indexOf("Error") >= 0; }).join("\n")
+      });
+      original.apply(console, arguments);
+    };
+  });
+
   function showSafeError() {
     var toast = document.getElementById("toast");
     if (!toast) return;
     toast.textContent = "خطایی پیش آمد. لطفاً صفحه را تازه‌سازی کن؛ اگر مشکل ادامه داشت، با پشتیبانی تماس بگیر.";
     toast.classList.add("show");
   }
+
   window.addEventListener("error", function (event) {
-    console.error("[Hamkelasi runtime error]", event.error || event.message);
+    if (event.target && event.target !== window) {
+      var target = event.target;
+      addLog("resource-error", {
+        message: "بارگذاری منبع ناموفق بود: " + (target.tagName || "resource"),
+        source: target.src || target.href || ""
+      });
+      return;
+    }
+    var error = event.error;
+    addLog("runtime-error", {
+      message: event.message || error && error.message || "خطای نامشخص جاوااسکریپت",
+      source: event.filename || "",
+      line: event.lineno,
+      column: event.colno,
+      stack: error && error.stack || ""
+    });
     showSafeError();
-  });
+  }, true);
+
   window.addEventListener("unhandledrejection", function (event) {
-    console.error("[Hamkelasi unhandled rejection]", event.reason);
+    var reason = event.reason;
+    addLog("unhandled-rejection", {
+      message: reason && reason.message || String(reason || "Promise rejection"),
+      stack: reason && reason.stack || ""
+    });
     showSafeError();
   });
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+    });
+  }
+
+  function reportText() {
+    return JSON.stringify({
+      application: "Hamkelasi",
+      version: "0.0.20",
+      capturedAt: new Date().toISOString(),
+      page: location.origin + location.pathname + location.hash,
+      userAgent: navigator.userAgent,
+      storage: "local-browser-only",
+      logs: readLogs()
+    }, null, 2);
+  }
+
+  function openPanel() {
+    var existing = document.getElementById("hkDiagnosticPanel");
+    if (existing) {
+      existing.hidden = false;
+      renderLogs();
+      return;
+    }
+    var panel = document.createElement("section");
+    panel.id = "hkDiagnosticPanel";
+    panel.className = "hk-diagnostic-panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-label", "گزارش فنی هم‌کلاسی");
+    panel.innerHTML =
+      '<div class="hk-diagnostic-card">' +
+        '<header class="hk-diagnostic-head"><div><span>پنل عیب‌یابی</span><h2>گزارش خطاهای هم‌کلاسی</h2><small id="hkDiagnosticCount">در حال خواندن گزارش‌ها…</small></div><button type="button" data-hk-diag-close aria-label="بستن">×</button></header>' +
+        '<div class="hk-diagnostic-notice">این گزارش فقط در حافظه همین مرورگر ذخیره می‌شود و به سرور یا کاربران دیگر ارسال نمی‌شود. قبل از ارسال، محتوای گزارش را بررسی کن.</div>' +
+        '<div class="hk-diagnostic-actions"><button type="button" data-hk-diag-copy>کپی گزارش کامل</button><button type="button" data-hk-diag-download>دانلود فایل گزارش</button><button type="button" data-hk-diag-refresh>تازه‌سازی</button><button type="button" data-hk-diag-clear>پاک‌کردن لاگ‌ها</button></div>' +
+        '<div class="hk-diagnostic-meta" id="hkDiagnosticMeta"></div>' +
+        '<div class="hk-diagnostic-list" id="hkDiagnosticList"></div>' +
+        '<footer><small>باز کردن پنل: آدرس سایت را با <b>?hklogs=1</b> باز کن؛ در رایانه میانبر Ctrl + Shift + L نیز فعال است.</small></footer>' +
+      '</div>';
+    document.body.appendChild(panel);
+    panel.addEventListener("click", function (event) {
+      if (event.target === panel || event.target.closest("[data-hk-diag-close]")) {
+        panel.hidden = true;
+        return;
+      }
+      if (event.target.closest("[data-hk-diag-refresh]")) renderLogs();
+      if (event.target.closest("[data-hk-diag-copy]")) {
+        var text = reportText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            event.target.closest("button").textContent = "کپی شد ✓";
+          }).catch(function () { fallbackCopy(text); });
+        } else fallbackCopy(text);
+      }
+      if (event.target.closest("[data-hk-diag-download]")) {
+        var blob = new Blob([reportText()], {type:"application/json;charset=utf-8"});
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "hamkelasi-diagnostics-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+      if (event.target.closest("[data-hk-diag-clear]")) {
+        if (confirm("همه گزارش‌های ذخیره‌شده در این مرورگر پاک شوند؟")) {
+          memoryLogs = [];
+          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+          renderLogs();
+        }
+      }
+    });
+    renderLogs();
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    area.remove();
+  }
+
+  function renderLogs() {
+    var list = document.getElementById("hkDiagnosticList");
+    if (!list) return;
+    var logs = readLogs().slice().reverse();
+    var count = document.getElementById("hkDiagnosticCount");
+    var meta = document.getElementById("hkDiagnosticMeta");
+    if (count) count.textContent = logs.length.toLocaleString("fa-IR") + " رویداد ذخیره‌شده";
+    if (meta) meta.textContent = "نسخه ۰٫۰٫۲۰ · " + (location.hash || "#home") + " · " + new Date().toLocaleString("fa-IR");
+    list.innerHTML = logs.length ? logs.map(function (entry, index) {
+      var details = [entry.source, entry.line ? "خط " + entry.line : "", entry.column ? "ستون " + entry.column : ""].filter(Boolean).join(" · ");
+      return '<details class="hk-diagnostic-entry" ' + (index === 0 ? "open" : "") + '><summary><span class="hk-diagnostic-type">' + escapeHtml(entry.type) + '</span><b>' + escapeHtml(entry.message) + '</b><time>' + escapeHtml(new Date(entry.time).toLocaleString("fa-IR")) + '</time></summary>' +
+        (details ? '<p>' + escapeHtml(details) + '</p>' : '') +
+        (entry.stack ? '<pre>' + escapeHtml(entry.stack) + '</pre>' : '') +
+      '</details>';
+    }).join("") : '<div class="hk-diagnostic-empty">هنوز خطایی ثبت نشده است. اگر خطا دوباره رخ داد، پنل را تازه‌سازی کن.</div>';
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "l") {
+      event.preventDefault();
+      openPanel();
+    }
+    if (event.key === "Escape") {
+      var panel = document.getElementById("hkDiagnosticPanel");
+      if (panel) panel.hidden = true;
+    }
+  });
+
+  function initializeDiagnostics() {
+    if (new URLSearchParams(location.search).get("hklogs") === "1") openPanel();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeDiagnostics, {once:true});
+  } else {
+    initializeDiagnostics();
+  }
 })();
 </script>
-<script src="./app.js?v=0.0.19" defer></script>
+<script src="./app.js?v=0.0.20" defer></script>
 </body></html>
