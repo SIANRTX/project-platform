@@ -112,6 +112,22 @@
   }
 
   window.__HK_DIAG_ADD__ = addLog;
+  ["error", "warn"].forEach(function (level) {
+    var original = console[level] && console[level].bind(console);
+    if (!original) return;
+    console[level] = function () {
+      var parts = Array.prototype.slice.call(arguments).map(function (value) {
+        if (value && value.stack) return value.message + "\n" + value.stack;
+        if (typeof value === "string") return value;
+        try { return JSON.stringify(value); } catch (_) { return String(value); }
+      });
+      addLog(level === "error" ? "console-error" : "console-warning", {
+        message: parts.join(" ").slice(0, 2500),
+        stack: parts.filter(function (part) { return part.indexOf("Error") >= 0; }).join("\n")
+      });
+      original.apply(console, arguments);
+    };
+  });
 
   function showSafeError() {
     var toast = document.getElementById("toast");
