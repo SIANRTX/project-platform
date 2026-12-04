@@ -13,6 +13,10 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - "sw.js"
       - "render.yaml"
       - ".github/workflows/python-api.yml"
 jobs:
