@@ -182,6 +182,41 @@ function addClassLesson(id){const c=state.classes.find(x=>x.id===Number(id));if(
 async function playClassLesson(id){const c=state.classes.find(x=>x.id===currentClassId),lesson=c?.lessons?.find(x=>x.id===Number(id));if(!lesson?.mediaKey){toast("فایل ویدئوی این جلسه پیدا نشد.");return}try{const blob=await mediaGet(lesson.mediaKey);if(!blob)throw new Error("فایل ویدئو در این دستگاه پیدا نشد.");const url=URL.createObjectURL(blob);modal("پخش جلسه: "+lesson.title,'<video controls playsinline style="width:100%;max-height:65vh;border-radius:12px;background:#000" src="'+url+'"></video>')}catch(err){toast(err.message||"پخش ویدئو ناموفق بود.")}}
 
 
+
+let roomMedia={screen:null,camera:null,mic:null};
+function currentRoom(){return state.rooms.find(x=>x.code===state.activeRoomCode)}
+function setRoomHint(text){const el=$("#liveStageHint");if(el)el.textContent=text}
+function toggleRoomPanel(key){const chat=$("#liveChatDrawer"),people=$("#liveParticipantsDrawer");if(key==="chat"){people?.setAttribute("hidden","");chat?.toggleAttribute("hidden")}else{chat?.setAttribute("hidden","");people?.toggleAttribute("hidden")}}
+async function handleRoomTool(key){
+ const room=currentRoom();if(!room)return;
+ if(key==="share"){
+  if(roomMedia.screen){roomMedia.screen.getTracks().forEach(t=>t.stop());roomMedia.screen=null;$("#roomScreenVideo")?.setAttribute("hidden","");setRoomHint("اشتراک صفحه متوقف شد");return}
+  if(!navigator.mediaDevices?.getDisplayMedia)throw Error("اشتراک صفحه در این مرورگر پشتیبانی نمی‌شود.");
+  const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});roomMedia.screen=stream;
+  const video=$("#roomScreenVideo");video.srcObject=stream;video.hidden=false;$("#liveStageAvatar")?.setAttribute("hidden","");$("#liveStageName")?.setAttribute("hidden","");setRoomHint("در حال نمایش صفحه همین دستگاه");
+  stream.getVideoTracks()[0]?.addEventListener("ended",()=>{roomMedia.screen=null;video.hidden=true;$("#liveStageAvatar")?.removeAttribute("hidden");$("#liveStageName")?.removeAttribute("hidden");setRoomHint("اشتراک صفحه پایان یافت")});return
+ }
+ if(key==="camera"||key==="mic"){
+  const prop=key==="camera"?"camera":"mic",kind=key==="camera"?"video":"audio";
+  if(roomMedia[prop]){roomMedia[prop].getTracks().forEach(t=>t.stop());roomMedia[prop]=null;if(key==="camera"){$("#roomCameraVideo").hidden=true;$("#roomCameraVideo").srcObject=null}document.querySelector('[data-room-tool="'+key+'"]')?.classList.remove("is-on");toast(key==="camera"?"دوربین خاموش شد.":"میکروفون خاموش شد.");return}
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("دسترسی رسانه در این مرورگر پشتیبانی نمی‌شود.");
+  const stream=await navigator.mediaDevices.getUserMedia({[kind]:true});roomMedia[prop]=stream;
+  if(key==="camera"){const video=$("#roomCameraVideo");video.srcObject=stream;video.hidden=false}
+  document.querySelector('[data-room-tool="'+key+'"]')?.classList.add("is-on");toast(key==="camera"?"دوربین فعال شد.":"میکروفون فعال شد.");return
+ }
+ if(key==="chat"||key==="people"){toggleRoomPanel(key);return}
+ if(key==="board"){const canvas=$("#roomWhiteboard");if(!canvas)return;canvas.hidden=!canvas.hidden;document.querySelector('[data-room-tool="board"]')?.classList.toggle("is-on",!canvas.hidden);if(!canvas.hidden)setupWhiteboard(canvas);return}
+ if(key==="hand"){room.raisedHands=Array.isArray(room.raisedHands)?room.raisedHands:[];const id=state.user?.id||name();const raised=room.raisedHands.includes(id);room.raisedHands=raised?room.raisedHands.filter(x=>x!==id):[...room.raisedHands,id];save();document.querySelector('[data-room-tool="hand"]')?.classList.toggle("is-on",!raised);toast(raised?"درخواست صحبت لغو شد.":"درخواست صحبت ثبت شد.");return}
+ if(key==="fullscreen"){const stage=$("#liveStageScreen");if(!document.fullscreenElement){await (stage?.requestFullscreen?.()||$("#liveRoomShell")?.requestFullscreen?.())}else await document.exitFullscreen();return}
+ if(key==="rotate"){const stage=$("#liveStageScreen");if(!document.fullscreenElement)await (stage?.requestFullscreen?.()||$("#liveRoomShell")?.requestFullscreen?.());try{await screen.orientation.lock("landscape");toast("صفحه به حالت افقی چرخید.")}catch{stage?.classList.toggle("force-landscape");toast("چرخش سخت‌افزاری در این مرورگر در دسترس نیست؛ حالت افقی نمایشی فعال شد.")}return}
+ if(key==="settings"){if(room.hostId!==state.user?.id)return;const labels={share:"اشتراک صفحه",board:"تخته جادویی",camera:"دوربین",mic:"میکروفون",chat:"گفت‌وگو",people:"شرکت‌کنندگان",hand:"درخواست صحبت",fullscreen:"تمام‌صفحه",rotate:"چرخش صفحه"};const html='<form id="roomControlsForm"><p class="muted">مشخص کن کدام دکمه‌ها برای شرکت‌کنندگان نمایش داده شوند.</p>'+Object.entries(labels).map(([k,v])=>'<label class="room-setting-check"><input type="checkbox" name="'+k+'" '+(room.controls[k]===false?'':'checked')+'> '+v+'</label>').join("")+'<button class="primary-btn full" type="submit">ذخیره تنظیمات</button></form>';modal("تنظیمات کنترل‌های کلاس",html);return}
+ if(key==="end"){if(room.hostId===state.user?.id){room.status="ended";save();Object.values(roomMedia).forEach(st=>st?.getTracks().forEach(t=>t.stop()));roomMedia={screen:null,camera:null,mic:null};setView("live");toast("کلاس پایان یافت.")}return}
+}
+function setupWhiteboard(canvas){
+ if(canvas.dataset.ready)return;canvas.dataset.ready="1";const resize=()=>{const rect=canvas.getBoundingClientRect();const ratio=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.floor(rect.width*ratio));canvas.height=Math.max(1,Math.floor(rect.height*ratio));const ctx=canvas.getContext("2d");ctx.scale(ratio,ratio);ctx.lineWidth=3;ctx.lineCap="round";ctx.strokeStyle="#f5d742"};resize();
+ let drawing=false;canvas.addEventListener("pointerdown",e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const r=canvas.getBoundingClientRect(),ctx=canvas.getContext("2d");ctx.beginPath();ctx.moveTo(e.clientX-r.left,e.clientY-r.top)});
+ canvas.addEventListener("pointermove",e=>{if(!drawing)return;const r=canvas.getBoundingClientRect(),ctx=canvas.getContext("2d");ctx.lineTo(e.clientX-r.left,e.clientY-r.top);ctx.stroke()});const stop=()=>drawing=false;canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
+}
 function liveRoomMarkup(){
  const r=state.rooms.find(x=>x.code===state.activeRoomCode);if(!r)return page("اتاق پیدا نشد","اتاقی برای نمایش وجود ندارد.",btn("live","بازگشت به کلاس‌های زنده"));
  const host=r.hostId===state.user?.id;r.members=Array.isArray(r.members)?r.members:[];r.chat=Array.isArray(r.chat)?r.chat:[];r.controls=r.controls||{};
@@ -355,7 +390,7 @@ document.addEventListener("pointerup",clearVideoHold);document.addEventListener(
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".reel-media video,.player-frame video"))e.preventDefault()});
 document.addEventListener("submit",e=>{const form=e.target.closest("[data-comment-form]");if(form)submitComment(e)});
 document.addEventListener("keydown",e=>{if(e.target?.id==="globalSearch"&&e.key==="Enter"){query=e.target.value.trim();category="همه";setView("longvideos");}});
-document.addEventListener("submit",e=>{const form=e.target.closest("[data-live-chat]");if(!form)return;e.preventDefault();const room=state.rooms.find(x=>x.code===form.dataset.liveChat);const input=form.elements.message;const message=input.value.trim();if(room&&message){room.chat=Array.isArray(room.chat)?room.chat:[];room.chat.push({author:name(),text:message,createdAt:Date.now()});save();setView("live-room")}});
+document.addEventListener("submit",e=>{const roomSettings=e.target.closest("#roomControlsForm");if(roomSettings){e.preventDefault();const room=currentRoom();if(room&&room.hostId===state.user?.id){room.controls=room.controls||{};for(const input of roomSettings.querySelectorAll("input[type=checkbox]"))room.controls[input.name]=input.checked;save();$("#infoDialog").close();setView("live-room");toast("کنترل‌های کلاس ذخیره شد.")}return}const form=e.target.closest("[data-live-chat]");if(!form)return;e.preventDefault();const room=state.rooms.find(x=>x.code===form.dataset.liveChat);const input=form.elements.message;const message=input.value.trim();if(room&&message){room.chat=Array.isArray(room.chat)?room.chat:[];room.chat.push({author:name(),text:message,createdAt:Date.now()});save();setView("live-room")}});
 document.addEventListener("click",e=>{
 let notification=e.target.closest("[data-notification]");if(notification){currentNotificationIndex=Number(notification.dataset.notification);state.notificationsRead=state.notifications.length;save();updateNotificationBadge();setView("notification-detail");return}
 let profileFilterButton=e.target.closest("[data-profile-filter]");if(profileFilterButton){profileFilter=profileFilterButton.dataset.profileFilter;setView("profile");return}
