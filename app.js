@@ -242,7 +242,7 @@ function liveRoomMarkup(){
  const handNames=new Set(r.raisedHands.map(x=>typeof x==="object"?x.name:""));
  const hostName=r.host||"مدرس";
  const names=[...new Set(r.members)];
- const ordered=[hostName,...names.filter(n=>n!==hostName&&((n===name()&&handIds.has(state.user?.id))||handNames.has(n))),...names.filter(n=>n!==hostName&&!((n===name()&&handIds.has(state.user?.id))||handNames.has(n)))];
+ const raisedNames=names.filter(n=>n!==hostName&&((n===name()&&handIds.has(state.user?.id))||handNames.has(n)));const ordered=[...raisedNames,hostName,...names.filter(n=>n!==hostName&&!raisedNames.includes(n))];
  const participants=ordered.map((n,i)=>'<div class="live-member '+(i===0?'is-host':(handNames.has(n)||(n===name()&&handIds.has(state.user?.id))?'has-raised-hand':''))+'"><span>'+(i===0?'★':(handNames.has(n)||(n===name()&&handIds.has(state.user?.id))?'✋':esc((n||"؟")[0])))+'</span><b>'+esc(n)+'</b>'+(i===0?'<small>برگزارکننده</small>':(handNames.has(n)||(n===name()&&handIds.has(state.user?.id))?'<small>درخواست صحبت</small>':''))+'</div>').join("");
  return '<section class="live-standalone" id="liveRoomShell" data-host="'+(host?'true':'false')+'">'+
  '<main class="live-stage" id="liveStage"><div class="live-stage-screen" id="liveStageScreen">'+
