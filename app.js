@@ -423,6 +423,8 @@ let v=e.target.closest("[data-video]");if(v){openVideo(v.dataset.video);return}
 let like=e.target.closest("[data-like]");if(like){let item=state.contents.find(x=>x.id===Number(like.dataset.like));if(!item)return;toggleLike(item).then(()=>{if(view==="watch")paintWatchLike(like,item)}).catch(err=>toast(err.message));return}
 
 let room=e.target.closest("[data-room]");if(room){let r=state.rooms.find(x=>x.code===room.dataset.room);if(r){if(!r.members.includes(name()))r.members.push(name());state.activeRoomCode=r.code;save();setView("live-room")}return}
+let roomTool=e.target.closest("[data-room-tool]");if(roomTool){handleRoomTool(roomTool.dataset.roomTool).catch(err=>toast(err.message||"عملیات انجام نشد."));return}
+let closePanel=e.target.closest("[data-room-close-panel]");if(closePanel){const panel=closePanel.dataset.roomClosePanel==="chat"?"#liveChatDrawer":"#liveParticipantsDrawer";$(panel)?.setAttribute("hidden","");return}
 let endRoom=e.target.closest("[data-end-room]");if(endRoom){const r=state.rooms.find(x=>x.code===state.activeRoomCode);if(r&&r.hostId===state.user?.id)r.status="ended";save();setView("live");toast("برگزاری آزمایشی پایان یافت.");return}
 let toggle=e.target.closest("[data-room-toggle]");if(toggle){toggle.classList.toggle("is-off");toggle.setAttribute("aria-pressed",toggle.classList.contains("is-off")?"false":"true");setText(toggle,toggle.classList.contains("is-off")?(toggle.dataset.roomToggle==="mic"?"🎙️ میکروفون خاموش":"📷 دوربین خاموش"):(toggle.dataset.roomToggle==="mic"?"🎙️ میکروفون روشن":"📷 دوربین روشن"));return}
 let themeBtn=e.target.closest("[data-theme-choice]");if(themeBtn){state.settings=state.settings||{};state.settings.theme=themeBtn.dataset.themeChoice;save();applyTheme();setView("settings");return}
