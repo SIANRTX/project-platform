@@ -174,7 +174,7 @@
   function reportText() {
     return JSON.stringify({
       application: "Hamkelasi",
-      version: "0.0.22",
+      version: "0.0.23",
       capturedAt: new Date().toISOString(),
       page: location.origin + location.pathname + location.hash,
       userAgent: navigator.userAgent,
@@ -300,7 +300,7 @@
     var count = document.getElementById("hkDiagnosticCount");
     var meta = document.getElementById("hkDiagnosticMeta");
     if (count) count.textContent = logs.length.toLocaleString("fa-IR") + " رویداد ذخیره‌شده";
-    if (meta) meta.textContent = "نسخه ۰٫۰٫۲۱ · " + (location.hash || "#home") + " · " + new Date().toLocaleString("fa-IR");
+    if (meta) meta.textContent = "نسخه ۰٫۰٫۲۳ · " + (location.hash || "#home") + " · " + new Date().toLocaleString("fa-IR");
     list.innerHTML = logs.length ? logs.map(function (entry, index) {
       var details = [entry.source, entry.line ? "خط " + entry.line : "", entry.column ? "ستون " + entry.column : ""].filter(Boolean).join(" · ");
       return '<details class="hk-diagnostic-entry" ' + (index === 0 ? "open" : "") + '><summary><span class="hk-diagnostic-type">' + escapeHtml(entry.type) + '</span><b>' + escapeHtml(entry.message) + '</b><time>' + escapeHtml(new Date(entry.time).toLocaleString("fa-IR")) + '</time></summary>' +
@@ -336,5 +336,5 @@
   }
 })();
 </script>
-<script src="./app.js?v=0.0.22" defer></script>
+<script src="./app.js?v=0.0.23" defer></script>
 </body></html>
