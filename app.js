@@ -32,7 +32,7 @@ const content=$(".content");
 const homeMarkup=content.innerHTML;
 let view="home",query="",category="همه",currentVideoId=null,currentClassId=null,currentNotificationIndex=0,selectedProfile=null,profileFilter="explore",authMode="login",uploadKind="long",remotePosts=[];
 const balance=()=>state.wallet.reduce((a,x)=>a+(x.kind==="deposit"?x.amount:-x.amount),0);
-const APP_VERSION="0.0.23";
+const APP_VERSION="0.0.24";
 function applyTheme(){const pref=state.settings?.theme||"system";document.documentElement.dataset.theme=pref==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):pref;}
 if(window.matchMedia){const themeQuery=matchMedia("(prefers-color-scheme: dark)");themeQuery.addEventListener?.("change",()=>{if((state.settings?.theme||"system")==="system")applyTheme()});applyTheme()}
 const page=(title,sub,body)=>`<div class="welcome-row"><div><div class="eyebrow">هم‌کلاسی / فضای یادگیری</div><h1>${title}</h1><p class="muted">${sub}</p></div><button class="outline-btn" data-action="home">⌂ بازگشت به خانه</button></div>${body}<footer>© ۲۰۲۶ هم‌کلاسی <span>فضای یادگیری و اشتراک ویدئو</span></footer>`;
@@ -227,14 +227,16 @@ async function handleRoomTool(key){
  if(key==="end"){if(room.hostId===state.user?.id){room.status="ended";ensureRoomLog(room);const endedAt=Date.now();room.participantSessions.forEach(s=>{if(!s.leftAt){s.leftAt=endedAt;room.participantEvents.push({type:"leave",actorId:s.actorId,name:s.name,at:endedAt,sessionId:s.id})}});save();Object.values(roomMedia).forEach(st=>st?.getTracks().forEach(t=>t.stop()));roomMedia={screen:null,camera:null,mic:null};setView("live");toast("کلاس پایان یافت.")}return}
 }
 function setupWhiteboard(canvas){
- if(canvas.dataset.ready)return;canvas.dataset.ready="1";const ctx=canvas.getContext("2d"),colorInput=$("#whiteboardColor"),sizeInput=$("#whiteboardSize"),tools=$("#whiteboardTools");let drawing=false,tool="pen";
+ if(canvas.dataset.ready)return;canvas.dataset.ready="1";const ctx=canvas.getContext("2d"),colorInput=$("#whiteboardColor"),sizeInput=$("#whiteboardSize"),tools=$("#whiteboardTools");let drawing=false,tool="pen",lastWidth=0,lastHeight=0;
  const applyTool=()=>{ctx.globalCompositeOperation=tool==="eraser"?"destination-out":"source-over";ctx.strokeStyle=colorInput?.value||"#f5d742";ctx.lineWidth=Number(sizeInput?.value||3);ctx.lineCap="round";ctx.lineJoin="round";document.querySelectorAll("[data-board-tool]").forEach(b=>b.classList.toggle("is-active",b.dataset.boardTool===tool))};
- const resize=()=>{const rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.floor(rect.width*ratio));canvas.height=Math.max(1,Math.floor(rect.height*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);applyTool()};resize();
+ const resize=()=>{const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const ratio=window.devicePixelRatio||1,nextWidth=Math.max(1,Math.round(rect.width*ratio)),nextHeight=Math.max(1,Math.round(rect.height*ratio));if(canvas.width===nextWidth&&canvas.height===nextHeight)return;let previous=null;if(canvas.width&&canvas.height){previous=document.createElement("canvas");previous.width=canvas.width;previous.height=canvas.height;previous.getContext("2d").drawImage(canvas,0,0)}canvas.width=nextWidth;canvas.height=nextHeight;if(previous)ctx.drawImage(previous,0,0,previous.width,previous.height,0,0,canvas.width,canvas.height);lastWidth=rect.width;lastHeight=rect.height;ctx.setTransform(canvas.width/rect.width,0,0,canvas.height/rect.height,0,0);applyTool()};
+ const point=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*(lastWidth/r.width),y:(e.clientY-r.top)*(lastHeight/r.height)}};
+ const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>resize()):null;observer?.observe(canvas);window.addEventListener("resize",resize);document.addEventListener("fullscreenchange",resize);requestAnimationFrame(resize);
  colorInput?.addEventListener("input",applyTool);sizeInput?.addEventListener("input",applyTool);
  tools?.querySelectorAll("[data-board-tool]").forEach(button=>button.addEventListener("click",()=>{tool=button.dataset.boardTool;applyTool()}));
  tools?.querySelector("[data-board-action=clear]")?.addEventListener("click",()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();applyTool()});
- canvas.addEventListener("pointerdown",e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const r=canvas.getBoundingClientRect();ctx.beginPath();ctx.moveTo(e.clientX-r.left,e.clientY-r.top)});
- canvas.addEventListener("pointermove",e=>{if(!drawing)return;const r=canvas.getBoundingClientRect();ctx.lineTo(e.clientX-r.left,e.clientY-r.top);ctx.stroke()});const stop=()=>drawing=false;canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);canvas.addEventListener("lostpointercapture",stop);
+ canvas.addEventListener("pointerdown",e=>{e.preventDefault();resize();drawing=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+ canvas.addEventListener("pointermove",e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});const stop=()=>drawing=false;canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);canvas.addEventListener("lostpointercapture",stop);
 }
 let liveOverlayTimer=null;
 function showLiveOverlay(){

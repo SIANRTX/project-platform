@@ -986,3 +986,25 @@ body.live-class-active .content{position:fixed!important;inset:0!important;width
 .hk-diagnostic-actions button{display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;min-height:42px;cursor:pointer}
 .hk-diagnostic-copy-fallback{display:block;width:100%;min-height:170px;margin:8px 0 12px;padding:12px;border:1px solid #22c55e;border-radius:10px;background:#0d1420;color:#e8f4ec;font:11px/1.7 monospace;direction:ltr;text-align:left;user-select:text}
 .hk-diagnostic-copy-fallback[hidden]{display:none!important}
+
+/* 0.0.24 — keep shared-screen video fitted to the live stage at every panel/fullscreen size */
+.live-standalone .live-stage-screen>video#roomScreenVideo{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ min-width:0!important;
+ min-height:0!important;
+ max-width:none!important;
+ max-height:none!important;
+ object-fit:contain!important;
+ object-position:center center!important;
+}
+/* Whiteboard follows the resized stage and uses matching CSS-pixel coordinates */
+.live-standalone #roomWhiteboard{
+ box-sizing:border-box;
+ width:100%;
+ height:100%;
+ max-width:none;
+ max-height:none;
+ touch-action:none;
+}
