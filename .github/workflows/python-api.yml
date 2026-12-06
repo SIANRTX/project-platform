@@ -1,4 +1,4 @@
-name: Python API checks
+name: API and TypeScript checks
 on:
   push:
     branches: [main]
@@ -9,6 +9,11 @@ on:
       - "styles.css"
       - "sw.js"
       - "render.yaml"
+      - "src/**"
+      - "assets/js/**"
+      - "connectivity-test.html"
+      - "package.json"
+      - "tsconfig.json"
       - ".github/workflows/python-api.yml"
   pull_request:
     paths:
@@ -32,3 +37,12 @@ jobs:
       - run: python -c "import sys; sys.path.insert(0, \"backend\"); import main; print(main.app.title)"
       - run: python -m pytest -q backend/tests
       - run: node --check app.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build:client
+      - run: git diff --exit-code -- assets/js/api-client.js
+      - run: node --check assets/js/api-client.js
+      - run: node --check assets/js/connectivity-test.js
