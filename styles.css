@@ -1081,3 +1081,35 @@ body:has(.auth-page) .sidebar-edge-toggle,body:has(#reelsFeed) .sidebar-edge-tog
 .reel-caption .hk-profile-badge .hk-avatar-fallback{width:25px;height:25px;flex:0 0 25px;border:1px solid #ffffff88;border-radius:50%;background:#7664e8;color:#fff;display:grid;place-items:center;font-size:11px}
 
 .reel-caption .hk-avatar-fallback img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+
+/* Explore controls refresh — 0.0.30 */
+.explore-page{position:relative;min-height:calc(100vh - 90px);padding-top:4px}
+.explore-page .explore-exit{position:fixed;top:76px;right:24px;z-index:20}
+.reels-feed{grid-template-columns:repeat(2,minmax(0,1fr))}
+.reel-card{cursor:default}
+.reel-actions{left:auto;right:12px;bottom:72px;display:grid;gap:12px}
+.reel-actions button{width:44px;height:46px;cursor:pointer;backdrop-filter:blur(8px)}
+.reel-profile-top{position:absolute;right:14px;left:72px;bottom:112px;z-index:4;display:flex;justify-content:flex-start;pointer-events:none}
+.reel-profile-top .hk-profile-badge{pointer-events:auto;display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 9px;border:1px solid #ffffff44;border-radius:30px;background:#171321a8;color:#fff;font-size:11px;backdrop-filter:blur(8px)}
+.reel-profile-top .hk-profile-badge .hk-avatar-fallback{width:27px;height:27px;flex:0 0 27px;border:1px solid #ffffff88;border-radius:50%;background:#7664e8;color:#fff;display:grid;place-items:center;overflow:hidden}
+.reel-caption{right:14px;left:72px;bottom:18px}
+.reel-caption p{font-size:11px;line-height:1.9;margin:0 0 5px}
+.reel-owner-menu{left:auto;right:13px;top:13px}
+.reel-more-btn{position:absolute;right:13px;bottom:15px;z-index:8;width:43px;height:39px;border:1px solid #ffffff55;border-radius:13px;background:#171321c7;color:#fff;font-size:20px;letter-spacing:2px;backdrop-filter:blur(9px);cursor:pointer}
+.reel-more-panel{position:absolute;right:13px;bottom:61px;z-index:9;width:min(245px,calc(100% - 26px));padding:7px;border:1px solid #ffffff32;border-radius:15px;background:#171522f2;box-shadow:0 12px 35px #0006;backdrop-filter:blur(16px);color:#fff}
+.reel-more-panel[hidden]{display:none}
+.reel-more-panel>button{display:block;width:100%;padding:12px 11px;text-align:right;border:0;border-radius:9px;background:transparent;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.reel-more-panel>button:hover{background:#ffffff16}
+.reel-report-head{display:flex;align-items:center;justify-content:space-between;margin:2px 3px 8px}
+.reel-report-head b{font-size:12px}
+.reel-report-head button{border:0;background:#ffffff16;color:#fff;border-radius:8px;width:27px;height:27px;font-size:18px}
+.reel-more-panel p{font-size:11px;line-height:1.8;margin:5px 3px 9px;color:#e8e4f6}
+.reel-report-reasons{display:grid;gap:4px}
+.reel-report-reasons button{width:100%;text-align:right;padding:9px;border:0;border-radius:8px;background:#ffffff0d;color:#fff;font:inherit;font-size:10px}
+.reel-more-panel textarea{width:100%;min-height:72px;resize:vertical;border:1px solid #ffffff35;border-radius:9px;background:#ffffff12;color:#fff;padding:9px;font:inherit;font-size:11px;outline:none}
+.reel-report-submit{width:100%;margin-top:8px;padding:10px;border:0;border-radius:9px;background:#7868eb;color:#fff;font:inherit;font-size:11px;font-weight:800}
+.reel-more-panel>small{display:block;margin:8px 3px 3px;color:#c4bfd4;font-size:9px;line-height:1.8}
+.reel-media video{cursor:pointer}
+@media(max-width:800px){.explore-page{min-height:calc(100svh - 65px);padding-top:0}.explore-page .explore-exit{top:72px;right:13px}.reels-feed{grid-template-columns:1fr}.reel-card{height:calc(100svh - 125px);min-height:430px;max-height:none}.reel-actions{right:10px;bottom:76px}.reel-profile-top{right:12px;left:66px;bottom:117px}.reel-caption{right:12px;left:66px;bottom:19px}.reel-more-btn{right:10px;bottom:13px}.reel-more-panel{right:10px;bottom:58px}}
+@media(max-width:480px){.reel-card{height:calc(100svh - 118px);min-height:410px;border-radius:15px}.reel-actions{right:9px;bottom:73px;gap:10px}.reel-actions button{width:42px;height:43px}.reel-profile-top{bottom:111px}.reel-caption p{font-size:10px}}
