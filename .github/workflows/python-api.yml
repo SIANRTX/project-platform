@@ -23,6 +23,11 @@ on:
       - "styles.css"
       - "sw.js"
       - "render.yaml"
+      - "src/**"
+      - "assets/js/**"
+      - "connectivity-test.html"
+      - "package.json"
+      - "tsconfig.json"
       - ".github/workflows/python-api.yml"
 jobs:
   compile:
