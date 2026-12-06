@@ -31,6 +31,7 @@
       </nav>
       <div class="sidebar-bottom"><div class="help-card"><span class="help-icon">✦</span><b>همیشه در حال یادگیری</b><p>مسیر پیشرفتت را در هم‌کلاسی بساز.</p><button class="text-button" data-action="about">آشنایی با امکانات ←</button></div><div class="user-mini" role="button" tabindex="0"><span class="avatar">↗</span><span><b>ورود / ثبت‌نام</b><small>برای شروع وارد حساب شو</small></span><button class="dots" aria-label="بیشتر">•••</button></div><div class="sidebar-account-actions"><button type="button" data-view="data">▤ مدیریت و پشتیبان‌گیری داده‌ها</button><button type="button" data-action="logout">↪ خروج از حساب</button></div></div>
     </aside>
+    <button type="button" class="sidebar-edge-toggle" id="sidebarEdgeToggle" aria-label="بستن منوی کناری" aria-controls="sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
     <main class="main">
       <header class="topbar"><button class="brand-mark" data-view="home" aria-label="صفحه خانه هم‌کلاسی"><img class="brand-logo" src="./assets/hamkelasi-mark.svg?v=2" alt="نشان هم‌کلاسی"></button><label class="top-search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="جست‌وجو..." aria-label="جست‌وجو در هم‌کلاسی"></label><button class="top-wallet" data-view="wallet" aria-label="موجودی کیف پول"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H20v16H5.5A2.5 2.5 0 0 1 3 17.5zM3 7h17M16 12h4M6 4V3h11"/></svg><span class="top-wallet-copy"><small>موجودی</small><b id="topWalletBalance">۰ تومان</b></span></button><button class="icon-btn notification" aria-label="اعلان‌ها" data-action="notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i></button><button class="top-profile" id="topProfile" aria-label="پروفایل من">؟</button></header>
       <section class="content">
@@ -174,7 +175,7 @@
   function reportText() {
     return JSON.stringify({
       application: "Hamkelasi",
-      version: "0.0.25",
+      version: "0.0.27",
       capturedAt: new Date().toISOString(),
       page: location.origin + location.pathname + location.hash,
       userAgent: navigator.userAgent,
@@ -336,5 +337,5 @@
   }
 })();
 </script>
-<script src="./app.js?v=0.0.25" defer></script>
+<script src="./app.js?v=0.0.27" defer></script>
 </body></html>
