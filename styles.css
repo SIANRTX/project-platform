@@ -1039,3 +1039,5 @@ body.sidebar-collapsed .main{margin-right:0}
 body.sidebar-collapsed .sidebar-edge-toggle{right:0}
 @media(max-width:1100px) and (min-width:801px){:root{--hk-sidebar-width:220px}}
 @media(max-width:800px){.sidebar-edge-toggle{display:none}.main{margin-right:0}.sidebar{transition:transform .25s}.sidebar.open{transform:translateX(0)}}
+
+body:has(.auth-page) .sidebar-edge-toggle,body:has(#reelsFeed) .sidebar-edge-toggle{display:none!important}
