@@ -39,8 +39,6 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(500 * 1024 * 1024)))
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "*").split(",") if x.strip()]
 
-if os.getenv("ENVIRONMENT") == "production" and not os.getenv("S3_BUCKET"):
-    raise RuntimeError("S3_BUCKET must be configured for durable media storage in production")
 S3_BUCKET = os.getenv("S3_BUCKET", "")
 S3_PUBLIC_BASE_URL = os.getenv("S3_PUBLIC_BASE_URL", "").rstrip("/")
 s3 = None
@@ -101,12 +99,12 @@ class Like(Base):
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Hamkelas API", version="0.3.0", description="Python API for the Hamkelas learning and video platform")
+app = FastAPI(title="Hamkelas API", version="0.4.0", description="Python API for the Hamkelas learning and video platform")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS if ALLOWED_ORIGINS != ["*"] else ["*"],
     allow_credentials=ALLOWED_ORIGINS != ["*"],
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
@@ -165,6 +163,9 @@ def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
 
 
 def save_media(upload: UploadFile, key: str, temp_path: Path) -> str:
+    if not s3 and os.getenv("ENVIRONMENT") == "production":
+        temp_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=503, detail="ذخیره‌سازی رسانه هنوز پیکربندی نشده است؛ برای آپلود، فضای S3-compatible را متصل کن.")
     if s3:
         try:
             s3.upload_file(str(temp_path), S3_BUCKET, key, ExtraArgs={"ContentType": upload.content_type or "application/octet-stream"})
@@ -340,3 +341,7 @@ def get_media(key: str, credentials: Optional[HTTPAuthorizationCredentials] = De
     if not path.is_file():
         raise HTTPException(404, "فایل پیدا نشد.")
     return FileResponse(path)
+
+
+# Register persistent rooms, shared whiteboards and WebSocket collaboration.
+import realtime  # noqa: E402,F401
