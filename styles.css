@@ -1148,3 +1148,15 @@ body:has(#reelsFeed) .reel-bottom-controls .reel-more-btn{position:static;inset:
 body:has(#reelsFeed) .reel-more-panel{right:12px;left:auto;bottom:58px}
 body:has(#reelsFeed) .reels-feed{scroll-behavior:smooth;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
 body:has(#reelsFeed) .reel-card{scroll-snap-stop:always}
+
+
+/* Explore full-screen single-card paging and clean controls 0.0.33 */
+body:has(#reelsFeed) .explore-page{position:fixed;top:76px;right:252px;bottom:0;left:0;z-index:30;width:auto;height:auto;min-height:0;margin:0;padding:0;overflow:hidden;background:#050508}
+body:has(#reelsFeed) .explore-page .explore-exit{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;left:auto;z-index:90;width:40px;height:40px;margin:0;padding:0;border:0!important;border-radius:0!important;background:transparent!important;color:#fff;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-size:28px;line-height:1;outline:none!important}
+body:has(#reelsFeed) .reels-feed{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:none;scroll-behavior:auto;touch-action:pan-x;scrollbar-width:none}
+body:has(#reelsFeed) .reels-feed::-webkit-scrollbar{display:none}
+body:has(#reelsFeed) .reel-card{position:relative;display:block;width:100%;height:100%!important;min-height:100%!important;max-height:100%!important;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;scroll-snap-align:none;scroll-snap-stop:normal}
+body:has(#reelsFeed) .reel-media,body:has(#reelsFeed) .reel-media img,body:has(#reelsFeed) .reel-media video{width:100%;height:100%;inset:0;object-fit:contain;background:#050508}
+body:has(#reelsFeed) .reel-actions button,body:has(#reelsFeed) .reel-more-btn,body:has(#reelsFeed) .reel-owner-menu,body:has(#reelsFeed) .explore-exit{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:none!important;-webkit-tap-highlight-color:transparent}
+body:has(#reelsFeed) .reel-actions button:focus,body:has(#reelsFeed) .reel-actions button:focus-visible,body:has(#reelsFeed) .reel-more-btn:focus,body:has(#reelsFeed) .reel-more-btn:focus-visible,body:has(#reelsFeed) .reel-owner-menu:focus,body:has(#reelsFeed) .reel-owner-menu:focus-visible,body:has(#reelsFeed) .explore-exit:focus,body:has(#reelsFeed) .explore-exit:focus-visible{outline:none!important;box-shadow:none!important}
+@media(max-width:800px){body:has(#reelsFeed) .explore-page{top:62px;right:0;left:0;bottom:0}body:has(#reelsFeed) .explore-page .explore-exit{top:calc(8px + env(safe-area-inset-top));right:12px}body:has(#reelsFeed) .reel-actions{right:10px;bottom:76px}body:has(#reelsFeed) .reel-bottom-controls{bottom:13px}}
