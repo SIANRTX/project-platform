@@ -141,6 +141,7 @@ async function hydrateReels(){
   }catch{setText(target,"خطا در بارگذاری محتوا")}
  }
  setupReelSnap(feed);
+ hydrateProfileBadges(feed);
 }
 function setupReelSnap(feed){
  if(feed.dataset.snapReady==="1")return;feed.dataset.snapReady="1";
