@@ -1,0 +1,20 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "ir.sianrtx.hamkelasi"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "ir.sianrtx.hamkelasi"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "0.0.34"
+    }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+}
