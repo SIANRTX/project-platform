@@ -126,10 +126,12 @@ def test_websocket_chat_is_broadcast_to_other_devices():
     code = created.json()["code"]
     assert client.post(f"/api/rooms/{code}/join", headers=guest_headers).status_code == 200
 
-    with client.websocket_connect(f"/ws/rooms/{code}?token={host['access_token']}") as host_socket:
+    host_ticket = client.post(f"/api/rooms/{code}/socket-ticket", headers=host_headers).json()["ticket"]
+    guest_ticket = client.post(f"/api/rooms/{code}/socket-ticket", headers=guest_headers).json()["ticket"]
+    with client.websocket_connect(f"/ws/rooms/{code}?ticket={host_ticket}") as host_socket:
         host_ready = host_socket.receive_json()
         assert host_ready["type"] == "ready"
-        with client.websocket_connect(f"/ws/rooms/{code}?token={guest['access_token']}") as guest_socket:
+        with client.websocket_connect(f"/ws/rooms/{code}?ticket={guest_ticket}") as guest_socket:
             guest_ready = guest_socket.receive_json()
             assert guest_ready["type"] == "ready"
             host_socket.receive_json()  # presence update
