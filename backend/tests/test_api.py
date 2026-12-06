@@ -67,3 +67,78 @@ def test_registration_upload_and_like_toggle():
     assert feed.status_code == 200
     assert feed.json()[0]["id"] == post_id
     assert feed.json()[0]["liked"] is False
+
+
+def _register_user(email: str, name: str) -> dict:
+    response = client.post(
+        "/api/auth/register",
+        data={"name": name, "email": email, "password": "StrongPass123", "account_type": "student"},
+    )
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_room_and_whiteboard_are_shared_between_accounts():
+    host = _register_user("host-room@example.com", "مدرس آزمایشی")
+    guest = _register_user("guest-room@example.com", "دانش‌آموز آزمایشی")
+    host_headers = {"Authorization": "Bearer " + host["access_token"]}
+    guest_headers = {"Authorization": "Bearer " + guest["access_token"]}
+
+    created = client.post("/api/rooms", json={"title": "کلاس چنددستگاهی"}, headers=host_headers)
+    assert created.status_code == 201
+    room = created.json()
+    assert room["boards"]
+    code = room["code"]
+
+    joined = client.post(f"/api/rooms/{code}/join", headers=guest_headers)
+    assert joined.status_code == 200
+    assert {member["id"] for member in joined.json()["members"]} == {
+        host["user"]["id"], guest["user"]["id"]
+    }
+
+    board = joined.json()["boards"][0]
+    strokes = [{
+        "tool": "pen",
+        "color": "#123456",
+        "size": 4,
+        "points": [{"x": 0.1, "y": 0.2}, {"x": 0.8, "y": 0.9}],
+    }]
+    saved = client.patch(
+        f"/api/rooms/{code}/boards/{board['id']}",
+        json={"title": "تخته مشترک", "strokes": strokes},
+        headers=guest_headers,
+    )
+    assert saved.status_code == 200
+    assert saved.json()["title"] == "تخته مشترک"
+    assert saved.json()["strokes"] == strokes
+
+    reopened = client.get(f"/api/rooms/{code}", headers=host_headers)
+    assert reopened.status_code == 200
+    assert reopened.json()["boards"][0]["strokes"] == strokes
+
+
+def test_websocket_chat_is_broadcast_to_other_devices():
+    host = _register_user("host-ws@example.com", "میزبان")
+    guest = _register_user("guest-ws@example.com", "مهمان")
+    host_headers = {"Authorization": "Bearer " + host["access_token"]}
+    guest_headers = {"Authorization": "Bearer " + guest["access_token"]}
+    created = client.post("/api/rooms", json={"title": "آزمایش گفت‌وگوی زنده"}, headers=host_headers)
+    code = created.json()["code"]
+    assert client.post(f"/api/rooms/{code}/join", headers=guest_headers).status_code == 200
+
+    host_ticket = client.post(f"/api/rooms/{code}/socket-ticket", headers=host_headers).json()["ticket"]
+    guest_ticket = client.post(f"/api/rooms/{code}/socket-ticket", headers=guest_headers).json()["ticket"]
+    with client.websocket_connect(f"/ws/rooms/{code}?ticket={host_ticket}") as host_socket:
+        host_ready = host_socket.receive_json()
+        assert host_ready["type"] == "ready"
+        with client.websocket_connect(f"/ws/rooms/{code}?ticket={guest_ticket}") as guest_socket:
+            guest_ready = guest_socket.receive_json()
+            assert guest_ready["type"] == "ready"
+            host_socket.receive_json()  # presence update
+            host_socket.send_json({"type": "chat", "text": "سلام از دستگاه اول"})
+            host_message = host_socket.receive_json()
+            guest_message = guest_socket.receive_json()
+            assert host_message["type"] == guest_message["type"] == "chat"
+            assert host_message["message"]["text"] == "سلام از دستگاه اول"
+            assert guest_message["message"]["text"] == "سلام از دستگاه اول"
+
