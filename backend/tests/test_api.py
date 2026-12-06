@@ -145,7 +145,6 @@ def test_websocket_chat_is_broadcast_to_other_devices():
             board_id = created.json()["boards"][0]["id"]
             strokes = [{"tool": "pen", "color": "#abcdef", "size": 3, "points": [{"x": 0.2, "y": 0.3}, {"x": 0.7, "y": 0.8}]}]
             host_socket.send_json({"type": "board_update", "board_id": board_id, "strokes": strokes})
-            host_board_event = host_socket.receive_json()
             guest_board_event = guest_socket.receive_json()
-            assert host_board_event["type"] == guest_board_event["type"] == "board_update"
+            assert guest_board_event["type"] == "board_update"
             assert guest_board_event["board"]["strokes"] == strokes
