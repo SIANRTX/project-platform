@@ -1079,3 +1079,5 @@ body:has(.auth-page) .sidebar-edge-toggle,body:has(#reelsFeed) .sidebar-edge-tog
 .reel-owner-menu{position:absolute;z-index:5;top:13px;right:13px;width:36px;height:34px;border:1px solid #ffffff44;border-radius:10px;background:#15132188;color:#fff;font-size:19px;letter-spacing:1px}
 .reel-caption .hk-profile-badge{display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 12px);padding:4px 8px 4px 10px;border:1px solid #ffffff38;border-radius:30px;background:#17132188;color:#fff;font-size:11px}
 .reel-caption .hk-profile-badge .hk-avatar-fallback{width:25px;height:25px;flex:0 0 25px;border:1px solid #ffffff88;border-radius:50%;background:#7664e8;color:#fff;display:grid;place-items:center;font-size:11px}
+
+.reel-caption .hk-avatar-fallback img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
