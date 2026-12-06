@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>آزمایش اتصال چنددستگاهی | هم‌کلاسی</title>
+  <style>
+    :root{font-family:Tahoma,Arial,sans-serif;color:#172033;background:#f4f6fb;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;padding:24px;min-height:100vh}
+    .wrap{max-width:1100px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+    h1{font-size:24px;margin:0 0 8px}.muted{color:#667085;line-height:1.9;margin:0}
+    .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+    .card{background:#fff;border:1px solid #e4e8f0;border-radius:16px;padding:18px;box-shadow:0 8px 28px #1720330a;margin-bottom:16px}
+    h2{font-size:16px;margin:0 0 14px}.field{display:grid;gap:7px;margin:12px 0}
+    label{font-size:13px;font-weight:700}input,select,button{font:inherit}
+    input,select{width:100%;border:1px solid #d5dbe7;border-radius:10px;padding:11px;background:#fff;min-width:0}
+    button{border:0;border-radius:10px;padding:11px 14px;cursor:pointer;background:#eef0f7;color:#28334a;font-weight:700}
+    button.primary{background:#6558d9;color:white}button:disabled{opacity:.5;cursor:not-allowed}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1}
+    .status{font-size:12px;padding:8px 10px;border-radius:9px;background:#f0f2f7;color:#596579;margin-top:10px}
+    .status.ok{background:#e8f7ef;color:#187344}.status.bad{background:#fff0ee;color:#a33c32}
+    .room-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .code{font:700 20px ui-monospace,monospace;letter-spacing:2px;direction:ltr}
+    .online{font-size:12px;color:#16734a;background:#e8f7ef;padding:7px 10px;border-radius:20px}
+    .hidden{display:none!important}
+    .board-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+    .board-tools select{width:auto;flex:1;min-width:130px}.board-tools input[type=color]{width:42px;height:40px;padding:3px}
+    canvas{display:block;width:100%;height:420px;touch-action:none;border:1px solid #d8deea;border-radius:12px;background:white}
+    .chat{height:220px;overflow:auto;background:#f8f9fc;border:1px solid #e8ebf2;border-radius:12px;padding:12px;margin:10px 0}
+    .msg{padding:7px 0;border-bottom:1px solid #eceff4;line-height:1.7}.msg b{color:#5549c2}.msg small{display:block;color:#929bad;font-size:10px}
+    .chat-form{display:flex;gap:8px}.chat-form input{flex:1}.chat-form button{white-space:nowrap}
+    .note{font-size:12px;color:#667085;line-height:1.9;margin-top:12px}
+    @media(max-width:800px){body{padding:14px}.grid{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column}canvas{height:340px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div><h1>آزمایش اتصال چنددستگاهی هم‌کلاسی</h1><p class="muted">این صفحه برای بررسی واقعی ارتباط دو یا چند مرورگر با یک سرور مشترک ساخته شده است.</p></div>
+    <a href="./" style="color:#6256ce">بازگشت به سایت اصلی ←</a>
+  </header>
+  <div class="grid">
+    <aside>
+      <section class="card">
+        <h2>۱. اتصال به سرور Render</h2>
+        <div class="field"><label for="apiBase">آدرس HTTPS سرویس API</label><input id="apiBase" placeholder="https://نام-سرویس.onrender.com" dir="ltr"></div>
+        <button class="primary" id="checkServer">بررسی اتصال و پایگاه داده</button>
+        <div class="status" id="serverStatus">آدرس API را وارد کن.</div>
+      </section>
+      <section class="card">
+        <h2>۲. حساب آزمایشی</h2>
+        <div class="field"><label for="displayName">نام نمایشی (برای ثبت‌نام)</label><input id="displayName" maxlength="60" placeholder="مثلاً دستگاه اول"></div>
+        <div class="field"><label for="email">ایمیل آزمایشی</label><input id="email" type="email" dir="ltr" placeholder="device1@example.com"></div>
+        <div class="field"><label for="password">رمز عبور (حداقل ۸ نویسه)</label><input id="password" type="password" minlength="8" dir="ltr"></div>
+        <div class="actions"><button class="primary" id="register">ثبت‌نام</button><button id="login">ورود</button></div>
+        <div class="status" id="authStatus">برای هر دستگاه، حساب جداگانه بساز.</div>
+        <button id="logout" class="hidden" style="width:100%;margin-top:10px">خروج از حساب</button>
+      </section>
+      <section class="card">
+        <h2>۳. ساخت یا ورود به کلاس</h2>
+        <div class="field"><label for="roomTitle">عنوان کلاس جدید</label><input id="roomTitle" maxlength="100" placeholder="آزمایش همگام‌سازی"></div>
+        <button class="primary" id="createRoom" style="width:100%">ساخت کلاس و دریافت کد</button>
+        <div class="field"><label for="roomCode">کد کلاس برای دستگاه دیگر</label><input id="roomCode" maxlength="10" dir="ltr" placeholder="مثلاً A1B2C3"></div>
+        <button id="joinRoom" style="width:100%">ورود به کلاس با کد</button>
+        <p class="note">کد کلاس را در دستگاه دوم وارد کن. هر دستگاه باید با حساب مستقل وارد شود.</p>
+      </section>
+    </aside>
+    <main>
+      <section class="card hidden" id="roomPanel">
+        <div class="room-head"><div><h2 id="roomTitleText">اتاق کلاس</h2><div class="muted">کد اشتراک: <span class="code" id="roomCodeText"></span></div></div><span class="online" id="onlineCount">در انتظار اتصال</span></div>
+        <div class="board-tools">
+          <select id="boardSelect" aria-label="انتخاب تخته"></select>
+          <button id="newBoard">＋ تخته جدید</button>
+          <button id="renameBoard">تغییر نام</button>
+          <button id="pen" class="primary">قلم</button>
+          <button id="eraser">پاک‌کن</button>
+          <input id="color" type="color" value="#202124" aria-label="رنگ قلم">
+          <button id="clearBoard">پاک‌کردن تخته</button>
+        </div>
+        <canvas id="board" width="1600" height="900" aria-label="تخته مشترک"></canvas>
+        <p class="note">هر خط پس از پایان رسم به سرور فرستاده می‌شود و روی دستگاه‌های دیگر ظاهر می‌شود. تخته‌ها در PostgreSQL ذخیره می‌شوند.</p>
+      </section>
+      <section class="card hidden" id="chatPanel">
+        <h2>گفت‌وگوی زنده</h2>
+        <div class="chat" id="chatLog" aria-live="polite"></div>
+        <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="1000" required placeholder="پیام بنویس…"><button class="primary">ارسال</button></form>
+      </section>
+      <section class="card" id="emptyPanel">
+        <h2>آزمایش را شروع کن</h2>
+        <p class="muted">ابتدا آدرس Render را ثبت کن، سپس با یک حساب وارد شو یا حساب آزمایشی بساز. بعد کلاس بساز و کد آن را روی دستگاه دوم وارد کن.</p>
+      </section>
+      <div class="status" id="connectionStatus">اتصال زنده هنوز برقرار نشده است.</div>
+    </main>
+  </div>
+</div>
+<script src="./assets/js/api-client.js"></script>
+<script src="./assets/js/connectivity-test.js"></script>
+</body>
+</html>
