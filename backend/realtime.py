@@ -354,7 +354,7 @@ async def room_socket(websocket: WebSocket, code: str):
     member.last_seen_at = utcnow()
     db.commit()
     await hub.connect(room.code, websocket)
-    await hub.broadcast(room.code, {"type": "presence", "online": hub.count(room.code), "user": user.name})
+    await hub.broadcast(room.code, {"type": "presence", "online": hub.count(room.code), "user": user.name}, exclude=websocket)
     try:
         await websocket.send_json({"type": "ready", "room": room_json(room, db, include_details=True), "online": hub.count(room.code)})
         while True:
