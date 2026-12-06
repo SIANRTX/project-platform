@@ -322,8 +322,12 @@ async def create_room_message(code: str, payload: dict[str, Any], user: User = D
 @app.post("/api/rooms/{code}/socket-ticket")
 def create_socket_ticket(code: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     room, _ = require_room_member(db, code, user)
+    now = time.monotonic()
+    for key, value in list(socket_tickets.items()):
+        if value[2] < now:
+            socket_tickets.pop(key, None)
     ticket = secrets.token_urlsafe(32)
-    socket_tickets[ticket] = (user.id, room.code, time.monotonic() + 30)
+    socket_tickets[ticket] = (user.id, room.code, now + 30)
     return {"ticket": ticket, "expires_in": 30}
 
 
@@ -362,8 +366,12 @@ async def room_socket(websocket: WebSocket, code: str):
                 if not board:
                     await websocket.send_json({"type": "error", "message": "تخته پیدا نشد."})
                     continue
+                raw_strokes = payload.get("strokes", [])
+                if not isinstance(raw_strokes, list):
+                    await websocket.send_json({"type": "error", "message": "ساختار تخته معتبر نیست."})
+                    continue
                 try:
-                    strokes = clean_strokes(payload.get("strokes", []))
+                    strokes = clean_strokes(raw_strokes)
                 except HTTPException as exc:
                     await websocket.send_json({"type": "error", "message": str(exc.detail)})
                     continue
