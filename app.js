@@ -266,7 +266,7 @@ function exportWhiteboardsPdf(room,canvas){
 }
 function setupWhiteboard(canvas){
  if(canvas.dataset.ready)return;canvas.dataset.ready="1";
- const room=currentRoom();if(!room)return;ensureRoomWhiteboards(room);
+ const room=currentRoom();if(!room)return;ensureRoomWhiteboards(room);save();
  const ctx=canvas.getContext("2d"),colorInput=$("#whiteboardColor"),sizeInput=$("#whiteboardSize"),tools=$("#whiteboardTools");let drawing=false,currentStroke=null,logicalWidth=0,logicalHeight=0,tool="pen";
  const board=()=>activeWhiteboard(room);
  const redraw=()=>{const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;logicalWidth=rect.width;logicalHeight=rect.height;const ratio=window.devicePixelRatio||1;const w=Math.max(1,Math.round(rect.width*ratio)),h=Math.max(1,Math.round(rect.height*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(ratio,0,0,ratio,0,0);renderWhiteboardStrokes(ctx,board().strokes,rect.width,rect.height,rect.width);applyTool()};
