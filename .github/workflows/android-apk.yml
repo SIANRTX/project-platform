@@ -8,6 +8,7 @@ on:
       - "app/**"
       - "build.gradle"
       - "settings.gradle"
+      - "gradle.properties"
       - ".github/workflows/android-apk.yml"
       - "index.html"
       - "app.js"
