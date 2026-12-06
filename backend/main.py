@@ -277,6 +277,37 @@ async def create_post(
     return post_json(post, user.id)
 
 
+@app.patch("/api/posts/{post_id}")
+def update_post(
+    post_id: int,
+    title: Optional[str] = Form(None),
+    description: Optional[str] = Form(None),
+    category: Optional[str] = Form(None),
+    visibility: Optional[str] = Form(None),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    post = db.get(Post, post_id)
+    if not post or post.owner_id != user.id:
+        raise HTTPException(404, "محتوا پیدا نشد.")
+    if title is not None:
+        clean_title = title.strip()
+        if not clean_title or len(clean_title) > 100:
+            raise HTTPException(422, "عنوان باید بین ۱ تا ۱۰۰ نویسه باشد.")
+        post.title = clean_title
+    if description is not None:
+        post.description = description[:2000]
+    if category is not None:
+        post.category = category.strip()[:60] or "سایر"
+    if visibility is not None:
+        if visibility not in {"public", "private"}:
+            raise HTTPException(422, "وضعیت انتشار معتبر نیست.")
+        post.visibility = visibility
+    db.commit()
+    db.refresh(post)
+    return post_json(post, user.id)
+
+
 @app.post("/api/posts/{post_id}/like")
 def toggle_like(post_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     post = db.get(Post, post_id)

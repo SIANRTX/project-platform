@@ -78,6 +78,43 @@ def _register_user(email: str, name: str) -> dict:
     return response.json()
 
 
+def test_post_owner_can_edit_and_delete_published_content():
+    owner = _register_user("post-owner-edit@example.com", "مالک محتوا")
+    other = _register_user("post-other-edit@example.com", "کاربر دیگر")
+    owner_headers = {"Authorization": "Bearer " + owner["access_token"]}
+    other_headers = {"Authorization": "Bearer " + other["access_token"]}
+
+    upload = client.post(
+        "/api/posts",
+        headers=owner_headers,
+        data={"title": "عنوان اولیه", "description": "متن اولیه", "category": "فناوری", "kind": "short", "visibility": "public"},
+        files={"file": ("sample.mp4", b"video-bytes", "video/mp4")},
+    )
+    assert upload.status_code == 201
+    post_id = upload.json()["id"]
+
+    denied = client.patch(f"/api/posts/{post_id}", headers=other_headers, data={"title": "تغییر غیرمجاز"})
+    assert denied.status_code == 404
+
+    edited = client.patch(
+        f"/api/posts/{post_id}",
+        headers=owner_headers,
+        data={"title": "عنوان ویرایش‌شده", "description": "توضیح تازه", "category": "آموزش و درس", "visibility": "private"},
+    )
+    assert edited.status_code == 200
+    assert edited.json()["title"] == "عنوان ویرایش‌شده"
+    assert edited.json()["description"] == "توضیح تازه"
+    assert edited.json()["category"] == "آموزش و درس"
+    assert edited.json()["visibility"] == "private"
+
+    invalid = client.patch(f"/api/posts/{post_id}", headers=owner_headers, data={"title": "   "})
+    assert invalid.status_code == 422
+
+    removed = client.delete(f"/api/posts/{post_id}", headers=owner_headers)
+    assert removed.status_code == 200
+    assert removed.json()["deleted"] is True
+
+
 def test_room_and_whiteboard_are_shared_between_accounts():
     host = _register_user("host-room@example.com", "مدرس آزمایشی")
     guest = _register_user("guest-room@example.com", "دانش‌آموز آزمایشی")
