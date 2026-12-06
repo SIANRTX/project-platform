@@ -1113,3 +1113,28 @@ body:has(.auth-page) .sidebar-edge-toggle,body:has(#reelsFeed) .sidebar-edge-tog
 .reel-media video{cursor:pointer}
 @media(max-width:800px){.explore-page{min-height:calc(100svh - 65px);padding-top:0}.explore-page .explore-exit{top:72px;right:13px}.reels-feed{grid-template-columns:1fr}.reel-card{height:calc(100svh - 125px);min-height:430px;max-height:none}.reel-actions{right:10px;bottom:76px}.reel-profile-top{right:12px;left:66px;bottom:117px}.reel-caption{right:12px;left:66px;bottom:19px}.reel-more-btn{right:10px;bottom:13px}.reel-more-panel{right:10px;bottom:58px}}
 @media(max-width:480px){.reel-card{height:calc(100svh - 118px);min-height:410px;border-radius:15px}.reel-actions{right:9px;bottom:73px;gap:10px}.reel-actions button{width:42px;height:43px}.reel-profile-top{bottom:111px}.reel-caption p{font-size:10px}}
+
+
+/* Explore layout refinement 0.0.31 */
+body:has(#reelsFeed) .reels-feed{display:grid;grid-template-columns:1fr;gap:0;width:100%;margin:0;padding:0;scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+body:has(#reelsFeed) .reel-card{scroll-snap-align:start;scroll-snap-stop:always}
+body:has(#reelsFeed) .reel-owner-menu{position:fixed;left:12px;right:auto;top:calc(10px + env(safe-area-inset-top));z-index:61;width:40px;height:40px;padding:0;border:0!important;border-radius:0!important;background:transparent!important;color:#fff;font-size:21px;letter-spacing:1px;box-shadow:none!important;backdrop-filter:none}
+body:has(#reelsFeed) .explore-exit{right:12px;left:auto;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none}
+body:has(#reelsFeed) .reel-actions{position:absolute;left:auto;right:13px;bottom:88px;display:grid;gap:13px;z-index:5}
+body:has(#reelsFeed) .reel-actions button{width:42px;height:42px;padding:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff;display:grid;place-items:center;font-size:23px}
+body:has(#reelsFeed) .reel-actions button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body:has(#reelsFeed) .reel-actions small{font-size:9px;color:#fff;text-shadow:0 1px 5px #000}
+body:has(#reelsFeed) .reel-caption{position:absolute;right:68px;left:14px;bottom:98px;z-index:4;color:#fff;min-width:0}
+body:has(#reelsFeed) .reel-description{display:block;max-width:100%;margin:0;color:#fff;font-size:12px;line-height:1.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-shadow:0 1px 5px #000;direction:rtl}
+body:has(#reelsFeed) .reel-description.is-expanded{white-space:normal;overflow:visible;text-overflow:clip;display:block;max-height:34vh;overflow-y:auto;background:linear-gradient(transparent,#090812aa);padding:4px 0;overscroll-behavior:contain}
+body:has(#reelsFeed) .reel-profile-top{position:absolute;right:12px;left:auto;bottom:16px;z-index:7;display:flex;justify-content:flex-end;align-items:center;pointer-events:auto}
+body:has(#reelsFeed) .reel-profile-top .hk-profile-badge{display:flex;align-items:center;gap:6px;padding:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff;font-size:11px;text-shadow:0 1px 5px #000;backdrop-filter:none}
+body:has(#reelsFeed) .reel-profile-top .hk-profile-badge .hk-avatar-fallback{width:31px;height:31px;flex:0 0 31px;border:0;border-radius:50%;background:#7664e8;color:#fff;display:grid;place-items:center;overflow:hidden}
+body:has(#reelsFeed) .reel-more-btn{position:absolute;right:74px;left:auto;bottom:13px;z-index:8;width:36px;height:36px;padding:0;border:0!important;border-radius:0!important;background:transparent!important;color:#fff;font-size:22px;letter-spacing:1px;box-shadow:none!important;backdrop-filter:none;cursor:pointer}
+body:has(#reelsFeed) .reel-more-panel{right:64px;bottom:57px}
+body:has(#reelsFeed) .reel-sound-indicator{position:absolute;z-index:12;left:50%;top:50%;width:76px;height:76px;display:grid;place-items:center;transform:translate(-50%,-50%) scale(.72);border:1px solid #ffffff50;border-radius:50%;background:#ffffff30;color:#fff;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);opacity:0;pointer-events:none}
+body:has(#reelsFeed) .reel-sound-indicator span{font-size:29px;line-height:1;filter:drop-shadow(0 1px 3px #0008)}
+body:has(#reelsFeed) .reel-sound-indicator.is-visible{animation:reelSoundIndicator .85s ease both}
+@keyframes reelSoundIndicator{0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
+body:has(#reelsFeed) .reel-actions button:focus-visible,body:has(#reelsFeed) .reel-more-btn:focus-visible,body:has(#reelsFeed) .reel-owner-menu:focus-visible,body:has(#reelsFeed) .explore-exit:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(min-width:801px){body:has(#reelsFeed) .reel-owner-menu{top:12px;left:18px}body:has(#reelsFeed) .explore-exit{top:12px;right:18px}}
