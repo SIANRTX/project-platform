@@ -181,7 +181,7 @@ def save_media(upload: UploadFile, key: str, temp_path: Path) -> str:
 
 @app.get("/healthz")
 def healthz():
-    return {"ok": True, "service": "hamkelas-api", "version": "0.3.0"}
+    return {"ok": True, "service": "hamkelas-api", "version": app.version}
 
 
 @app.post("/api/auth/register", status_code=201)
