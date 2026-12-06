@@ -3,10 +3,10 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import time
 from datetime import datetime, timezone
 from typing import Any
 
-import jwt
 from fastapi import Depends, HTTPException, WebSocket, WebSocketDisconnect, status
 from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, select, text
@@ -213,6 +213,7 @@ class RoomSocketHub:
 
 
 hub = RoomSocketHub()
+socket_tickets: dict[str, tuple[int, str, float]] = {}
 
 
 @app.get("/readyz")
@@ -318,19 +319,26 @@ async def create_room_message(code: str, payload: dict[str, Any], user: User = D
     return result
 
 
+@app.post("/api/rooms/{code}/socket-ticket")
+def create_socket_ticket(code: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    room, _ = require_room_member(db, code, user)
+    ticket = secrets.token_urlsafe(32)
+    socket_tickets[ticket] = (user.id, room.code, time.monotonic() + 30)
+    return {"ticket": ticket, "expires_in": 30}
+
+
 @app.websocket("/ws/rooms/{code}")
 async def room_socket(websocket: WebSocket, code: str):
     origin = websocket.headers.get("origin", "")
     if ALLOWED_ORIGINS != ["*"] and origin and origin not in ALLOWED_ORIGINS:
         await websocket.close(code=4403)
         return
-    token = websocket.query_params.get("token", "")
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
-        user_id = int(payload["sub"])
-    except (jwt.InvalidTokenError, KeyError, ValueError):
+    ticket = websocket.query_params.get("ticket", "")
+    ticket_data = socket_tickets.pop(ticket, None)
+    if not ticket_data or ticket_data[1] != code.upper() or ticket_data[2] < time.monotonic():
         await websocket.close(code=4401)
         return
+    user_id = ticket_data[0]
     db = SessionLocal()
     user = db.get(User, user_id)
     room = db.scalar(select(LiveRoom).where(LiveRoom.code == code.upper()))
