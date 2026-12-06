@@ -381,6 +381,8 @@ async def room_socket(websocket: WebSocket, code: str):
                 db.commit()
                 db.refresh(message)
                 await hub.broadcast(room.code, {"type": "chat", "message": message_json(message)})
+            elif event_type == "refresh":
+                await hub.broadcast(room.code, {"type": "refresh"})
             elif event_type == "ping":
                 await websocket.send_json({"type": "pong"})
     except WebSocketDisconnect:
