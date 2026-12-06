@@ -1160,3 +1160,9 @@ body:has(#reelsFeed) .reel-media,body:has(#reelsFeed) .reel-media img,body:has(#
 body:has(#reelsFeed) .reel-actions button,body:has(#reelsFeed) .reel-more-btn,body:has(#reelsFeed) .reel-owner-menu,body:has(#reelsFeed) .explore-exit{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:none!important;-webkit-tap-highlight-color:transparent}
 body:has(#reelsFeed) .reel-actions button:focus,body:has(#reelsFeed) .reel-actions button:focus-visible,body:has(#reelsFeed) .reel-more-btn:focus,body:has(#reelsFeed) .reel-more-btn:focus-visible,body:has(#reelsFeed) .reel-owner-menu:focus,body:has(#reelsFeed) .reel-owner-menu:focus-visible,body:has(#reelsFeed) .explore-exit:focus,body:has(#reelsFeed) .explore-exit:focus-visible{outline:none!important;box-shadow:none!important}
 @media(max-width:800px){body:has(#reelsFeed) .explore-page{top:62px;right:0;left:0;bottom:0}body:has(#reelsFeed) .explore-page .explore-exit{top:calc(8px + env(safe-area-inset-top));right:12px}body:has(#reelsFeed) .reel-actions{right:10px;bottom:76px}body:has(#reelsFeed) .reel-bottom-controls{bottom:13px}}
+
+
+/* Explore polish 0.0.34 — align close control and fill the reel viewport */
+body:has(#reelsFeed) .explore-page .explore-exit{top:calc(10px + env(safe-area-inset-top))}
+body:has(#reelsFeed) .reel-media,body:has(#reelsFeed) .reel-media img,body:has(#reelsFeed) .reel-media video{object-fit:cover}
+@media(min-width:801px){body:has(#reelsFeed) .explore-page .explore-exit{top:12px}}
