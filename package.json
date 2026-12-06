@@ -1,0 +1,13 @@
+{
+  "name": "hamkelasi-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Typed client foundation and multi-device connectivity tests for Hamkelasi",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:client": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
