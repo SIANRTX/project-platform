@@ -34,7 +34,7 @@ const content=$(".content");
 const homeMarkup=content.innerHTML;
 let view="home",query="",category="همه",currentVideoId=null,currentClassId=null,currentNotificationIndex=0,selectedProfile=null,profileFilter="explore",authMode="login",uploadKind="long",remotePosts=[];
 const balance=()=>state.wallet.reduce((a,x)=>a+(x.kind==="deposit"?x.amount:-x.amount),0);
-const APP_VERSION="0.0.39";
+const APP_VERSION="0.0.40";
 function applyTheme(){const pref=state.settings?.theme||"system";document.documentElement.dataset.theme=pref==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):pref;}
 if(window.matchMedia){const themeQuery=matchMedia("(prefers-color-scheme: dark)");themeQuery.addEventListener?.("change",()=>{if((state.settings?.theme||"system")==="system")applyTheme()});applyTheme()}
 const page=(title,sub,body)=>`<div class="welcome-row"><div><div class="eyebrow">هم‌کلاسی / فضای یادگیری</div><h1>${title}</h1><p class="muted">${sub}</p></div><button class="outline-btn" data-action="home">⌂ بازگشت به خانه</button></div>${body}<footer>© ۲۰۲۶ هم‌کلاسی <span>فضای یادگیری و اشتراک ویدئو</span></footer>`;
@@ -345,7 +345,9 @@ function liveRoomMarkup(){
  const ordered=[...names.filter(n=>n!==hostName&&isRaised(n)),...names.filter(n=>n===hostName),...names.filter(n=>n!==hostName&&!isRaised(n))];
  const participants=ordered.map(n=>{
   const status=r.memberStatus[n]||{},raised=isRaised(n),isHost=n===hostName;
-  return '<div class="live-member '+(isHost?'is-host':(raised?'has-raised-hand':''))+'"><span class="live-member-avatar">'+(isHost?'★':(raised?'✋':esc((n||"؟")[0])))+'</span><b>'+esc(n)+'</b><span class="live-member-status" aria-label="وضعیت رسانه"><i class="'+(status.mic?'is-connected':'')+'" title="'+(status.mic?'میکروفون متصل':'میکروفون قطع')+'">🎤</i><i class="'+(status.camera?'is-connected':'')+'" title="'+(status.camera?'دوربین متصل':'دوربین قطع')+'">📷</i>'+(raised?'<i class="is-raised" title="دست بالا">✋</i>':'')+'</span>'+(isHost?'<small>برگزارکننده</small>':(raised?'<small>درخواست صحبت</small>':''))+'</div>';
+  const statusIcons=[status.mic?'<i class="is-connected" title="میکروفون روشن">🎤</i>':'',status.camera?'<i class="is-connected" title="دوربین روشن">📷</i>':'',raised?'<i class="is-raised" title="دست بالا">✋</i>':''].join("");
+  const statusMarkup=statusIcons?'<span class="live-member-status" aria-label="وضعیت فعال">'+statusIcons+'</span>':'';
+  return '<div class="live-member '+(isHost?'is-host':(raised?'has-raised-hand':''))+'"><span class="live-member-avatar">'+(isHost?'★':(raised?'✋':esc((n||"؟")[0])))+'</span><b>'+esc(n)+'</b>'+statusMarkup+(isHost?'<small>برگزارکننده</small>':(raised?'<small>درخواست صحبت</small>':''))+'</div>';
  }).join("")||'<p class="muted">هنوز شرکت‌کننده‌ای وارد نشده است.</p>';
  const micNames=ordered.filter(n=>r.memberStatus[n]?.mic);
  const micStrip=micNames.length?micNames.map(n=>'<span class="live-mic-chip"><i>🎙</i>'+esc(n)+'</span>').join(""):'<span class="live-mic-empty">میکروفونی متصل نیست</span>';
