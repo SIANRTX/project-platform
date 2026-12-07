@@ -1394,3 +1394,10 @@ body.live-class-active .content{padding:0!important;margin:0!important}
  .live-global-controls .live-toolbar .live-tool{width:27px;flex-basis:27px}
  .live-global-controls .live-panel-actions button{width:27px;flex-basis:27px}
 }
+
+/* Participant status indicators appear only while active and stay in one horizontal row. */
+.live-member{flex-wrap:nowrap!important;min-width:0}
+.live-member>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-member-status{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap}
+.live-member-status i{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.live-member>small{flex:0 0 auto;margin-inline-start:auto!important;margin-inline-end:0!important;white-space:nowrap}
