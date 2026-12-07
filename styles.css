@@ -1160,3 +1160,28 @@ body:has(#reelsFeed) .reel-media,body:has(#reelsFeed) .reel-media img,body:has(#
 body:has(#reelsFeed) .reel-actions button,body:has(#reelsFeed) .reel-more-btn,body:has(#reelsFeed) .reel-owner-menu,body:has(#reelsFeed) .explore-exit{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:none!important;-webkit-tap-highlight-color:transparent}
 body:has(#reelsFeed) .reel-actions button:focus,body:has(#reelsFeed) .reel-actions button:focus-visible,body:has(#reelsFeed) .reel-more-btn:focus,body:has(#reelsFeed) .reel-more-btn:focus-visible,body:has(#reelsFeed) .reel-owner-menu:focus,body:has(#reelsFeed) .reel-owner-menu:focus-visible,body:has(#reelsFeed) .explore-exit:focus,body:has(#reelsFeed) .explore-exit:focus-visible{outline:none!important;box-shadow:none!important}
 @media(max-width:800px){body:has(#reelsFeed) .explore-page{top:62px;right:0;left:0;bottom:0}body:has(#reelsFeed) .explore-page .explore-exit{top:calc(8px + env(safe-area-inset-top));right:12px}body:has(#reelsFeed) .reel-actions{right:10px;bottom:76px}body:has(#reelsFeed) .reel-bottom-controls{bottom:13px}}
+
+
+/* Explore polish 0.0.34 — align close control and fill the reel viewport */
+body:has(#reelsFeed) .explore-page .explore-exit{top:calc(10px + env(safe-area-inset-top))}
+body:has(#reelsFeed) .reel-media,body:has(#reelsFeed) .reel-media img,body:has(#reelsFeed) .reel-media video{object-fit:cover}
+@media(min-width:801px){body:has(#reelsFeed) .explore-page .explore-exit{top:12px}}
+
+
+/* Live classroom landscape: use the whole viewport and keep controls compact */
+@media (orientation:landscape) and (max-height:600px){
+ body.live-class-active .live-standalone{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden}
+ body.live-class-active .live-standalone .live-stage-screen{position:absolute;inset:0;width:100%;height:100dvh;min-height:0;max-height:none;border-radius:0}
+ body.live-class-active .live-room-topline{top:calc(5px + env(safe-area-inset-top));right:8px;left:8px;min-height:32px;padding:4px 8px;gap:7px;max-width:min(65vw,520px)}
+ body.live-class-active .live-room-topline>div>b{font-size:10px}
+ body.live-class-active .live-room-topline>div>small,body.live-class-active .live-room-topline .live-room-count{font-size:8px}
+ body.live-class-active .live-corner-controls{top:calc(44px + env(safe-area-inset-top));left:8px}
+ body.live-class-active .live-corner-controls button{width:32px;height:32px}
+ body.live-class-active .live-standalone .live-toolbar{right:50%;left:auto;bottom:calc(5px + env(safe-area-inset-bottom));transform:translateX(50%);width:max-content;max-width:calc(100vw - 16px);gap:5px;margin:0;padding:5px 7px;border-radius:13px}
+ body.live-class-active .live-standalone .live-tool{width:34px;height:34px;flex-basis:34px;border-radius:9px}
+ body.live-class-active .live-standalone .live-tool svg{width:17px;height:17px}
+ body.live-class-active .live-standalone .live-demo-note{display:none}
+ body.live-class-active .live-standalone .live-stage-screen>video#roomCameraVideo{right:10px;bottom:52px;width:auto;height:26vh;max-width:20vw;aspect-ratio:3/4}
+ body.live-class-active #liveChatDrawer,body.live-class-active #liveParticipantsDrawer{position:absolute;z-index:18;right:8px;top:48px;bottom:52px;width:min(300px,38vw);max-height:none;overflow:auto;margin:0;background:#111827ee;color:#fff;border:1px solid #ffffff30}
+}
+@media (orientation:landscape) and (max-height:600px) and (display-mode:standalone){body.live-class-active .live-standalone .live-toolbar{bottom:calc(4px + env(safe-area-inset-bottom))}}
