@@ -1401,3 +1401,34 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .live-member-status{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap}
 .live-member-status i{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .live-member>small{flex:0 0 auto;margin-inline-start:auto!important;margin-inline-end:0!important;white-space:nowrap}
+
+
+/* Live room polish: larger unified toolbar icons and touch-revealed player controls. */
+.live-global-controls .live-toolbar .live-tool,
+.live-global-controls .live-toolbar [data-live-panel-toggle]{width:38px;height:38px;flex:0 0 38px;border-radius:10px}
+.live-global-controls .live-toolbar .live-tool svg,
+.live-global-controls .live-toolbar [data-live-panel-toggle] svg{width:21px;height:21px}
+.live-global-controls .live-toolbar [data-live-panel-toggle]{position:relative;display:grid;place-items:center;border:1px solid #ffffff16;background:#ffffff0b;color:#e8edf7}
+.live-global-controls .live-toolbar [data-live-panel-toggle].is-on{background:#4b3d9d;border-color:#7164cf;color:#fff}
+.live-global-controls .live-toolbar [data-live-panel-toggle][hidden]{display:none!important}
+.live-global-controls .live-panel-actions{display:none!important}
+.live-network{display:flex!important;align-items:center!important;gap:7px!important;flex:0 0 auto!important;min-width:max-content!important;visibility:visible!important;opacity:1!important}
+.live-network-bars{flex:0 0 auto}
+.live-network small{display:inline!important;font-size:9px!important}
+.live-corner-controls{position:absolute!important;top:auto!important;right:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;left:14px!important;z-index:15!important;display:flex!important;gap:8px!important;opacity:0;visibility:hidden;transform:translateY(6px)!important;transition:opacity .2s ease,transform .2s ease,visibility .2s!important}
+.live-corner-controls.visible{opacity:1!important;visibility:visible!important;transform:translateY(0)!important}
+.live-corner-controls button{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff42;border-radius:13px;background:#11182770;color:#fff;backdrop-filter:blur(12px);box-shadow:0 3px 14px #0005}
+.live-corner-controls svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.live-box:fullscreen>.live-box-head{display:none!important}
+.live-box:fullscreen>.live-stage-screen{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;flex:none!important}
+.live-box:fullscreen .live-room-topline{display:none!important}
+.live-box:fullscreen .live-corner-controls{bottom:calc(18px + env(safe-area-inset-bottom))!important;left:16px!important}
+@media(max-width:600px){
+ .live-global-controls .live-toolbar .live-tool,
+ .live-global-controls .live-toolbar [data-live-panel-toggle]{width:36px;height:36px;flex-basis:36px}
+ .live-global-controls .live-toolbar .live-tool svg,
+ .live-global-controls .live-toolbar [data-live-panel-toggle] svg{width:20px;height:20px}
+ .live-global-controls .live-network small{display:none!important}
+ .live-corner-controls{left:10px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;gap:7px!important}
+ .live-corner-controls button{width:40px;height:40px}
+}
