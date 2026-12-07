@@ -1363,3 +1363,34 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .live-standalone:fullscreen .live-box-stage>.live-box-head{display:none!important}
 .live-standalone:fullscreen .live-stage-screen{border:0!important;border-radius:0!important}
 .live-standalone:fullscreen .live-panel-actions{display:none!important}
+
+
+/* Consolidated live-room action dock: room tools together, global actions separated. */
+.live-global-controls{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0}
+.live-room-actions{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0;overflow:hidden}
+.live-global-controls .live-toolbar{position:static!important;right:auto!important;bottom:auto!important;left:auto!important;transform:none!important;width:auto!important;max-width:none!important;flex:1 1 auto!important;min-width:0;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.live-global-controls .live-toolbar::-webkit-scrollbar{display:none}
+.live-global-controls .live-toolbar .live-tool{width:32px;height:32px;flex:0 0 32px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff0b;color:#e8edf7}
+.live-global-controls .live-toolbar .live-tool svg{width:17px;height:17px}
+.live-global-controls .live-panel-actions{padding-inline-start:7px;border-inline-start:1px solid #ffffff28;gap:4px}
+.live-global-controls .live-panel-actions button{width:32px;height:32px;flex:0 0 32px}
+.live-global-controls .live-global-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto;padding-inline-start:9px;border-inline-start:2px solid #ffffff45}
+.live-global-controls .live-global-actions button{width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid #ffffff25;border-radius:9px;background:#ffffff12;color:#fff}
+.live-global-controls .live-global-actions button svg{width:17px;height:17px}
+.live-global-controls .live-network{flex:0 0 auto;min-width:0}
+@media(max-width:600px){
+ .live-global-controls{gap:5px!important;padding:5px 6px!important}
+ .live-room-actions{gap:4px}
+ .live-global-controls .live-toolbar{gap:3px!important}
+ .live-global-controls .live-toolbar .live-tool{width:29px;height:30px;flex-basis:29px}
+ .live-global-controls .live-panel-actions{gap:3px;padding-inline-start:5px}
+ .live-global-controls .live-panel-actions button{width:29px;height:30px;flex-basis:29px}
+ .live-global-controls .live-global-actions{gap:3px;padding-inline-start:6px;border-inline-start-width:2px}
+ .live-global-controls .live-global-actions button{width:29px;height:30px}
+ .live-global-controls .live-network small{display:none}
+}
+@media(max-width:390px){
+ .live-global-controls .live-network{display:none}
+ .live-global-controls .live-toolbar .live-tool{width:27px;flex-basis:27px}
+ .live-global-controls .live-panel-actions button{width:27px;flex-basis:27px}
+}
