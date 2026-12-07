@@ -1324,3 +1324,80 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 }
 .live-standalone:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:8px!important;z-index:2147483647!important}
 .live-standalone:fullscreen .live-global-controls{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+
+
+/* Live room panels are opened and closed only from the two footer icons. */
+.live-panel-actions{display:flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto}
+.live-panel-actions button{position:relative;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff18;border-radius:9px;background:#ffffff0c;color:#eaf0fa}
+.live-panel-actions button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.live-panel-actions button.is-on{background:#4b3d9d;border-color:#7164cf;color:#fff}
+.live-panel-actions [data-live-people-count]{position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;padding:0 3px;display:grid;place-items:center;border-radius:9px;background:#6556c8;color:#fff;font-size:8px;font-style:normal}
+.live-side-stack[data-chat-open="false"]>.live-box-chat,
+.live-side-stack[data-people-open="false"]>.live-box-people{display:none!important}
+.live-side-stack[data-chat-open="false"][data-people-open="true"],
+.live-side-stack[data-chat-open="true"][data-people-open="false"]{grid-template-rows:minmax(0,1fr)!important}
+.live-standalone:not(.has-open-panel) .live-side-stack{display:none!important}
+.live-standalone:not(.has-open-panel) .live-layout{grid-template-columns:minmax(0,1fr)!important}
+@media(orientation:portrait) and (max-width:800px){
+ .live-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1.12fr) minmax(0,.88fr)!important}
+ .live-side-stack{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden!important}
+ .live-side-stack>.live-box{display:none!important}
+ .live-side-stack[data-active-panel="chat"]>.live-box-chat:not([hidden]),
+ .live-side-stack[data-active-panel="people"]>.live-box-people:not([hidden]){display:flex!important}
+ .live-standalone:not(.has-open-panel) .live-layout{grid-template-rows:minmax(0,1fr) 0fr!important}
+ .live-standalone:not(.has-open-panel) .live-side-stack{display:none!important}
+ .live-global-controls{gap:5px}
+ .live-panel-actions{gap:4px}
+ .live-panel-actions button{width:31px;height:31px}
+ .live-network small{display:none}
+}
+@media(max-width:430px){
+ .live-global-actions{gap:4px}
+ .live-global-actions button{gap:3px;padding:5px 6px}
+ .live-panel-actions{gap:3px}
+ .live-panel-actions button{width:29px;height:29px}
+}
+.live-standalone:fullscreen .live-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.live-standalone:fullscreen .live-side-stack{display:none!important}
+.live-standalone:fullscreen .live-box-stage{border:0!important;border-radius:0!important;box-shadow:none!important}
+.live-standalone:fullscreen .live-box-stage>.live-box-head{display:none!important}
+.live-standalone:fullscreen .live-stage-screen{border:0!important;border-radius:0!important}
+.live-standalone:fullscreen .live-panel-actions{display:none!important}
+
+
+/* Consolidated live-room action dock: room tools together, global actions separated. */
+.live-global-controls{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0}
+.live-room-actions{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0;overflow:hidden}
+.live-global-controls .live-toolbar{position:static!important;right:auto!important;bottom:auto!important;left:auto!important;transform:none!important;width:auto!important;max-width:none!important;flex:1 1 auto!important;min-width:0;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.live-global-controls .live-toolbar::-webkit-scrollbar{display:none}
+.live-global-controls .live-toolbar .live-tool{width:32px;height:32px;flex:0 0 32px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff0b;color:#e8edf7}
+.live-global-controls .live-toolbar .live-tool svg{width:17px;height:17px}
+.live-global-controls .live-panel-actions{padding-inline-start:7px;border-inline-start:1px solid #ffffff28;gap:4px}
+.live-global-controls .live-panel-actions button{width:32px;height:32px;flex:0 0 32px}
+.live-global-controls .live-global-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto;padding-inline-start:9px;border-inline-start:2px solid #ffffff45}
+.live-global-controls .live-global-actions button{width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid #ffffff25;border-radius:9px;background:#ffffff12;color:#fff}
+.live-global-controls .live-global-actions button svg{width:17px;height:17px}
+.live-global-controls .live-network{flex:0 0 auto;min-width:0}
+@media(max-width:600px){
+ .live-global-controls{gap:5px!important;padding:5px 6px!important}
+ .live-room-actions{gap:4px}
+ .live-global-controls .live-toolbar{gap:3px!important}
+ .live-global-controls .live-toolbar .live-tool{width:29px;height:30px;flex-basis:29px}
+ .live-global-controls .live-panel-actions{gap:3px;padding-inline-start:5px}
+ .live-global-controls .live-panel-actions button{width:29px;height:30px;flex-basis:29px}
+ .live-global-controls .live-global-actions{gap:3px;padding-inline-start:6px;border-inline-start-width:2px}
+ .live-global-controls .live-global-actions button{width:29px;height:30px}
+ .live-global-controls .live-network small{display:none}
+}
+@media(max-width:390px){
+ .live-global-controls .live-network{display:none}
+ .live-global-controls .live-toolbar .live-tool{width:27px;flex-basis:27px}
+ .live-global-controls .live-panel-actions button{width:27px;flex-basis:27px}
+}
+
+/* Participant status indicators appear only while active and stay in one horizontal row. */
+.live-member{flex-wrap:nowrap!important;min-width:0}
+.live-member>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-member-status{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap}
+.live-member-status i{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.live-member>small{flex:0 0 auto;margin-inline-start:auto!important;margin-inline-end:0!important;white-space:nowrap}
