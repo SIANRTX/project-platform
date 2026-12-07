@@ -697,7 +697,7 @@ body.live-class-active .topbar,
 body.live-class-active .mobile-tabbar,
 body.live-class-active #mobile-tabbar,
 body.live-class-active .bottom-nav,
-body.live-class-active footer{display:none!important}
+body.live-class-active footer:not(.live-global-controls){display:none!important}
 body.live-class-active .main{display:block!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important}
 body.live-class-active .content{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:#05070c!important}
 .live-standalone{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:#05070c;color:#f8f9ff;direction:rtl}
@@ -1308,3 +1308,19 @@ body.live-class-active .content{padding:0!important;margin:0!important}
  .live-box-head{flex-basis:42px;font-size:12px}
  .live-stage-screen .live-stage-avatar{width:86px;height:86px}
 }
+
+
+/* Portrait: one combined panel below the stream; switch its content with tabs. */
+.live-side-tabs{display:none}
+@media(orientation:portrait) and (max-width:800px){
+ .live-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1.12fr) minmax(0,.88fr)!important}
+ .live-side-stack{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:0!important;padding:5px!important;border:1px solid #ffffff20!important;border-radius:13px!important;background:#141b28!important;overflow:hidden!important}
+ .live-side-tabs{display:flex;flex:0 0 34px;align-items:center;gap:5px;padding:0 0 5px}
+ .live-side-tabs button{flex:1;height:29px;border:1px solid #ffffff18;border-radius:8px;background:#ffffff08;color:#cbd5e1;font:inherit;font-size:10px}
+ .live-side-tabs button.is-active{background:#4b3d9d;border-color:#7164cf;color:#fff}
+ .live-side-stack>.live-box{display:none!important;min-height:0!important;border-radius:9px!important}
+ .live-side-stack[data-active-panel="chat"]>.live-box-chat,.live-side-stack[data-active-panel="people"]>.live-box-people{display:flex!important}
+ .live-side-stack>.live-box>.live-box-head{flex-basis:28px!important}
+}
+.live-standalone:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:8px!important;z-index:2147483647!important}
+.live-standalone:fullscreen .live-global-controls{padding-bottom:max(6px,env(safe-area-inset-bottom))}
