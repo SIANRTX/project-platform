@@ -1461,3 +1461,33 @@ body.live-class-active .content{padding:0!important;margin:0!important}
  .live-standalone:fullscreen .live-global-controls{flex:0 0 auto}
 }
 @media(max-width:800px){.live-camera-actions{opacity:1}}
+
+/* 0.0.44 — compact, collapsible whiteboard controls and fullscreen-safe dialogs */
+.whiteboard-tools{top:calc(58px + env(safe-area-inset-top));right:14px;left:auto;width:min(760px,calc(100% - 28px));max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px}
+.whiteboard-pages{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:0 0 8px;border-bottom:1px solid #ffffff24}
+.whiteboard-page-picker,.whiteboard-page-actions,.whiteboard-drawing-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.whiteboard-page-actions{justify-content:flex-end}
+.whiteboard-drawing-tools{width:100%;gap:8px}
+.whiteboard-tools button{min-height:34px}
+.whiteboard-tools-toggle{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:18;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff35;border-radius:14px;background:#11182775;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 3px 14px #0004;opacity:.72;transition:opacity .2s,background .2s}
+.whiteboard-tools-toggle:hover,.whiteboard-tools-toggle:focus-visible{opacity:1;background:#111827c9}
+.whiteboard-tools-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.whiteboard-tools-toggle[hidden]{display:none!important}
+.whiteboard-dialog-overlay{position:absolute;inset:0;z-index:25;display:grid;place-items:center;padding:18px;background:#030712a8;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.whiteboard-dialog-card{width:min(380px,100%);padding:20px;border:1px solid #ffffff28;border-radius:18px;background:#182132;color:#f5f7fb;box-shadow:0 18px 60px #0008}
+.whiteboard-dialog-card h3{margin:0 0 9px;font-size:16px}
+.whiteboard-dialog-card p{margin:0 0 16px;color:#c5ccda;font-size:12px;line-height:1.9}
+.whiteboard-dialog-input{width:100%;height:42px;margin-bottom:15px;padding:8px 11px;border:1px solid #65718a;border-radius:10px;background:#0d1523;color:#fff;font:inherit}
+.whiteboard-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+.whiteboard-dialog-actions button{min-height:38px;padding:7px 14px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff12;color:#fff;font:inherit;font-size:12px}
+.whiteboard-dialog-actions button.is-confirm{background:#6556c8;border-color:#8578ec}
+.whiteboard-dialog-actions button.is-danger{background:#a83248;border-color:#d45a70}
+@media(max-width:600px){
+ .whiteboard-tools{top:calc(58px + env(safe-area-inset-top));right:8px;left:8px;width:auto;max-height:calc(100% - 115px);overflow:auto;padding:8px}
+ .whiteboard-pages{align-items:flex-start;flex-direction:column;gap:7px}
+ .whiteboard-page-actions{justify-content:flex-start;gap:5px}
+ .whiteboard-drawing-tools{gap:6px}
+ .whiteboard-tools button{font-size:10px;padding:5px 8px}
+ .whiteboard-tools-toggle{top:calc(9px + env(safe-area-inset-top));right:9px;width:38px;height:38px}
+ .whiteboard-dialog-card{padding:16px}
+}
