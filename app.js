@@ -34,7 +34,7 @@ const content=$(".content");
 const homeMarkup=content.innerHTML;
 let view="home",query="",category="همه",currentVideoId=null,currentClassId=null,currentNotificationIndex=0,selectedProfile=null,profileFilter="explore",authMode="login",uploadKind="long",remotePosts=[];
 const balance=()=>state.wallet.reduce((a,x)=>a+(x.kind==="deposit"?x.amount:-x.amount),0);
-const APP_VERSION="0.0.42";
+const APP_VERSION="0.0.43";
 function applyTheme(){const pref=state.settings?.theme||"system";document.documentElement.dataset.theme=pref==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):pref;}
 if(window.matchMedia){const themeQuery=matchMedia("(prefers-color-scheme: dark)");themeQuery.addEventListener?.("change",()=>{if((state.settings?.theme||"system")==="system")applyTheme()});applyTheme()}
 const page=(title,sub,body)=>`<div class="welcome-row"><div><div class="eyebrow">هم‌کلاسی / فضای یادگیری</div><h1>${title}</h1><p class="muted">${sub}</p></div><button class="outline-btn" data-action="home">⌂ بازگشت به خانه</button></div>${body}<footer>© ۲۰۲۶ هم‌کلاسی <span>فضای یادگیری و اشتراک ویدئو</span></footer>`;
@@ -204,11 +204,12 @@ async function switchRoomCameraFacing(){
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:next}}})}
  catch{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:next}}})}
  const previous=roomMedia.camera,video=$("#roomCameraVideo");
- roomMedia.camera=stream;roomCameraFacingMode=next;
+ const actualFacing=stream.getVideoTracks()[0]?.getSettings?.().facingMode||next;
+ roomMedia.camera=stream;roomCameraFacingMode=actualFacing;
  if(video){video.srcObject=stream;await video.play?.().catch(()=>{})}
  previous?.getTracks().forEach(track=>track.stop());
  const room=currentRoom();if(room){room.memberStatus=room.memberStatus||{};room.memberStatus[name()]={...(room.memberStatus[name()]||{}),camera:true};save()}
- toast(next==="environment"?"دوربین عقب فعال شد.":"دوربین جلو فعال شد.");
+ toast(actualFacing==="environment"?"دوربین عقب فعال شد.":actualFacing==="user"?"دوربین جلو فعال شد.":"درخواست تعویض دوربین انجام شد.");
 }
 function setRoomHint(text){const el=$("#liveStageHint");if(el)el.textContent=text}
 function syncRoomPanelLayout(){
