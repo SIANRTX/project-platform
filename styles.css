@@ -1491,3 +1491,33 @@ body.live-class-active .content{padding:0!important;margin:0!important}
  .whiteboard-tools-toggle{top:calc(9px + env(safe-area-inset-top));right:9px;width:38px;height:38px}
  .whiteboard-dialog-card{padding:16px}
 }
+
+
+/* 0.0.45 — keep the classroom fullscreen shell while focusing individual boxes. */
+.live-standalone:fullscreen:not(.has-open-panel) .live-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.live-standalone:fullscreen:not(.has-open-panel) .live-side-stack{display:none!important}
+.live-standalone:fullscreen.has-open-panel .live-layout{grid-template-columns:minmax(0,1.55fr) minmax(250px,.78fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.live-standalone:fullscreen.has-open-panel .live-side-stack{display:grid!important;max-height:none!important}
+.live-standalone[data-focused-box="stage"] .live-layout,
+.live-standalone[data-focused-box="chat"] .live-layout,
+.live-standalone[data-focused-box="people"] .live-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.live-standalone[data-focused-box="stage"] .live-side-stack{display:none!important}
+.live-standalone[data-focused-box="stage"] .live-box-stage{display:flex!important;grid-column:1;grid-row:1;min-height:0!important}
+.live-standalone[data-focused-box="chat"] .live-box-stage,
+.live-standalone[data-focused-box="chat"] .live-box-people,
+.live-standalone[data-focused-box="people"] .live-box-stage,
+.live-standalone[data-focused-box="people"] .live-box-chat{display:none!important}
+.live-standalone[data-focused-box="chat"] .live-side-stack,
+.live-standalone[data-focused-box="people"] .live-side-stack{display:grid!important;grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-height:0!important;max-height:none!important}
+.live-standalone[data-focused-box="chat"] .live-box-chat,
+.live-standalone[data-focused-box="people"] .live-box-people{display:flex!important;grid-column:1;grid-row:1;min-height:0!important}
+.whiteboard-tools[hidden]{display:none!important}
+.whiteboard-tools:not([hidden]){display:flex!important}
+.whiteboard-tools-toggle[hidden]{display:none!important}
+@media(orientation:portrait) and (max-width:800px){
+ .live-standalone:fullscreen:not(.has-open-panel) .live-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 0fr!important}
+ .live-standalone:fullscreen:not(.has-open-panel) .live-side-stack{display:none!important}
+ .live-standalone:fullscreen.has-open-panel .live-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,.8fr)!important}
+ .live-standalone:fullscreen.has-open-panel .live-side-stack{grid-column:1;grid-row:2;max-height:42dvh}
+ .live-standalone:fullscreen.has-open-panel .live-box-stage{grid-column:1;grid-row:1;min-height:0!important}
+}
