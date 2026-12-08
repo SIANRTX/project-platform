@@ -1401,3 +1401,31 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .live-member-status{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap}
 .live-member-status i{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .live-member>small{flex:0 0 auto;margin-inline-start:auto!important;margin-inline-end:0!important;white-space:nowrap}
+
+/* Fullscreen room: keep panel controls available and let participants/chat open. */
+.live-standalone:fullscreen .live-side-stack{display:grid!important;min-height:0!important}
+.live-standalone:fullscreen .live-panel-actions{display:flex!important}
+.live-standalone:fullscreen .live-layout{grid-template-columns:minmax(0,1.55fr) minmax(250px,.78fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.live-standalone:fullscreen .live-side-stack[data-chat-open="false"] .live-box-chat,
+.live-standalone:fullscreen .live-side-stack[data-people-open="false"] .live-box-people{display:none!important}
+.live-standalone:fullscreen .live-side-stack[data-chat-open="false"][data-people-open="false"]{display:none!important}
+.live-standalone:fullscreen .live-side-stack[data-chat-open="true"][data-people-open="false"],
+.live-standalone:fullscreen .live-side-stack[data-chat-open="false"][data-people-open="true"]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.live-standalone:fullscreen .live-side-stack[data-chat-open="true"][data-people-open="true"]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important}
+.live-camera-preview{position:absolute;right:12px;bottom:12px;z-index:8;width:clamp(92px,18%,180px);aspect-ratio:3/4;overflow:hidden;border:2px solid #fff;border-radius:12px;background:#05070d;box-shadow:0 6px 24px #0008}
+.live-camera-preview[hidden]{display:none!important}
+.live-camera-preview>video{display:block;width:100%;height:100%;object-fit:cover;background:#05070d}
+.live-camera-actions{position:absolute;top:7px;left:7px;right:7px;display:flex;justify-content:space-between;gap:6px;opacity:0;transition:opacity .2s}
+.live-camera-preview:hover .live-camera-actions,.live-camera-preview:focus-within .live-camera-actions,.live-camera-preview:fullscreen .live-camera-actions{opacity:1}
+.live-camera-actions button{width:32px;height:32px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:9px;background:#080d17c9;color:#fff}
+.live-camera-actions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.live-camera-preview:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:#000!important;z-index:2147483647!important}
+.live-camera-preview:fullscreen>video{width:100%!important;height:100%!important;object-fit:contain!important}
+.live-camera-preview:fullscreen .live-camera-actions{opacity:1!important;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px}
+.live-camera-preview:fullscreen .live-camera-actions button{width:44px;height:44px}
+@media(orientation:portrait) and (max-width:800px){
+ .live-standalone:fullscreen .live-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,.8fr)!important}
+ .live-standalone:fullscreen .live-side-stack{grid-column:1;grid-row:2;max-height:42dvh}
+ .live-standalone:fullscreen .live-box-stage{grid-row:1;min-height:0}
+ .live-standalone:fullscreen .live-global-controls{flex:0 0 auto}
+}
