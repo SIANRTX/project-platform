@@ -132,7 +132,7 @@ class InMemoryRateLimitMiddleware(BaseHTTPMiddleware):
         if request.method == "OPTIONS" or path in {"/healthz", "/readyz"}:
             return await call_next(request)
         if path in {"/api/auth/login", "/api/auth/register"}:
-            bucket, maximum = "auth", 12
+            bucket, maximum = "auth", 30
         elif path.startswith("/api/"):
             bucket, maximum = path.split("/", 3)[2] if len(path.split("/", 3)) > 2 else "api", 120
         else:
