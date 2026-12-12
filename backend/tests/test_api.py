@@ -14,7 +14,8 @@ os.environ["DATABASE_URL"] = "sqlite:///" + str(TEMP / "test.db")
 os.environ["UPLOAD_DIR"] = str(TEMP / "uploads")
 sys.path.insert(0, str(ROOT))
 
-from main import app  # noqa: E402
+import main  # noqa: E402
+app = main.app
 
 client = TestClient(app)
 
@@ -301,3 +302,43 @@ def test_server_comments_and_follow_relationships():
     unfollow = client.post(f"/api/users/{author['user']['id']}/follow", headers=follower_headers)
     assert unfollow.status_code == 200 and unfollow.json()["following"] is False
     assert client.post(f"/api/users/{follower['user']['id']}/follow", headers=follower_headers).status_code == 422
+
+
+def test_server_reports_require_admin_and_can_hide_content(monkeypatch):
+    main.ADMIN_EMAILS = {"moderator@example.com"}
+    author = _register_user("report-author@example.com", "نویسنده")
+    reporter = _register_user("reporter@example.com", "گزارش‌دهنده")
+    admin_response = client.post(
+        "/api/auth/register",
+        data={"name": "مدیر سامانه", "email": "moderator@example.com", "password": "StrongPass123", "account_type": "student"},
+    )
+    assert admin_response.status_code == 201
+    assert admin_response.json()["user"]["type"] == "admin"
+    author_headers = {"Authorization": "Bearer " + author["access_token"]}
+    reporter_headers = {"Authorization": "Bearer " + reporter["access_token"]}
+    admin_headers = {"Authorization": "Bearer " + admin_response.json()["access_token"]}
+    post = client.post(
+        "/api/posts",
+        headers=author_headers,
+        data={"title": "محتوای گزارش‌شده", "kind": "short", "visibility": "public"},
+        files={"file": ("sample.mp4", b"\\x00\\x00\\x00\\x18ftypisom\\x00\\x00\\x02\\x00isomiso2", "video/mp4")},
+    )
+    assert post.status_code == 201
+    post_id = post.json()["id"]
+    report = client.post(
+        f"/api/posts/{post_id}/reports",
+        headers=reporter_headers,
+        json={"reason": "spam", "details": "تبلیغ نامرتبط"},
+    )
+    assert report.status_code == 201
+    assert client.post(f"/api/posts/{post_id}/reports", headers=reporter_headers, json={"reason": "spam"}).status_code == 409
+    assert client.get("/api/admin/reports", headers=reporter_headers).status_code == 403
+    pending = client.get("/api/admin/reports", headers=admin_headers)
+    assert pending.status_code == 200 and pending.json()[0]["id"] == report.json()["id"]
+    reviewed = client.patch(
+        f"/api/admin/reports/{report.json()['id']}",
+        headers=admin_headers,
+        json={"status": "reviewed", "hide_post": True},
+    )
+    assert reviewed.status_code == 200 and reviewed.json()["post_hidden"] is True
+    assert client.get("/api/posts").json() == []
