@@ -11,7 +11,7 @@ from typing import Optional
 import boto3
 import jwt
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status, Request
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status, Request, Query
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.middleware.cors import CORSMiddleware
@@ -182,6 +182,19 @@ def user_json(user: User) -> dict:
 
 
 def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
+    media_url = post.media_url
+    if post.visibility != "public" and viewer_id == post.owner_id:
+        access = jwt.encode(
+            {
+                "sub": str(post.owner_id),
+                "media": post.media_key,
+                "purpose": "private-media",
+                "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+            },
+            SECRET_KEY,
+            algorithm="HS256",
+        )
+        media_url += "?access=" + access
     return {
         "id": post.id,
         "kind": post.kind,
@@ -193,7 +206,7 @@ def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
         "owner_id": post.owner_id,
         "likes": len(post.likes),
         "liked": viewer_id is not None and any(x.user_id == viewer_id for x in post.likes),
-        "media_url": post.media_url,
+        "media_url": media_url,
         "mime_type": post.mime_type,
         "file_name": post.file_name,
         "created_at": post.created_at.isoformat(),
@@ -420,21 +433,33 @@ def delete_post(post_id: int, user: User = Depends(current_user), db: Session = 
 
 
 @app.get("/api/media/{key}")
-def get_media(key: str, credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer), db: Session = Depends(get_db)):
+def get_media(
+    key: str,
+    access: Optional[str] = Query(None),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
+    db: Session = Depends(get_db),
+):
     if "/" in key or chr(92) in key or key.startswith("."):
         raise HTTPException(400, "مسیر فایل نامعتبر است.")
     post = db.scalar(select(Post).where(Post.media_key == key))
     if not post:
         raise HTTPException(404, "فایل پیدا نشد.")
     if post.visibility != "public":
-        if not credentials:
-            raise HTTPException(401, "برای دیدن این محتوای خصوصی وارد حساب شو.")
-        try:
-            viewer_id = int(jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])["sub"])
-        except (jwt.InvalidTokenError, KeyError, ValueError):
-            raise HTTPException(401, "نشست معتبر نیست.")
+        viewer_id = None
+        if credentials:
+            try:
+                viewer_id = int(jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])["sub"])
+            except (jwt.InvalidTokenError, KeyError, ValueError):
+                viewer_id = None
+        if viewer_id != post.owner_id and access:
+            try:
+                claims = jwt.decode(access, SECRET_KEY, algorithms=["HS256"])
+                if claims.get("purpose") == "private-media" and claims.get("media") == key:
+                    viewer_id = int(claims["sub"])
+            except (jwt.InvalidTokenError, KeyError, ValueError):
+                viewer_id = None
         if viewer_id != post.owner_id:
-            raise HTTPException(403, "اجازه دسترسی به این فایل را نداری.")
+            raise HTTPException(403, "اجازه دسترسی به این فایل را نداری یا لینک موقت منقضی شده است.")
     if s3:
         try:
             obj = s3.get_object(Bucket=S3_BUCKET, Key=key)
