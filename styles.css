@@ -1582,3 +1582,50 @@ body.live-class-active .content{padding:0!important;margin:0!important}
  .live-box-stage:fullscreen>.live-stage-screen{aspect-ratio:auto!important}
 }
 @media(max-width:600px){.live-report-tool{min-height:29px;padding:4px 7px;font-size:9px}}
+
+
+/* 0.0.53 — independent stage fullscreen, clean room action dock, horizontal whiteboard tools, soft chat cards. */
+/* Stage fullscreen is its own fullscreen target; never inherit room-shell focus/rotation transforms. */
+.live-box-stage:fullscreen,
+.live-box-stage:fullscreen .live-stage-screen{width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important}
+.live-box-stage:fullscreen{position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:#05070c!important;z-index:2147483647!important}
+.live-box-stage:fullscreen>.live-box-head{display:none!important}
+.live-box-stage:fullscreen>.live-stage-screen{position:relative!important;inset:auto!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;aspect-ratio:auto!important}
+.live-box-stage:fullscreen #roomScreenVideo{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.live-box-stage:fullscreen .live-corner-controls{display:flex!important}
+.live-box-stage:fullscreen .live-demo-note{display:none!important}
+.live-standalone:fullscreen .live-box-stage{transform:none!important;translate:none!important}
+/* Keep the end-session action at the physical left, outside the scrolling tool strip. */
+.live-room-actions{direction:ltr!important;overflow:visible!important}
+.live-end-session-btn{flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid #a94454;border-radius:10px;background:#a83248;color:#fff;font:inherit;font-size:10px;font-weight:800;white-space:nowrap}
+.live-end-session-btn:hover,.live-end-session-btn:focus-visible{background:#c13b52;border-color:#e16a7d}
+.live-global-controls .live-toolbar{direction:rtl!important;flex:1 1 auto!important}
+.live-global-controls .live-toolbar [data-room-export]{display:none!important}
+/* Whiteboard drawing controls stay in one tidy horizontal strip and scroll on narrow screens. */
+.whiteboard-drawing-tools{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;padding:3px 2px 9px!important;scrollbar-width:thin;scrollbar-color:#8792a8 #ffffff14;overscroll-behavior-x:contain;touch-action:pan-x}
+.whiteboard-drawing-tools>*{flex:0 0 auto!important;white-space:nowrap!important}
+.whiteboard-drawing-tools::-webkit-scrollbar{height:5px}
+.whiteboard-drawing-tools::-webkit-scrollbar-track{background:#ffffff14;border-radius:8px}
+.whiteboard-drawing-tools::-webkit-scrollbar-thumb{background:#8792a8;border-radius:8px}
+.whiteboard-color-label,.whiteboard-size-label,.whiteboard-eraser-mode-label{flex:0 0 auto!important}
+.whiteboard-page-actions{flex-wrap:nowrap!important;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
+.whiteboard-page-actions>*{flex:0 0 auto;white-space:nowrap}
+/* Chat messages are separate, low-contrast cards rather than a continuous text stream. */
+.live-chat-log{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;padding:7px!important}
+.live-chat-message{display:block;max-width:100%;padding:8px 10px;border:1px solid #ffffff0d;border-radius:11px;background:#ffffff08;color:#e8edf5;box-shadow:0 1px 2px #00000012}
+.live-chat-message:nth-child(even){background:#a9b7ce0b;border-color:#a9b7ce12}
+.live-chat-message .live-chat-author{display:block;margin:0 0 3px;color:#c7c1f5;font-size:10px;font-weight:800}
+.live-chat-message p{margin:0!important;color:#e7ebf3!important;font-size:11px!important;line-height:1.85!important;overflow-wrap:anywhere}
+.live-chat-empty{margin:4px 2px!important;padding:9px 10px;border:1px dashed #ffffff18;border-radius:10px;background:#ffffff05;color:#aab4c4!important}
+@media(max-width:600px){
+ .live-end-session-btn{min-height:33px;padding:0 9px;font-size:9px}
+ .whiteboard-drawing-tools{gap:7px!important}
+ .whiteboard-drawing-tools button{min-height:32px!important}
+ .live-chat-message{padding:7px 9px}
+}
+@media(orientation:portrait){
+ .live-box-stage:fullscreen>.live-stage-screen{aspect-ratio:auto!important}
+}
+@media(orientation:landscape){
+ .live-box-stage:fullscreen>.live-stage-screen{aspect-ratio:auto!important}
+}
