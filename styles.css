@@ -1537,3 +1537,7 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .live-box-stage:fullscreen>.live-stage-screen{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important}
 .live-box-stage:fullscreen .live-corner-controls{top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}
 .live-box-stage:fullscreen .live-demo-note{display:none!important}
+
+.room-setting-divider{height:1px;margin:12px 0;background:var(--line)}
+.room-setting-side{display:grid!important;grid-template-columns:1fr;gap:8px!important;align-items:stretch!important}
+.room-setting-side select{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
