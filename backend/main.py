@@ -20,6 +20,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker, selectinload
+from pydantic import BaseModel, Field
 
 APP_DIR = Path(__file__).resolve().parent
 if os.getenv("ENVIRONMENT") == "production" and not os.getenv("DATABASE_URL"):
@@ -108,6 +109,38 @@ class Like(Base):
     post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     post: Mapped[Post] = relationship(back_populates="likes")
+
+
+class Comment(Base):
+    __tablename__ = "comments"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    author_name: Mapped[str] = mapped_column(String(60))
+    body: Mapped[str] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+
+
+class Follow(Base):
+    __tablename__ = "follows"
+    __table_args__ = (UniqueConstraint("follower_id", "followed_id", name="uq_follow_pair"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    follower_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    followed_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+
+
+class CommentCreate(BaseModel):
+    body: str = Field(min_length=1, max_length=500)
+
+
+def comment_json(comment: Comment) -> dict:
+    return {
+        "id": comment.id,
+        "post_id": comment.post_id,
+        "author": comment.author_name,
+        "body": comment.body,
+        "created_at": comment.created_at.isoformat(),
+    }
 
 
 Base.metadata.create_all(bind=engine)
@@ -476,6 +509,97 @@ def update_post(
     db.commit()
     db.refresh(post)
     return post_json(post, user.id)
+
+
+@app.get("/api/posts/{post_id}/comments")
+def list_comments(
+    post_id: int,
+    limit: int = 100,
+    offset: int = 0,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    post = db.get(Post, post_id)
+    if not post or (post.visibility != "public" and post.owner_id != user.id):
+        raise HTTPException(404, "محتوا پیدا نشد.")
+    comments = db.scalars(
+        select(Comment)
+        .where(Comment.post_id == post_id)
+        .order_by(Comment.created_at.asc(), Comment.id.asc())
+        .offset(max(0, offset))
+        .limit(max(1, min(limit, 100)))
+    ).all()
+    return [comment_json(comment) for comment in comments]
+
+
+@app.post("/api/posts/{post_id}/comments", status_code=201)
+def create_comment(
+    post_id: int,
+    payload: CommentCreate,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    post = db.get(Post, post_id)
+    if not post or (post.visibility != "public" and post.owner_id != user.id):
+        raise HTTPException(404, "محتوا پیدا نشد.")
+    body = payload.body.strip()
+    if not body:
+        raise HTTPException(422, "متن نظر نمی‌تواند خالی باشد.")
+    comment = Comment(post_id=post_id, user_id=user.id, author_name=user.name, body=body)
+    db.add(comment)
+    db.commit()
+    db.refresh(comment)
+    return comment_json(comment)
+
+
+@app.delete("/api/comments/{comment_id}")
+def delete_comment(
+    comment_id: int,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    comment = db.get(Comment, comment_id)
+    if not comment:
+        raise HTTPException(404, "نظر پیدا نشد.")
+    post = db.get(Post, comment.post_id)
+    if comment.user_id != user.id and (not post or post.owner_id != user.id):
+        raise HTTPException(404, "نظر پیدا نشد.")
+    db.delete(comment)
+    db.commit()
+    return {"deleted": True}
+
+
+@app.get("/api/users/me/following")
+def list_my_following(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return db.scalars(select(Follow.followed_id).where(Follow.follower_id == user.id).order_by(Follow.followed_id)).all()
+
+
+@app.post("/api/users/{target_id}/follow")
+def toggle_follow(target_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if target_id == user.id:
+        raise HTTPException(422, "نمی‌توانی خودت را دنبال کنی.")
+    target = db.get(User, target_id)
+    if not target:
+        raise HTTPException(404, "کاربر پیدا نشد.")
+    follow = db.scalar(select(Follow).where(Follow.follower_id == user.id, Follow.followed_id == target_id))
+    if follow:
+        db.delete(follow)
+        following = False
+    else:
+        db.add(Follow(follower_id=user.id, followed_id=target_id))
+        following = True
+    db.commit()
+    followers = db.scalar(select(func.count(Follow.id)).where(Follow.followed_id == target_id)) or 0
+    return {"following": following, "followers_count": followers}
+
+
+@app.get("/api/users/{target_id}/stats")
+def user_social_stats(target_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not db.get(User, target_id):
+        raise HTTPException(404, "کاربر پیدا نشد.")
+    followers = db.scalar(select(func.count(Follow.id)).where(Follow.followed_id == target_id)) or 0
+    following = db.scalar(select(func.count(Follow.id)).where(Follow.follower_id == target_id)) or 0
+    return {"followers": followers, "following": following}
 
 
 @app.post("/api/posts/{post_id}/like")
