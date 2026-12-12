@@ -740,6 +740,7 @@ def delete_post(post_id: int, user: User = Depends(current_user), db: Session = 
             except OSError:
                 pass
     db.query(Comment).filter(Comment.post_id == post_id).delete(synchronize_session=False)
+    db.query(ContentReport).filter(ContentReport.post_id == post_id).delete(synchronize_session=False)
     db.delete(post)
     db.commit()
     return {"deleted": True}
