@@ -39,6 +39,7 @@ if not SECRET_KEY and os.getenv("ENVIRONMENT") == "production":
     raise RuntimeError("SECRET_KEY must be configured in production")
 SECRET_KEY = SECRET_KEY or "dev-only-change-this-secret-before-deploy"
 TOKEN_MINUTES = int(os.getenv("TOKEN_MINUTES", "10080"))
+ADMIN_EMAILS = {item.strip().lower() for item in os.getenv("ADMIN_EMAILS", "").split(",") if item.strip()}
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(APP_DIR / "uploads")))
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(500 * 1024 * 1024)))
@@ -129,6 +130,30 @@ class Follow(Base):
     followed_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
 
 
+class ContentReport(Base):
+    __tablename__ = "content_reports"
+    __table_args__ = (UniqueConstraint("post_id", "reporter_id", name="uq_report_post_reporter"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    reporter_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    reason: Mapped[str] = mapped_column(String(30))
+    details: Mapped[str] = mapped_column(String(500), default="")
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    reviewed_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ReportCreate(BaseModel):
+    reason: str = Field(min_length=1, max_length=30)
+    details: str = Field(default="", max_length=500)
+
+
+class ReportReview(BaseModel):
+    status: str = Field(min_length=1, max_length=20)
+    hide_post: bool = False
+
+
 class CommentCreate(BaseModel):
     body: str = Field(min_length=1, max_length=500)
 
@@ -216,6 +241,12 @@ def current_user(
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(status_code=401, detail="حساب کاربری پیدا نشد.")
+    return user
+
+
+def require_admin(user: User = Depends(current_user)) -> User:
+    if user.account_type != "admin":
+        raise HTTPException(403, "دسترسی مدیر سامانه لازم است.")
     return user
 
 
@@ -332,7 +363,7 @@ def register(
     if db.scalar(select(User).where(User.email == clean_email)):
         raise HTTPException(409, "این ایمیل قبلاً ثبت شده است.")
     allowed_types = {"personal", "student", "teacher", "school", "business"}
-    user = User(name=clean_name, email=clean_email, password_hash=password_hash.hash(password), account_type=account_type if account_type in allowed_types else "personal")
+    user = User(name=clean_name, email=clean_email, password_hash=password_hash.hash(password), account_type="admin" if clean_email in ADMIN_EMAILS else (account_type if account_type in allowed_types else "personal"))
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -509,6 +540,77 @@ def update_post(
     db.commit()
     db.refresh(post)
     return post_json(post, user.id)
+
+
+@app.post("/api/posts/{post_id}/reports", status_code=201)
+def create_content_report(
+    post_id: int,
+    payload: ReportCreate,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    post = db.get(Post, post_id)
+    if not post or post.owner_id == user.id or (post.visibility != "public" and post.owner_id != user.id):
+        raise HTTPException(404, "محتوا پیدا نشد.")
+    allowed_reasons = {"spam", "inappropriate", "misinformation", "harassment", "other"}
+    if payload.reason not in allowed_reasons:
+        raise HTTPException(422, "دلیل گزارش معتبر نیست.")
+    existing = db.scalar(select(ContentReport).where(ContentReport.post_id == post_id, ContentReport.reporter_id == user.id))
+    if existing:
+        raise HTTPException(409, "این محتوا را قبلاً گزارش کرده‌ای.")
+    report = ContentReport(post_id=post_id, reporter_id=user.id, reason=payload.reason, details=payload.details.strip())
+    db.add(report)
+    db.commit()
+    db.refresh(report)
+    return {"id": report.id, "status": report.status, "created_at": report.created_at.isoformat()}
+
+
+@app.get("/api/admin/reports")
+def list_content_reports(
+    status_filter: str = "pending",
+    limit: int = 50,
+    offset: int = 0,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    query = select(ContentReport).order_by(ContentReport.created_at.asc(), ContentReport.id.asc())
+    if status_filter != "all":
+        query = query.where(ContentReport.status == status_filter)
+    reports = db.scalars(query.offset(max(0, offset)).limit(max(1, min(limit, 100)))).all()
+    return [
+        {
+            "id": report.id,
+            "post_id": report.post_id,
+            "reporter_id": report.reporter_id,
+            "reason": report.reason,
+            "details": report.details,
+            "status": report.status,
+            "created_at": report.created_at.isoformat(),
+        }
+        for report in reports
+    ]
+
+
+@app.patch("/api/admin/reports/{report_id}")
+def review_content_report(
+    report_id: int,
+    payload: ReportReview,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    if payload.status not in {"reviewed", "dismissed"}:
+        raise HTTPException(422, "وضعیت رسیدگی معتبر نیست.")
+    report = db.get(ContentReport, report_id)
+    if not report:
+        raise HTTPException(404, "گزارش پیدا نشد.")
+    report.status = payload.status
+    report.reviewed_by = admin.id
+    report.reviewed_at = datetime.now(timezone.utc)
+    post = db.get(Post, report.post_id)
+    if payload.hide_post and post:
+        post.visibility = "private"
+    db.commit()
+    return {"id": report.id, "status": report.status, "post_hidden": bool(payload.hide_post and post)}
 
 
 @app.get("/api/posts/{post_id}/comments")
