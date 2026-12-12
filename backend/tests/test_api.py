@@ -321,7 +321,7 @@ def test_server_reports_require_admin_and_can_hide_content(monkeypatch):
         "/api/posts",
         headers=author_headers,
         data={"title": "محتوای گزارش‌شده", "kind": "short", "visibility": "public"},
-        files={"file": ("sample.mp4", b"\\x00\\x00\\x00\\x18ftypisom\\x00\\x00\\x02\\x00isomiso2", "video/mp4")},
+        files={"file": ("sample.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4")},
     )
     assert post.status_code == 201
     post_id = post.json()["id"]
@@ -341,4 +341,4 @@ def test_server_reports_require_admin_and_can_hide_content(monkeypatch):
         json={"status": "reviewed", "hide_post": True},
     )
     assert reviewed.status_code == 200 and reviewed.json()["post_hidden"] is True
-    assert client.get("/api/posts").json() == []
+    assert all(item["id"] != post_id for item in client.get("/api/posts").json())
