@@ -179,3 +179,57 @@ def test_websocket_chat_is_broadcast_to_other_devices():
             assert host_message["message"]["text"] == "سلام از دستگاه اول"
             assert guest_message["message"]["text"] == "سلام از دستگاه اول"
 
+
+
+def test_private_posts_are_visible_only_in_owner_feed_and_feed_is_paginated():
+    owner = _register_user("private-owner@example.com", "مالک خصوصی")
+    other = _register_user("private-viewer@example.com", "بازدیدکننده")
+    owner_headers = {"Authorization": "Bearer " + owner["access_token"]}
+    other_headers = {"Authorization": "Bearer " + other["access_token"]}
+
+    public = client.post(
+        "/api/posts",
+        headers=owner_headers,
+        data={"title": "محتوای عمومی", "kind": "short", "visibility": "public"},
+        files={"file": ("public.mp4", b"public-video-bytes", "video/mp4")},
+    )
+    private = client.post(
+        "/api/posts",
+        headers=owner_headers,
+        data={"title": "محتوای خصوصی", "kind": "short", "visibility": "private"},
+        files={"file": ("private.mp4", b"private-video-bytes", "video/mp4")},
+    )
+    assert public.status_code == private.status_code == 201
+
+    public_feed = client.get("/api/posts?limit=1&offset=0", headers=other_headers)
+    assert public_feed.status_code == 200
+    assert len(public_feed.json()) == 1
+    assert all(item["visibility"] == "public" for item in public_feed.json())
+    assert all(item["id"] != private.json()["id"] for item in client.get("/api/posts", headers=other_headers).json())
+
+    own_feed = client.get("/api/posts/mine", headers=owner_headers)
+    assert own_feed.status_code == 200
+    assert {item["id"] for item in own_feed.json()} >= {public.json()["id"], private.json()["id"]}
+    assert client.get("/api/posts/mine", headers=other_headers).json() == []
+    assert client.get("/api/posts/mine").status_code == 401
+
+
+def test_private_media_uses_owner_scoped_expiring_url():
+    owner = _register_user("private-media-owner@example.com", "مالک فایل")
+    other = _register_user("private-media-other@example.com", "کاربر دیگر")
+    owner_headers = {"Authorization": "Bearer " + owner["access_token"]}
+    other_headers = {"Authorization": "Bearer " + other["access_token"]}
+    created = client.post(
+        "/api/posts",
+        headers=owner_headers,
+        data={"title": "ویدئوی خصوصی", "kind": "short", "visibility": "private"},
+        files={"file": ("private.mp4", b"private-media-content", "video/mp4")},
+    )
+    assert created.status_code == 201
+    media_url = created.json()["media_url"]
+    assert "?access=" in media_url
+    path = media_url.split("?", 1)[0]
+    query = media_url.split("?", 1)[1]
+    assert client.get(path + "?" + query).status_code == 200
+    assert client.get(path, headers=other_headers).status_code == 403
+    assert client.get(path).status_code == 403

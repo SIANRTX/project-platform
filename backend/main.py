@@ -3,19 +3,23 @@ from __future__ import annotations
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
+from collections import defaultdict, deque
+import time
 from pathlib import Path
 from typing import Optional
 
 import boto3
 import jwt
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status, Request, Query
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, func, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker, selectinload
 
 APP_DIR = Path(__file__).resolve().parent
 if os.getenv("ENVIRONMENT") == "production" and not os.getenv("DATABASE_URL"):
@@ -108,6 +112,40 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
+class InMemoryRateLimitMiddleware(BaseHTTPMiddleware):
+    """Per-process safety net. Use a shared Redis limiter before scaling to multiple workers."""
+    def __init__(self, app):
+        super().__init__(app)
+        self.windows = defaultdict(deque)
+
+    async def dispatch(self, request: Request, call_next):
+        path = request.url.path
+        if request.method == "OPTIONS" or path in {"/healthz", "/readyz"}:
+            return await call_next(request)
+        if path in {"/api/auth/login", "/api/auth/register"}:
+            bucket, maximum = "auth", 12
+        elif path.startswith("/api/"):
+            bucket, maximum = path.split("/", 3)[2] if len(path.split("/", 3)) > 2 else "api", 120
+        else:
+            return await call_next(request)
+        client = request.client.host if request.client else "unknown"
+        key = (client, bucket)
+        now = time.monotonic()
+        queue = self.windows[key]
+        while queue and now - queue[0] >= 60:
+            queue.popleft()
+        if len(queue) >= maximum:
+            return JSONResponse(
+                {"detail": "تعداد درخواست‌ها بیش از حد مجاز است؛ یک دقیقه دیگر دوباره تلاش کن."},
+                status_code=429,
+                headers={"Retry-After": "60"},
+            )
+        queue.append(now)
+        return await call_next(request)
+
+
+app.add_middleware(InMemoryRateLimitMiddleware)
+
 
 def get_db():
     db = SessionLocal()
@@ -144,6 +182,19 @@ def user_json(user: User) -> dict:
 
 
 def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
+    media_url = post.media_url
+    if post.visibility != "public" and viewer_id == post.owner_id:
+        access = jwt.encode(
+            {
+                "sub": str(post.owner_id),
+                "media": post.media_key,
+                "purpose": "private-media",
+                "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+            },
+            SECRET_KEY,
+            algorithm="HS256",
+        )
+        media_url += "?access=" + access
     return {
         "id": post.id,
         "kind": post.kind,
@@ -155,7 +206,7 @@ def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
         "owner_id": post.owner_id,
         "likes": len(post.likes),
         "liked": viewer_id is not None and any(x.user_id == viewer_id for x in post.likes),
-        "media_url": post.media_url,
+        "media_url": media_url,
         "mime_type": post.mime_type,
         "file_name": post.file_name,
         "created_at": post.created_at.isoformat(),
@@ -224,15 +275,51 @@ def me(user: User = Depends(current_user)):
 
 
 @app.get("/api/posts")
-def list_posts(db: Session = Depends(get_db), credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer)):
+def list_posts(
+    limit: int = 30,
+    offset: int = 0,
+    db: Session = Depends(get_db),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
+):
     viewer_id = None
     if credentials:
         try:
-            viewer_id = int(jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])["sub"])
+            payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
+            viewer_id = int(payload["sub"])
         except (jwt.InvalidTokenError, KeyError, ValueError):
             viewer_id = None
-    posts = db.scalars(select(Post).where(Post.visibility == "public").order_by(Post.created_at.desc()).limit(100)).all()
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+    posts = db.scalars(
+        select(Post)
+        .where(Post.visibility == "public")
+        .options(selectinload(Post.owner), selectinload(Post.likes))
+        .order_by(Post.created_at.desc(), Post.id.desc())
+        .offset(offset)
+        .limit(limit)
+    ).all()
     return [post_json(post, viewer_id) for post in posts]
+
+
+@app.get("/api/posts/mine")
+def list_my_posts(
+    limit: int = 100,
+    offset: int = 0,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    """Return only the authenticated user's own public and private posts."""
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+    posts = db.scalars(
+        select(Post)
+        .where(Post.owner_id == user.id)
+        .options(selectinload(Post.owner), selectinload(Post.likes))
+        .order_by(Post.created_at.desc(), Post.id.desc())
+        .offset(offset)
+        .limit(limit)
+    ).all()
+    return [post_json(post, user.id) for post in posts]
 
 
 @app.post("/api/posts", status_code=201)
@@ -346,21 +433,33 @@ def delete_post(post_id: int, user: User = Depends(current_user), db: Session = 
 
 
 @app.get("/api/media/{key}")
-def get_media(key: str, credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer), db: Session = Depends(get_db)):
+def get_media(
+    key: str,
+    access: Optional[str] = Query(None),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
+    db: Session = Depends(get_db),
+):
     if "/" in key or chr(92) in key or key.startswith("."):
         raise HTTPException(400, "مسیر فایل نامعتبر است.")
     post = db.scalar(select(Post).where(Post.media_key == key))
     if not post:
         raise HTTPException(404, "فایل پیدا نشد.")
     if post.visibility != "public":
-        if not credentials:
-            raise HTTPException(401, "برای دیدن این محتوای خصوصی وارد حساب شو.")
-        try:
-            viewer_id = int(jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])["sub"])
-        except (jwt.InvalidTokenError, KeyError, ValueError):
-            raise HTTPException(401, "نشست معتبر نیست.")
+        viewer_id = None
+        if credentials:
+            try:
+                viewer_id = int(jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])["sub"])
+            except (jwt.InvalidTokenError, KeyError, ValueError):
+                viewer_id = None
+        if viewer_id != post.owner_id and access:
+            try:
+                claims = jwt.decode(access, SECRET_KEY, algorithms=["HS256"])
+                if claims.get("purpose") == "private-media" and claims.get("media") == key:
+                    viewer_id = int(claims["sub"])
+            except (jwt.InvalidTokenError, KeyError, ValueError):
+                viewer_id = None
         if viewer_id != post.owner_id:
-            raise HTTPException(403, "اجازه دسترسی به این فایل را نداری.")
+            raise HTTPException(403, "اجازه دسترسی به این فایل را نداری یا لینک موقت منقضی شده است.")
     if s3:
         try:
             obj = s3.get_object(Bucket=S3_BUCKET, Key=key)
