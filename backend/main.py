@@ -232,13 +232,39 @@ def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
     }
 
 
-def save_media(upload: UploadFile, key: str, temp_path: Path) -> str:
+def detect_media_type(path: Path, kind: str) -> str:
+    with path.open("rb") as source:
+        header = source.read(32)
+    if kind == "photo":
+        if header.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            return "image/png"
+        if header.startswith(b"\\xff\\xd8\\xff"):
+            return "image/jpeg"
+        if header.startswith((b"GIF87a", b"GIF89a")):
+            return "image/gif"
+        if header.startswith(b"RIFF") and header[8:12] == b"WEBP":
+            return "image/webp"
+    else:
+        if len(header) >= 12 and header[4:8] == b"ftyp":
+            return "video/quicktime" if header[8:12] in {b"qt  "} else "video/mp4"
+        if header.startswith(b"\\x1a\\x45\\xdf\\xa3"):
+            return "video/webm"
+        if header.startswith(b"RIFF") and header[8:12] == b"AVI ":
+            return "video/x-msvideo"
+        if header.startswith(b"OggS"):
+            return "video/ogg"
+        if header.startswith((b"\\x00\\x00\\x01\\xba", b"\\x00\\x00\\x01\\xb3")):
+            return "video/mpeg"
+    raise HTTPException(415, "ساختار واقعی فایل با نوع رسانه پشتیبانی‌شده مطابقت ندارد.")
+
+
+def save_media(upload: UploadFile, key: str, temp_path: Path, content_type: Optional[str] = None) -> str:
     if not s3 and os.getenv("ENVIRONMENT") == "production":
         temp_path.unlink(missing_ok=True)
         raise HTTPException(status_code=503, detail="ذخیره‌سازی رسانه هنوز پیکربندی نشده است؛ برای آپلود، فضای S3-compatible را متصل کن.")
     if s3:
         try:
-            s3.upload_file(str(temp_path), S3_BUCKET, key, ExtraArgs={"ContentType": upload.content_type or "application/octet-stream"})
+            s3.upload_file(str(temp_path), S3_BUCKET, key, ExtraArgs={"ContentType": content_type or upload.content_type or "application/octet-stream"})
         except (BotoCoreError, ClientError) as exc:
             raise HTTPException(status_code=502, detail="ذخیره فایل در فضای ابری ناموفق بود.") from exc
         finally:
@@ -374,8 +400,9 @@ async def create_post(
                 target.write(chunk)
         if size == 0:
             raise HTTPException(400, "فایل خالی است.")
+        mime = detect_media_type(temp_path, kind)
         key = f"{uuid.uuid4().hex}{Path(file.filename or '').suffix[:12]}"
-        media_url = save_media(file, key, temp_path)
+        media_url = save_media(file, key, temp_path, mime)
     finally:
         temp_path.unlink(missing_ok=True)
 
@@ -406,7 +433,7 @@ async def create_post(
             if thumb_size == 0:
                 raise HTTPException(400, "تصویر بندانگشتی خالی است.")
             thumb_key = f"{uuid.uuid4().hex}{Path(thumbnail.filename or '').suffix[:12]}"
-            save_media(thumbnail, thumb_key, thumb_path)
+            save_media(thumbnail, thumb_key, thumb_path, thumb_mime)
         finally:
             thumb_path.unlink(missing_ok=True)
 
