@@ -3,19 +3,23 @@ from __future__ import annotations
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
+from collections import defaultdict, deque
+import time
 from pathlib import Path
 from typing import Optional
 
 import boto3
 import jwt
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status, Request
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, func, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker, selectinload
 
 APP_DIR = Path(__file__).resolve().parent
 if os.getenv("ENVIRONMENT") == "production" and not os.getenv("DATABASE_URL"):
@@ -107,6 +111,40 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+class InMemoryRateLimitMiddleware(BaseHTTPMiddleware):
+    """Per-process safety net. Use a shared Redis limiter before scaling to multiple workers."""
+    def __init__(self, app):
+        super().__init__(app)
+        self.windows = defaultdict(deque)
+
+    async def dispatch(self, request: Request, call_next):
+        path = request.url.path
+        if request.method == "OPTIONS" or path in {"/healthz", "/readyz"}:
+            return await call_next(request)
+        if path in {"/api/auth/login", "/api/auth/register"}:
+            bucket, maximum = "auth", 12
+        elif path.startswith("/api/"):
+            bucket, maximum = path.split("/", 3)[2] if len(path.split("/", 3)) > 2 else "api", 120
+        else:
+            return await call_next(request)
+        client = request.client.host if request.client else "unknown"
+        key = (client, bucket)
+        now = time.monotonic()
+        queue = self.windows[key]
+        while queue and now - queue[0] >= 60:
+            queue.popleft()
+        if len(queue) >= maximum:
+            return JSONResponse(
+                {"detail": "تعداد درخواست‌ها بیش از حد مجاز است؛ یک دقیقه دیگر دوباره تلاش کن."},
+                status_code=429,
+                headers={"Retry-After": "60"},
+            )
+        queue.append(now)
+        return await call_next(request)
+
+
+app.add_middleware(InMemoryRateLimitMiddleware)
 
 
 def get_db():
@@ -224,15 +262,51 @@ def me(user: User = Depends(current_user)):
 
 
 @app.get("/api/posts")
-def list_posts(db: Session = Depends(get_db), credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer)):
+def list_posts(
+    limit: int = 30,
+    offset: int = 0,
+    db: Session = Depends(get_db),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
+):
     viewer_id = None
     if credentials:
         try:
-            viewer_id = int(jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])["sub"])
+            payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
+            viewer_id = int(payload["sub"])
         except (jwt.InvalidTokenError, KeyError, ValueError):
             viewer_id = None
-    posts = db.scalars(select(Post).where(Post.visibility == "public").order_by(Post.created_at.desc()).limit(100)).all()
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+    posts = db.scalars(
+        select(Post)
+        .where(Post.visibility == "public")
+        .options(selectinload(Post.owner), selectinload(Post.likes))
+        .order_by(Post.created_at.desc(), Post.id.desc())
+        .offset(offset)
+        .limit(limit)
+    ).all()
     return [post_json(post, viewer_id) for post in posts]
+
+
+@app.get("/api/posts/mine")
+def list_my_posts(
+    limit: int = 100,
+    offset: int = 0,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    """Return only the authenticated user's own public and private posts."""
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+    posts = db.scalars(
+        select(Post)
+        .where(Post.owner_id == user.id)
+        .options(selectinload(Post.owner), selectinload(Post.likes))
+        .order_by(Post.created_at.desc(), Post.id.desc())
+        .offset(offset)
+        .limit(limit)
+    ).all()
+    return [post_json(post, user.id) for post in posts]
 
 
 @app.post("/api/posts", status_code=201)
