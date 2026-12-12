@@ -637,6 +637,7 @@ def delete_post(post_id: int, user: User = Depends(current_user), db: Session = 
                 (UPLOAD_DIR / key).unlink(missing_ok=True)
             except OSError:
                 pass
+    db.query(Comment).filter(Comment.post_id == post_id).delete(synchronize_session=False)
     db.delete(post)
     db.commit()
     return {"deleted": True}
