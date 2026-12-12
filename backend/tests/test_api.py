@@ -278,7 +278,7 @@ def test_server_comments_and_follow_relationships():
         "/api/posts",
         headers=author_headers,
         data={"title": "پست برای نظر", "kind": "short", "visibility": "public"},
-        files={"file": ("sample.mp4", b"\\x00\\x00\\x00\\x18ftypisom\\x00\\x00\\x02\\x00isomiso2", "video/mp4")},
+        files={"file": ("sample.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4")},
     )
     assert post.status_code == 201
     post_id = post.json()["id"]
