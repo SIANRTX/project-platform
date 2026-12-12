@@ -123,6 +123,9 @@ function hydrateVideoThumbnails(root=document){
   const item=state.contents.find(x=>x.id===Number(button.dataset.videoThumb));if(!item)return;
   let url="";
   try{
+   if(item.thumbnail_url){
+    const image=document.createElement("img");image.className="video-thumb-image";image.alt="پیش‌نمایش "+(item.title||"محتوا");image.src=apiUrl(item.thumbnail_url);button.prepend(image);button.querySelector(".video-thumb-loading")?.remove();return;
+   }
    url=await getVideoObjectUrl(item);
    const video=document.createElement("video");video.muted=true;video.preload="auto";video.playsInline=true;video.src=url;
    const draw=()=>{try{const w=video.videoWidth,h=video.videoHeight;if(!w||!h)throw new Error("frame");const canvas=document.createElement("canvas");canvas.width=Math.min(w,960);canvas.height=Math.round(canvas.width*h/w);const ctx=canvas.getContext("2d");ctx.drawImage(video,0,0,canvas.width,canvas.height);const image=document.createElement("img");image.className="video-thumb-image";image.alt="پیش‌نمایش "+(item.title||"ویدئو");image.src=canvas.toDataURL("image/jpeg",.78);button.prepend(image);button.querySelector(".video-thumb-loading")?.remove()}catch{button.querySelector(".video-thumb-loading")?.remove()}finally{video.removeAttribute("src");video.load();URL.revokeObjectURL(url)}};
@@ -489,7 +492,7 @@ function submitComment(e){e.preventDefault();const form=e.target?.closest?.("[da
 async function loadWatchVideo(){
  const v=state.contents.find(x=>x.id===currentVideoId);if(!v)return;const frame=$("#playerFrame");if(!frame)return;
  try{
-  let url="",poster="";
+  let url="",poster=v.thumbnail_url?apiUrl(v.thumbnail_url):"";
   if(v.media_url){const headers=state.user?.token?{Authorization:"Bearer "+state.user.token}:{};const response=await fetch(apiUrl(v.media_url),{headers});if(!response.ok)throw new Error("media");url=URL.createObjectURL(await response.blob())}
   else{const blob=await mediaGet(v.id);if(blob){url=URL.createObjectURL(blob);const thumb=await mediaGet("thumb:"+v.id);poster=thumb?URL.createObjectURL(thumb):""}}
   if(!url){frame.innerHTML='<div class="player-placeholder"><span>▶</span><b>فایل ویدئویی برای این محتوا موجود نیست</b><small>برای تماشای ویدئو، فایل اصلی باید بارگذاری شده باشد.</small></div>';return}
