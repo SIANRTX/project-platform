@@ -251,6 +251,7 @@ async function exportRoomReport(format){
  }
  if(format==="pdf"){
   let root;
+  const printWindow=window.open("","_blank");
   try{
    await loadRoomExportLibrary("https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js","html2pdf");
    const parsed=new DOMParser().parseFromString(roomReportDocument(room),"text/html");
@@ -260,10 +261,10 @@ async function exportRoomReport(format){
    document.body.appendChild(root);
    await window.html2pdf().set({margin:8,filename:filename+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"}}).from(root).save();
    toast("فایل PDF گزارش دانلود شد.");
+   if(printWindow&&!printWindow.closed)printWindow.close();
   }catch(error){
-   const win=window.open("","_blank");
-   if(!win){toast("ساخت PDF در دسترس نبود و پنجره چاپ نیز مسدود شد؛ اجازه بازشدن پنجره را بده.");return}
-   win.document.open();win.document.write(roomReportDocument(room)+'<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),500))<\\/script>');win.document.close();
+   if(!printWindow){toast("ساخت PDF در دسترس نبود؛ پنجره چاپ مسدود شد. اجازه بازشدن پنجره را بده و دوباره تلاش کن.");return}
+   printWindow.document.open();printWindow.document.write(roomReportDocument(room)+'<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),500))<\\/script>');printWindow.document.close();
    toast("ابزار PDF در دسترس نبود؛ از پنجره چاپ گزینه Save as PDF را انتخاب کن.");
   }finally{root?.remove()}
  }
