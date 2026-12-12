@@ -212,3 +212,24 @@ def test_private_posts_are_visible_only_in_owner_feed_and_feed_is_paginated():
     assert {item["id"] for item in own_feed.json()} >= {public.json()["id"], private.json()["id"]}
     assert client.get("/api/posts/mine", headers=other_headers).json() == []
     assert client.get("/api/posts/mine").status_code == 401
+
+
+def test_private_media_uses_owner_scoped_expiring_url():
+    owner = _register_user("private-media-owner@example.com", "مالک فایل")
+    other = _register_user("private-media-other@example.com", "کاربر دیگر")
+    owner_headers = {"Authorization": "Bearer " + owner["access_token"]}
+    other_headers = {"Authorization": "Bearer " + other["access_token"]}
+    created = client.post(
+        "/api/posts",
+        headers=owner_headers,
+        data={"title": "ویدئوی خصوصی", "kind": "short", "visibility": "private"},
+        files={"file": ("private.mp4", b"private-media-content", "video/mp4")},
+    )
+    assert created.status_code == 201
+    media_url = created.json()["media_url"]
+    assert "?access=" in media_url
+    path = media_url.split("?", 1)[0]
+    query = media_url.split("?", 1)[1]
+    assert client.get(path + "?" + query).status_code == 200
+    assert client.get(path, headers=other_headers).status_code == 403
+    assert client.get(path).status_code == 403
