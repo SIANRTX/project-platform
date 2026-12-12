@@ -236,9 +236,9 @@ def detect_media_type(path: Path, kind: str) -> str:
     with path.open("rb") as source:
         header = source.read(32)
     if kind == "photo":
-        if header.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+        if header.startswith(b"\x89PNG\r\n\x1a\n"):
             return "image/png"
-        if header.startswith(b"\\xff\\xd8\\xff"):
+        if header.startswith(b"\xff\xd8\xff"):
             return "image/jpeg"
         if header.startswith((b"GIF87a", b"GIF89a")):
             return "image/gif"
@@ -247,13 +247,13 @@ def detect_media_type(path: Path, kind: str) -> str:
     else:
         if len(header) >= 12 and header[4:8] == b"ftyp":
             return "video/quicktime" if header[8:12] in {b"qt  "} else "video/mp4"
-        if header.startswith(b"\\x1a\\x45\\xdf\\xa3"):
+        if header.startswith(b"\x1a\x45\xdf\xa3"):
             return "video/webm"
         if header.startswith(b"RIFF") and header[8:12] == b"AVI ":
             return "video/x-msvideo"
         if header.startswith(b"OggS"):
             return "video/ogg"
-        if header.startswith((b"\\x00\\x00\\x01\\xba", b"\\x00\\x00\\x01\\xb3")):
+        if header.startswith((b"\x00\x00\x01\xba", b"\x00\x00\x01\xb3")):
             return "video/mpeg"
     raise HTTPException(415, "ساختار واقعی فایل با نوع رسانه پشتیبانی‌شده مطابقت ندارد.")
 
