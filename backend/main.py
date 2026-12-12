@@ -90,6 +90,15 @@ class Post(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
     owner: Mapped[User] = relationship(back_populates="posts")
     likes: Mapped[list["Like"]] = relationship(back_populates="post", cascade="all, delete-orphan")
+    thumbnail_asset: Mapped[Optional["PostThumbnail"]] = relationship(back_populates="post", uselist=False, cascade="all, delete-orphan")
+
+
+class PostThumbnail(Base):
+    __tablename__ = "post_thumbnails"
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    media_key: Mapped[str] = mapped_column(String(500), unique=True, index=True)
+    mime_type: Mapped[str] = mapped_column(String(120))
+    post: Mapped["Post"] = relationship(back_populates="thumbnail_asset")
 
 
 class Like(Base):
@@ -123,7 +132,7 @@ class InMemoryRateLimitMiddleware(BaseHTTPMiddleware):
         if request.method == "OPTIONS" or path in {"/healthz", "/readyz"}:
             return await call_next(request)
         if path in {"/api/auth/login", "/api/auth/register"}:
-            bucket, maximum = "auth", 12
+            bucket, maximum = "auth", 30
         elif path.startswith("/api/"):
             bucket, maximum = path.split("/", 3)[2] if len(path.split("/", 3)) > 2 else "api", 120
         else:
@@ -181,20 +190,29 @@ def user_json(user: User) -> dict:
     return {"id": user.id, "name": user.name, "email": user.email, "type": user.account_type}
 
 
-def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
-    media_url = post.media_url
-    if post.visibility != "public" and viewer_id == post.owner_id:
+def private_media_url(key: str, owner_id: int, visibility: str, viewer_id: Optional[int]) -> str:
+    url = f"/api/media/{key}"
+    if visibility != "public" and viewer_id == owner_id:
         access = jwt.encode(
             {
-                "sub": str(post.owner_id),
-                "media": post.media_key,
+                "sub": str(owner_id),
+                "media": key,
                 "purpose": "private-media",
                 "exp": datetime.now(timezone.utc) + timedelta(hours=1),
             },
             SECRET_KEY,
             algorithm="HS256",
         )
-        media_url += "?access=" + access
+        url += "?access=" + access
+    return url
+
+
+def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
+    media_url = private_media_url(post.media_key, post.owner_id, post.visibility, viewer_id)
+    thumbnail_url = (
+        private_media_url(post.thumbnail_asset.media_key, post.owner_id, post.visibility, viewer_id)
+        if post.thumbnail_asset else None
+    )
     return {
         "id": post.id,
         "kind": post.kind,
@@ -207,19 +225,46 @@ def post_json(post: Post, viewer_id: Optional[int] = None) -> dict:
         "likes": len(post.likes),
         "liked": viewer_id is not None and any(x.user_id == viewer_id for x in post.likes),
         "media_url": media_url,
+        "thumbnail_url": thumbnail_url,
         "mime_type": post.mime_type,
         "file_name": post.file_name,
         "created_at": post.created_at.isoformat(),
     }
 
 
-def save_media(upload: UploadFile, key: str, temp_path: Path) -> str:
+def detect_media_type(path: Path, kind: str) -> str:
+    with path.open("rb") as source:
+        header = source.read(32)
+    if kind == "photo":
+        if header.startswith(b"\x89PNG\r\n\x1a\n"):
+            return "image/png"
+        if header.startswith(b"\xff\xd8\xff"):
+            return "image/jpeg"
+        if header.startswith((b"GIF87a", b"GIF89a")):
+            return "image/gif"
+        if header.startswith(b"RIFF") and header[8:12] == b"WEBP":
+            return "image/webp"
+    else:
+        if len(header) >= 12 and header[4:8] == b"ftyp":
+            return "video/quicktime" if header[8:12] in {b"qt  "} else "video/mp4"
+        if header.startswith(b"\x1a\x45\xdf\xa3"):
+            return "video/webm"
+        if header.startswith(b"RIFF") and header[8:12] == b"AVI ":
+            return "video/x-msvideo"
+        if header.startswith(b"OggS"):
+            return "video/ogg"
+        if header.startswith((b"\x00\x00\x01\xba", b"\x00\x00\x01\xb3")):
+            return "video/mpeg"
+    raise HTTPException(415, "ساختار واقعی فایل با نوع رسانه پشتیبانی‌شده مطابقت ندارد.")
+
+
+def save_media(upload: UploadFile, key: str, temp_path: Path, content_type: Optional[str] = None) -> str:
     if not s3 and os.getenv("ENVIRONMENT") == "production":
         temp_path.unlink(missing_ok=True)
         raise HTTPException(status_code=503, detail="ذخیره‌سازی رسانه هنوز پیکربندی نشده است؛ برای آپلود، فضای S3-compatible را متصل کن.")
     if s3:
         try:
-            s3.upload_file(str(temp_path), S3_BUCKET, key, ExtraArgs={"ContentType": upload.content_type or "application/octet-stream"})
+            s3.upload_file(str(temp_path), S3_BUCKET, key, ExtraArgs={"ContentType": content_type or upload.content_type or "application/octet-stream"})
         except (BotoCoreError, ClientError) as exc:
             raise HTTPException(status_code=502, detail="ذخیره فایل در فضای ابری ناموفق بود.") from exc
         finally:
@@ -293,7 +338,7 @@ def list_posts(
     posts = db.scalars(
         select(Post)
         .where(Post.visibility == "public")
-        .options(selectinload(Post.owner), selectinload(Post.likes))
+        .options(selectinload(Post.owner), selectinload(Post.likes), selectinload(Post.thumbnail_asset))
         .order_by(Post.created_at.desc(), Post.id.desc())
         .offset(offset)
         .limit(limit)
@@ -330,6 +375,7 @@ async def create_post(
     category: str = Form("سایر"),
     kind: str = Form(...),
     visibility: str = Form("public"),
+    thumbnail: Optional[UploadFile] = File(None),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
@@ -342,6 +388,7 @@ async def create_post(
         raise HTTPException(415, "برای انتشار ویدئو باید فایل ویدئویی انتخاب کنی.")
     if not title.strip() or len(title.strip()) > 100:
         raise HTTPException(422, "عنوان محتوا الزامی و حداکثر ۱۰۰ نویسه است.")
+
     temp_path = UPLOAD_DIR / (".upload-" + uuid.uuid4().hex)
     size = 0
     try:
@@ -353,12 +400,48 @@ async def create_post(
                 target.write(chunk)
         if size == 0:
             raise HTTPException(400, "فایل خالی است.")
+        mime = detect_media_type(temp_path, kind)
         key = f"{uuid.uuid4().hex}{Path(file.filename or '').suffix[:12]}"
-        media_url = save_media(file, key, temp_path)
+        media_url = save_media(file, key, temp_path, mime)
     finally:
         temp_path.unlink(missing_ok=True)
+
+    thumb_key = None
+    thumb_mime = None
+    if thumbnail and thumbnail.filename:
+        thumb_path = UPLOAD_DIR / (".upload-thumb-" + uuid.uuid4().hex)
+        thumb_size = 0
+        try:
+            with thumb_path.open("wb") as target:
+                while chunk := await thumbnail.read(256 * 1024):
+                    thumb_size += len(chunk)
+                    if thumb_size > 10 * 1024 * 1024:
+                        raise HTTPException(413, "حجم تصویر بندانگشتی نباید بیشتر از ۱۰ مگابایت باشد.")
+                    target.write(chunk)
+            with thumb_path.open("rb") as source:
+                header = source.read(16)
+            if header.startswith(b"\x89PNG\r\n\x1a\n"):
+                thumb_mime = "image/png"
+            elif header.startswith(b"\xff\xd8\xff"):
+                thumb_mime = "image/jpeg"
+            elif header.startswith((b"GIF87a", b"GIF89a")):
+                thumb_mime = "image/gif"
+            elif header.startswith(b"RIFF") and header[8:12] == b"WEBP":
+                thumb_mime = "image/webp"
+            else:
+                raise HTTPException(415, "فرمت تصویر بندانگشتی معتبر نیست؛ JPG، PNG، GIF یا WebP انتخاب کن.")
+            if thumb_size == 0:
+                raise HTTPException(400, "تصویر بندانگشتی خالی است.")
+            thumb_key = f"{uuid.uuid4().hex}{Path(thumbnail.filename or '').suffix[:12]}"
+            save_media(thumbnail, thumb_key, thumb_path, thumb_mime)
+        finally:
+            thumb_path.unlink(missing_ok=True)
+
     post = Post(owner_id=user.id, kind=kind, title=title.strip(), description=description[:2000], category=category[:60], visibility="private" if visibility == "private" else "public", media_key=key, media_url=media_url, mime_type=mime, file_name=(file.filename or "upload")[:255])
     db.add(post)
+    db.flush()
+    if thumb_key:
+        db.add(PostThumbnail(post_id=post.id, media_key=thumb_key, mime_type=thumb_mime or "image/jpeg"))
     db.commit()
     db.refresh(post)
     return post_json(post, user.id)
@@ -417,16 +500,19 @@ def delete_post(post_id: int, user: User = Depends(current_user), db: Session = 
     post = db.get(Post, post_id)
     if not post or post.owner_id != user.id:
         raise HTTPException(404, "محتوا پیدا نشد.")
-    if not s3:
-        try:
-            (UPLOAD_DIR / post.media_key).unlink(missing_ok=True)
-        except OSError:
-            pass
-    elif s3:
-        try:
-            s3.delete_object(Bucket=S3_BUCKET, Key=post.media_key)
-        except (BotoCoreError, ClientError):
-            pass
+    thumbnail = db.get(PostThumbnail, post.id)
+    keys = [post.media_key] + ([thumbnail.media_key] if thumbnail else [])
+    for key in keys:
+        if s3:
+            try:
+                s3.delete_object(Bucket=S3_BUCKET, Key=key)
+            except (BotoCoreError, ClientError):
+                pass
+        else:
+            try:
+                (UPLOAD_DIR / key).unlink(missing_ok=True)
+            except OSError:
+                pass
     db.delete(post)
     db.commit()
     return {"deleted": True}
@@ -442,6 +528,11 @@ def get_media(
     if "/" in key or chr(92) in key or key.startswith("."):
         raise HTTPException(400, "مسیر فایل نامعتبر است.")
     post = db.scalar(select(Post).where(Post.media_key == key))
+    thumbnail_asset = None
+    if not post:
+        thumbnail_asset = db.scalar(select(PostThumbnail).where(PostThumbnail.media_key == key))
+        if thumbnail_asset:
+            post = db.get(Post, thumbnail_asset.post_id)
     if not post:
         raise HTTPException(404, "فایل پیدا نشد.")
     if post.visibility != "public":
@@ -464,13 +555,13 @@ def get_media(
         try:
             obj = s3.get_object(Bucket=S3_BUCKET, Key=key)
             from fastapi.responses import StreamingResponse
-            return StreamingResponse(obj["Body"], media_type=obj.get("ContentType", "application/octet-stream"))
+            return StreamingResponse(obj["Body"], media_type=(thumbnail_asset.mime_type if thumbnail_asset else obj.get("ContentType", "application/octet-stream")))
         except (BotoCoreError, ClientError):
             raise HTTPException(404, "فایل پیدا نشد.")
     path = UPLOAD_DIR / key
     if not path.is_file():
         raise HTTPException(404, "فایل پیدا نشد.")
-    return FileResponse(path)
+    return FileResponse(path, media_type=thumbnail_asset.mime_type if thumbnail_asset else post.mime_type)
 
 
 # Register persistent rooms, shared whiteboards and WebSocket collaboration.

@@ -49,7 +49,7 @@ def test_registration_upload_and_like_toggle():
             "kind": "short",
             "visibility": "public",
         },
-        files={"file": ("sample.mp4", b"fake-video-content", "video/mp4")},
+        files={"file": ("sample.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4")},
     )
     assert upload.status_code == 201
     post_id = upload.json()["id"]
@@ -88,7 +88,7 @@ def test_post_owner_can_edit_and_delete_published_content():
         "/api/posts",
         headers=owner_headers,
         data={"title": "عنوان اولیه", "description": "متن اولیه", "category": "فناوری", "kind": "short", "visibility": "public"},
-        files={"file": ("sample.mp4", b"video-bytes", "video/mp4")},
+        files={"file": ("sample.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4")},
     )
     assert upload.status_code == 201
     post_id = upload.json()["id"]
@@ -191,13 +191,13 @@ def test_private_posts_are_visible_only_in_owner_feed_and_feed_is_paginated():
         "/api/posts",
         headers=owner_headers,
         data={"title": "محتوای عمومی", "kind": "short", "visibility": "public"},
-        files={"file": ("public.mp4", b"public-video-bytes", "video/mp4")},
+        files={"file": ("public.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4")},
     )
     private = client.post(
         "/api/posts",
         headers=owner_headers,
         data={"title": "محتوای خصوصی", "kind": "short", "visibility": "private"},
-        files={"file": ("private.mp4", b"private-video-bytes", "video/mp4")},
+        files={"file": ("private.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4")},
     )
     assert public.status_code == private.status_code == 201
 
@@ -223,7 +223,7 @@ def test_private_media_uses_owner_scoped_expiring_url():
         "/api/posts",
         headers=owner_headers,
         data={"title": "ویدئوی خصوصی", "kind": "short", "visibility": "private"},
-        files={"file": ("private.mp4", b"private-media-content", "video/mp4")},
+        files={"file": ("private.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4")},
     )
     assert created.status_code == 201
     media_url = created.json()["media_url"]
@@ -233,3 +233,37 @@ def test_private_media_uses_owner_scoped_expiring_url():
     assert client.get(path + "?" + query).status_code == 200
     assert client.get(path, headers=other_headers).status_code == 403
     assert client.get(path).status_code == 403
+
+
+def test_thumbnail_upload_is_saved_and_removed_with_post():
+    user = _register_user("thumbnail-owner@example.com", "مالک تصویر")
+    headers = {"Authorization": "Bearer " + user["access_token"]}
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
+    created = client.post(
+        "/api/posts",
+        headers=headers,
+        data={"title": "ویدئوی دارای تصویر", "kind": "short", "visibility": "public"},
+        files={
+            "file": ("sample.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4"),
+            "thumbnail": ("cover.png", png, "image/png"),
+        },
+    )
+    assert created.status_code == 201
+    thumbnail_url = created.json()["thumbnail_url"]
+    assert thumbnail_url
+    assert client.get(thumbnail_url).status_code == 200
+    removed = client.delete(f"/api/posts/{created.json()['id']}", headers=headers)
+    assert removed.status_code == 200
+    assert client.get(thumbnail_url).status_code == 404
+
+
+def test_upload_rejects_spoofed_video_mime_type():
+    user = _register_user("spoof-upload@example.com", "کاربر آزمایشی")
+    headers = {"Authorization": "Bearer " + user["access_token"]}
+    response = client.post(
+        "/api/posts",
+        headers=headers,
+        data={"title": "فایل نامعتبر", "kind": "short", "visibility": "public"},
+        files={"file": ("fake.mp4", b"this is not a video", "video/mp4")},
+    )
+    assert response.status_code == 415
