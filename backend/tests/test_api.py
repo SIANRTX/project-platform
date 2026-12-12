@@ -267,3 +267,37 @@ def test_upload_rejects_spoofed_video_mime_type():
         files={"file": ("fake.mp4", b"this is not a video", "video/mp4")},
     )
     assert response.status_code == 415
+
+
+def test_server_comments_and_follow_relationships():
+    author = _register_user("social-author@example.com", "نویسنده")
+    follower = _register_user("social-follower@example.com", "دنبال‌کننده")
+    author_headers = {"Authorization": "Bearer " + author["access_token"]}
+    follower_headers = {"Authorization": "Bearer " + follower["access_token"]}
+    post = client.post(
+        "/api/posts",
+        headers=author_headers,
+        data={"title": "پست برای نظر", "kind": "short", "visibility": "public"},
+        files={"file": ("sample.mp4", b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2", "video/mp4")},
+    )
+    assert post.status_code == 201
+    post_id = post.json()["id"]
+
+    created_comment = client.post(
+        f"/api/posts/{post_id}/comments",
+        headers=follower_headers,
+        json={"body": "توضیح مفید بود"},
+    )
+    assert created_comment.status_code == 201
+    assert created_comment.json()["body"] == "توضیح مفید بود"
+    assert client.get(f"/api/posts/{post_id}/comments", headers=author_headers).json()[0]["author"] == "دنبال‌کننده"
+
+    denied_delete = client.delete(f"/api/comments/{created_comment.json()['id']}", headers=author_headers)
+    assert denied_delete.status_code == 200  # post owner may moderate comments on their own post
+
+    follow = client.post(f"/api/users/{author['user']['id']}/follow", headers=follower_headers)
+    assert follow.status_code == 200 and follow.json()["following"] is True
+    assert client.get("/api/users/me/following", headers=follower_headers).json() == [author["user"]["id"]]
+    unfollow = client.post(f"/api/users/{author['user']['id']}/follow", headers=follower_headers)
+    assert unfollow.status_code == 200 and unfollow.json()["following"] is False
+    assert client.post(f"/api/users/{follower['user']['id']}/follow", headers=follower_headers).status_code == 422
