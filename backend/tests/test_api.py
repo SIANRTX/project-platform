@@ -233,3 +233,25 @@ def test_private_media_uses_owner_scoped_expiring_url():
     assert client.get(path + "?" + query).status_code == 200
     assert client.get(path, headers=other_headers).status_code == 403
     assert client.get(path).status_code == 403
+
+
+def test_thumbnail_upload_is_saved_and_removed_with_post():
+    user = _register_user("thumbnail-owner@example.com", "مالک تصویر")
+    headers = {"Authorization": "Bearer " + user["access_token"]}
+    png = b"\\x89PNG\\r\\n\\x1a\\n" + b"\\x00" * 24
+    created = client.post(
+        "/api/posts",
+        headers=headers,
+        data={"title": "ویدئوی دارای تصویر", "kind": "short", "visibility": "public"},
+        files={
+            "file": ("sample.mp4", b"video-data", "video/mp4"),
+            "thumbnail": ("cover.png", png, "image/png"),
+        },
+    )
+    assert created.status_code == 201
+    thumbnail_url = created.json()["thumbnail_url"]
+    assert thumbnail_url
+    assert client.get(thumbnail_url).status_code == 200
+    removed = client.delete(f"/api/posts/{created.json()['id']}", headers=headers)
+    assert removed.status_code == 200
+    assert client.get(thumbnail_url).status_code == 404
