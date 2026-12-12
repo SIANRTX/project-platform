@@ -238,7 +238,7 @@ def test_private_media_uses_owner_scoped_expiring_url():
 def test_thumbnail_upload_is_saved_and_removed_with_post():
     user = _register_user("thumbnail-owner@example.com", "مالک تصویر")
     headers = {"Authorization": "Bearer " + user["access_token"]}
-    png = b"\\x89PNG\\r\\n\\x1a\\n" + b"\\x00" * 24
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
     created = client.post(
         "/api/posts",
         headers=headers,
