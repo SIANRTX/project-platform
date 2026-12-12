@@ -34,7 +34,7 @@ const content=$(".content");
 const homeMarkup=content.innerHTML;
 let view="home",query="",category="همه",currentVideoId=null,currentClassId=null,currentNotificationIndex=0,selectedProfile=null,profileFilter="explore",authMode="login",uploadKind="long",remotePosts=[],remoteFollowingIds=[];
 const balance=()=>state.wallet.reduce((a,x)=>a+(x.kind==="deposit"?x.amount:-x.amount),0);
-const APP_VERSION="0.0.51";
+const APP_VERSION="0.0.52";
 function applyTheme(){const pref=state.settings?.theme||"system";document.documentElement.dataset.theme=pref==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):pref;}
 if(window.matchMedia){const themeQuery=matchMedia("(prefers-color-scheme: dark)");themeQuery.addEventListener?.("change",()=>{if((state.settings?.theme||"system")==="system")applyTheme()});applyTheme()}
 const page=(title,sub,body)=>`<div class="welcome-row"><div><div class="eyebrow">هم‌کلاسی / فضای یادگیری</div><h1>${title}</h1><p class="muted">${sub}</p></div><button class="outline-btn" data-action="home">⌂ بازگشت به خانه</button></div>${body}<footer>© ۲۰۲۶ هم‌کلاسی <span>فضای یادگیری و اشتراک ویدئو</span></footer>`;
@@ -188,7 +188,7 @@ async function playClassLesson(id){const c=state.classes.find(x=>x.id===currentC
 let roomMedia={screen:null,camera:null,mic:null};
 let roomCameraFacingMode="user";
 function currentRoom(){return state.rooms.find(x=>x.code===state.activeRoomCode)}
-function isRoomHost(room){return !!state.user?.id&&!!room&&String(room.hostId)===String(state.user.id)}
+function isRoomHost(room){if(!room)return false;const id=state.user?.id;if(id!==undefined&&id!==null&&room.hostId!==undefined&&room.hostId!==null)return String(room.hostId)===String(id);return !!room.host&&room.host===name()}
 function roomActor(){return String(state.user?.id||("name:"+name()))}
 function ensureRoomLog(room){if(!room)return;room.participantSessions=Array.isArray(room.participantSessions)?room.participantSessions:[];room.participantEvents=Array.isArray(room.participantEvents)?room.participantEvents:[]}
 function recordRoomJoin(room){if(!room)return;ensureRoomLog(room);const actor=roomActor();if(room.participantSessions.some(s=>s.actorId===actor&&!s.leftAt))return;const now=Date.now(),session={id:"session-"+now+"-"+Math.random().toString(36).slice(2,8),actorId:actor,name:name(),joinedAt:now,leftAt:null};room.participantSessions.push(session);room.participantEvents.push({type:"join",actorId:actor,name:name(),at:now,sessionId:session.id});save()}
@@ -201,7 +201,73 @@ function roomReportDocument(room){
  const log=events.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+(e.type==="join"?"ورود":"خروج")+'</td><td>'+esc(e.name)+'</td><td>'+roomTime(e.at)+'</td><td>'+esc(e.sessionId||"")+'</td></tr>').join("");
  return '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>گزارش جلسه</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#172033}h1{font-size:22px}p{line-height:2}.summary{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.summary span{border:1px solid #ccd3df;border-radius:8px;padding:10px 14px}table{width:100%;border-collapse:collapse;margin:14px 0 26px;font-size:12px}th,td{border:1px solid #b9c2d0;padding:8px;text-align:right}th{background:#edf1f7}h2{font-size:16px;margin-top:24px}.note{color:#8a4b08;font-size:12px}</style><h1>گزارش حضور و غیاب جلسه</h1><p>عنوان: '+esc(room.title)+' · کد جلسه: '+esc(room.code)+' · زمان ایجاد: '+roomTime(room.createdAt)+'</p><div class="summary"><span>شرکت‌کنندگان ثبت‌شده: '+unique+'</span><span>تعداد ورودها: '+joins+'</span><span>تعداد خروج‌ها: '+leaves+'</span></div><p class="note">این گزارش فقط رویدادهای ثبت‌شده در همین مرورگر را نشان می‌دهد؛ ثبت و همگام‌سازی مرکزی بین دستگاه‌ها در نسخه فعلی فعال نیست.</p><h2>سوابق حضور</h2><table><thead><tr><th>ردیف</th><th>نام</th><th>زمان ورود</th><th>زمان خروج</th><th>مدت حضور</th><th>تعداد نوبت ورود</th></tr></thead><tbody>'+(sessions||'<tr><td colspan="6">سابقه‌ای ثبت نشده است.</td></tr>')+'</tbody></table><h2>لاگ ورود و خروج</h2><table><thead><tr><th>ردیف</th><th>رویداد</th><th>شرکت‌کننده</th><th>زمان دقیق</th><th>شناسه نوبت</th></tr></thead><tbody>'+(log||'<tr><td colspan="5">رویدادی ثبت نشده است.</td></tr>')+'</tbody></table></html>';
 }
-function exportRoomReport(format){const room=currentRoom();if(!room||!isRoomHost(room)){toast("فقط برگزارکننده می‌تواند گزارش جلسه را دریافت کند.");return}const doc=roomReportDocument(room),filename="hamkelasi-session-"+(room.code||"report");if(format==="pdf"){const win=window.open("","_blank");if(!win){toast("اجازه بازشدن پنجره گزارش را بده.");return}win.document.open();win.document.write(doc);win.document.close();win.focus();setTimeout(()=>win.print(),300);return}const blob=new Blob(["\ufeff",doc],{type:"application/vnd.ms-excel;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=filename+".xls";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast("فایل گزارش Excel آماده شد.")}
+
+let roomExportLibraryPromises={};
+function loadRoomExportLibrary(url,globalName){
+ if(window[globalName])return Promise.resolve(window[globalName]);
+ if(roomExportLibraryPromises[globalName])return roomExportLibraryPromises[globalName];
+ roomExportLibraryPromises[globalName]=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");script.src=url;script.async=true;
+  script.onload=()=>window[globalName]?resolve(window[globalName]):reject(new Error("کتابخانه خروجی بارگذاری نشد."));
+  script.onerror=()=>reject(new Error("بارگذاری ابزار خروجی ناموفق بود."));
+  document.head.appendChild(script);
+ });
+ return roomExportLibraryPromises[globalName];
+}
+function roomReportRows(room){
+ ensureRoomLog(room);
+ const sessions=room.participantSessions.slice().sort((a,b)=>a.joinedAt-b.joinedAt);
+ const events=room.participantEvents.slice().sort((a,b)=>a.at-b.at);
+ return {
+  summary:[["عنوان کلاس",room.title||""],["کد کلاس",room.code||""],["زمان ایجاد",roomTime(room.createdAt)],["شرکت‌کنندگان یکتا",new Set(sessions.map(s=>s.actorId)).size],["تعداد ورودها",events.filter(e=>e.type==="join").length],["تعداد خروج‌ها",events.filter(e=>e.type==="leave").length]],
+  sessions:[["ردیف","نام شرکت‌کننده","زمان ورود","زمان خروج","مدت حضور","تعداد نوبت ورود"],...sessions.map((s,i)=>[i+1,s.name,roomTime(s.joinedAt),roomTime(s.leftAt),roomDuration(s),sessions.filter(x=>x.actorId===s.actorId).length])],
+  events:[["ردیف","رویداد","شرکت‌کننده","زمان دقیق","شناسه نوبت"],...events.map((e,i)=>[i+1,e.type==="join"?"ورود":"خروج",e.name,roomTime(e.at),e.sessionId||""])]
+ };
+}
+async function exportRoomReport(format){
+ const room=currentRoom();
+ if(!room||!isRoomHost(room)){toast("فقط برگزارکننده می‌تواند گزارش جلسه را دریافت کند.");return}
+ const filename="hamkelasi-session-"+(room.code||"report");
+ if(format==="excel"){
+  const data=roomReportRows(room);
+  try{
+   const XLSX=await loadRoomExportLibrary("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js","XLSX");
+   const book=XLSX.utils.book_new();
+   for(const [sheetName,rows] of [["خلاصه",data.summary],["سوابق حضور",data.sessions],["ورود و خروج",data.events]]){
+    const sheet=XLSX.utils.aoa_to_sheet(rows);
+    sheet["!cols"]=rows[0].map((_,i)=>({wch:Math.max(14,...rows.slice(1).map(row=>String(row[i]??"").length+2))}));
+    XLSX.utils.book_append_sheet(book,sheet,sheetName);
+   }
+   const bytes=XLSX.write(book,{bookType:"xlsx",type:"array"});
+   const blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+   const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=filename+".xlsx";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+   toast("گزارش Excel با سه برگه آماده شد.");return;
+  }catch(error){
+   const rows=[...data.summary,[],...data.sessions,[],...data.events];
+   const csv="\ufeff"+rows.map(row=>row.map(cell=>'"'+String(cell??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=filename+".csv";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+   toast("فایل سازگار با Excel به‌صورت CSV دریافت شد؛ ساخت XLSX به‌دلیل در دسترس نبودن کتابخانه ممکن نشد.");return;
+  }
+ }
+ if(format==="pdf"){
+  let root;
+  try{
+   await loadRoomExportLibrary("https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js","html2pdf");
+   const parsed=new DOMParser().parseFromString(roomReportDocument(room),"text/html");
+   root=document.createElement("div");root.dir="rtl";root.lang="fa";
+   root.style.cssText="background:#fff;color:#172033;font-family:Tahoma,Arial,sans-serif;width:100%;padding:12px;box-sizing:border-box";
+   root.innerHTML=parsed.body.innerHTML;root.querySelectorAll("table").forEach(table=>{table.style.width="100%";table.style.borderCollapse="collapse";table.style.fontSize="10px"});
+   document.body.appendChild(root);
+   await window.html2pdf().set({margin:8,filename:filename+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"}}).from(root).save();
+   toast("فایل PDF گزارش دانلود شد.");
+  }catch(error){
+   const win=window.open("","_blank");
+   if(!win){toast("ساخت PDF در دسترس نبود و پنجره چاپ نیز مسدود شد؛ اجازه بازشدن پنجره را بده.");return}
+   win.document.open();win.document.write(roomReportDocument(room)+'<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),500))<\\/script>');win.document.close();
+   toast("ابزار PDF در دسترس نبود؛ از پنجره چاپ گزینه Save as PDF را انتخاب کن.");
+  }finally{root?.remove()}
+ }
+}
 async function switchRoomCameraFacing(){
  if(!roomMedia.camera)return;
  if(!navigator.mediaDevices?.getUserMedia)throw new Error("تعویض دوربین در این مرورگر پشتیبانی نمی‌شود.");
@@ -357,7 +423,7 @@ function showLiveOverlay(){
 }
 function setupLiveRoomSurface(){
  document.body.classList.add("live-class-active");
- if(!document.documentElement.dataset.livePanelResizeBound){document.documentElement.dataset.livePanelResizeBound="1";window.addEventListener("resize",syncRoomPanelLayout);}
+ if(!document.documentElement.dataset.livePanelResizeBound){document.documentElement.dataset.livePanelResizeBound="1";window.addEventListener("resize",syncRoomPanelLayout);window.addEventListener("orientationchange",()=>requestAnimationFrame(syncRoomPanelLayout));screen.orientation?.addEventListener?.("change",syncRoomPanelLayout);}
  if(!document.documentElement.dataset.liveFullscreenBound){document.documentElement.dataset.liveFullscreenBound="1";document.addEventListener("fullscreenchange",()=>{const shell=$("#liveRoomShell"),stage=document.querySelector('[data-live-box="stage"]'),rotate=document.querySelector("[data-live-box-rotate]"),cameraPreview=$("#roomCameraPreview");const roomFullscreen=!!shell&&document.fullscreenElement===shell,boxFullscreen=!!document.fullscreenElement?.matches?.(".live-box"),stageFullscreen=!!document.fullscreenElement?.matches?.(".live-box-stage");document.body.classList.toggle("live-fullscreen",roomFullscreen||boxFullscreen);document.body.classList.toggle("live-stage-box-fullscreen",stageFullscreen);if(rotate)rotate.hidden=false;cameraPreview?.classList.toggle("is-camera-fullscreen",document.fullscreenElement===cameraPreview);if(!roomFullscreen&&shell)delete shell.dataset.focusedBox;if(!document.fullscreenElement){try{screen.orientation?.unlock?.()}catch{}if(stage){stage.classList.remove("force-landscape");delete stage.dataset.rotateMode;delete stage.dataset.fullscreenOrientation}}});}
  const stage=$("#liveStageScreen");
  if(stage&&!stage.dataset.overlayBound){stage.dataset.overlayBound="1";stage.addEventListener("pointerdown",showLiveOverlay);stage.addEventListener("mousemove",showLiveOverlay);stage.addEventListener("touchstart",showLiveOverlay,{passive:true});}
@@ -404,7 +470,7 @@ function liveRoomMarkup(){
  '<section class="live-box live-box-people" data-live-box="people"><div class="live-box-head"><b>شرکت‌کنندگان <small>('+r.members.length+')</small></b>'+boxButton("people","شرکت‌کنندگان")+'</div><div class="live-participants-drawer" id="liveParticipantsDrawer"><div class="live-drawer-head"><b>اولویت نمایش با افراد دست‌بلندکرده است</b></div>'+(host?'<div class="live-report-actions"><button type="button" data-room-export="excel">دریافت Excel</button><button type="button" data-room-export="pdf">دریافت PDF</button></div><p class="live-report-note">گزارش ورود و خروج ثبت‌شده در این مرورگر</p>':'')+'<div id="liveParticipantsList">'+participants+'</div></div></section>'+
  '<section class="live-box live-box-chat" data-live-box="chat"><div class="live-box-head"><b>گفت‌وگوی کلاس</b>'+boxButton("chat","گفت‌وگو")+'</div><div class="live-chat-drawer" id="liveChatDrawer"><div class="live-chat-log" id="liveChatLog">'+chat+'</div><form class="live-chat-form" data-live-chat="'+esc(r.code)+'"><input name="message" maxlength="300" required placeholder="پیام برای کلاس…"><button type="submit" aria-label="ارسال پیام">➤</button></form></div></section>'+
  '</div></div>'+
- '<footer class="live-global-controls"><div class="live-room-actions"><div class="live-toolbar" id="liveToolbar">'+toolbar+(host?'<button type="button" class="live-tool" data-live-global="stage-toggle" aria-label="پنهان یا نمایش پخش زنده" title="نمایش/پنهان پخش"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M8 12h8"/></svg></button>':'')+'<button type="button" data-live-panel-toggle="chat" '+(r.controls.chat===false?'hidden':'')+' aria-label="باز یا بسته کردن گفت‌وگو" title="گفت‌وگو"><svg viewBox="0 0 24 24"><path d="'+icons.chat+'"/></svg></button><button type="button" data-live-panel-toggle="people" '+(r.controls.people===false?'hidden':'')+' aria-label="باز یا بسته کردن شرکت‌کنندگان" title="شرکت‌کنندگان"><svg viewBox="0 0 24 24"><path d="'+icons.people+'"/></svg><i data-live-people-count>'+r.members.length+'</i></button></div></div><div class="live-global-actions" aria-label="کنترل‌های محیط"><button type="button" data-live-global="fullscreen" aria-label="تمام‌صفحه کردن محیط کلاس" title="تمام‌صفحه"><svg viewBox="0 0 24 24"><path d="'+icons.fullscreen+'"/></svg></button><button type="button" data-live-global="refresh" aria-label="تازه‌سازی محیط کلاس" title="تازه‌سازی"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5 M4 17v-5h5 M5 9a7 7 0 0 1 12-2l3 5 M4 12l3 5a7 7 0 0 0 12-2"/></svg></button></div><div class="live-network" id="liveNetworkStatus"><span class="live-network-bars"><i></i><i></i><i></i><i></i></span><small>در حال بررسی اتصال…</small></div></footer></section>';
+ '<footer class="live-global-controls"><div class="live-room-actions"><div class="live-toolbar" id="liveToolbar">'+toolbar+(host?'<button type="button" class="live-report-tool" data-room-export="excel" title="دریافت گزارش Excel">Excel</button><button type="button" class="live-report-tool" data-room-export="pdf" title="دریافت گزارش PDF">PDF</button>':'')+(host?'<button type="button" class="live-tool" data-live-global="stage-toggle" aria-label="پنهان یا نمایش پخش زنده" title="نمایش/پنهان پخش"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M8 12h8"/></svg></button>':'')+'<button type="button" data-live-panel-toggle="chat" '+(r.controls.chat===false?'hidden':'')+' aria-label="باز یا بسته کردن گفت‌وگو" title="گفت‌وگو"><svg viewBox="0 0 24 24"><path d="'+icons.chat+'"/></svg></button><button type="button" data-live-panel-toggle="people" '+(r.controls.people===false?'hidden':'')+' aria-label="باز یا بسته کردن شرکت‌کنندگان" title="شرکت‌کنندگان"><svg viewBox="0 0 24 24"><path d="'+icons.people+'"/></svg><i data-live-people-count>'+r.members.length+'</i></button></div></div><div class="live-global-actions" aria-label="کنترل‌های محیط"><button type="button" data-live-global="fullscreen" aria-label="تمام‌صفحه کردن محیط کلاس" title="تمام‌صفحه"><svg viewBox="0 0 24 24"><path d="'+icons.fullscreen+'"/></svg></button><button type="button" data-live-global="refresh" aria-label="تازه‌سازی محیط کلاس" title="تازه‌سازی"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5 M4 17v-5h5 M5 9a7 7 0 0 1 12-2l3 5 M4 12l3 5a7 7 0 0 0 12-2"/></svg></button></div><div class="live-network" id="liveNetworkStatus"><span class="live-network-bars"><i></i><i></i><i></i><i></i></span><small>در حال بررسی اتصال…</small></div></footer></section>';
 }
 function settingsMarkup(){
  const theme=state.settings?.theme||"system";
@@ -689,7 +755,7 @@ let like=e.target.closest("[data-like]");if(like){let item=state.contents.find(x
 let room=e.target.closest("[data-room]");if(room){let r=state.rooms.find(x=>x.code===room.dataset.room);if(r){if(!r.members.includes(name()))r.members.push(name());state.activeRoomCode=r.code;save();setView("live-room")}return}
 let reportButton=e.target.closest("[data-room-export]");if(reportButton){exportRoomReport(reportButton.dataset.roomExport);return}
 let panelToggle=e.target.closest("[data-live-panel-toggle]");if(panelToggle){toggleRoomPanel(panelToggle.dataset.livePanelToggle);return}let cameraAction=e.target.closest("[data-live-camera-action]");if(cameraAction){if(cameraAction.dataset.liveCameraAction==="switch"){switchRoomCameraFacing().catch(err=>toast(err.message||"تعویض دوربین انجام نشد."))}else if(cameraAction.dataset.liveCameraAction==="fullscreen"){const preview=$("#roomCameraPreview");if(preview){if(document.fullscreenElement===preview){await document.exitFullscreen().catch(()=>{})}else{try{await preview.requestFullscreen({navigationUI:"hide"})}catch{toast("تمام‌صفحه دوربین در این مرورگر پشتیبانی نمی‌شود.")}}}}return}
-let boxFull=e.target.closest("[data-live-box-fullscreen]");if(boxFull){const boxName=boxFull.dataset.liveBoxFullscreen,target=document.querySelector('[data-live-box="'+boxName+'"]');if(!target)return;if(document.fullscreenElement===target){await document.exitFullscreen().catch(()=>{});return}if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});try{await target.requestFullscreen({navigationUI:"hide"});if(boxName==="stage"){try{await screen.orientation?.lock?.("landscape")}catch{};target.dataset.fullscreenOrientation="landscape"}}catch{toast("تمام‌صفحه مستقل این باکس در مرورگر فعلی پشتیبانی نمی‌شود.")}return}
+let boxFull=e.target.closest("[data-live-box-fullscreen]");if(boxFull){const boxName=boxFull.dataset.liveBoxFullscreen,target=document.querySelector('[data-live-box="'+boxName+'"]');if(!target)return;if(document.fullscreenElement===target){await document.exitFullscreen().catch(()=>{});return}if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});try{await target.requestFullscreen({navigationUI:"hide"});if(boxName==="stage"){try{screen.orientation?.unlock?.()}catch{}target.dataset.fullscreenOrientation=screen.orientation?.type?.startsWith("portrait")?"portrait":"landscape"}}catch{toast("تمام‌صفحه مستقل این باکس در مرورگر فعلی پشتیبانی نمی‌شود.")}return}
 let boxRotate=e.target.closest("[data-live-box-rotate]");if(boxRotate){const stage=document.querySelector('[data-live-box="stage"]'),shell=$("#liveRoomShell");if(!stage||!shell)return;if(document.fullscreenElement&&document.fullscreenElement!==shell)await document.exitFullscreen().catch(()=>{});if(document.fullscreenElement!==shell){try{await shell.requestFullscreen({navigationUI:"hide"})}catch{toast("برای چرخاندن صفحه، تمام‌صفحه محیط کلاس را فعال کن.");return}}shell.dataset.focusedBox="stage";const next=stage.dataset.rotateMode==="landscape"?"portrait":"landscape";try{await screen.orientation?.lock?.(next);stage.dataset.rotateMode=next;stage.classList.toggle("force-landscape",next==="landscape"&&innerHeight>innerWidth);toast(next==="landscape"?"حالت افقی فعال شد.":"حالت عمودی فعال شد.")}catch{stage.dataset.rotateMode=next;stage.classList.toggle("force-landscape",next==="landscape"&&innerHeight>innerWidth);toast("چرخش خودکار را در تنظیمات گوشی فعال کن.")}return}
 let globalAction=e.target.closest("[data-live-global]");if(globalAction){const action=globalAction.dataset.liveGlobal,shell=$("#liveRoomShell");if(action==="fullscreen"){if(document.fullscreenElement===shell){await document.exitFullscreen().catch(()=>{})}else{if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});try{await shell?.requestFullscreen({navigationUI:"hide"})}catch{toast("تمام‌صفحه در این مرورگر پشتیبانی نمی‌شود.")}}}else if(action==="refresh"){refreshLiveRoomLayout()}else if(action==="stage-toggle"){if(!isRoomHost(state.rooms.find(x=>x.code===state.activeRoomCode)))return;shell?.classList.toggle("stage-collapsed");globalAction.classList.toggle("is-on",shell?.classList.contains("stage-collapsed"));toast(shell?.classList.contains("stage-collapsed")?"باکس پخش زنده در این دستگاه پنهان شد.":"باکس پخش زنده نمایش داده شد.")}return}
 let roomTool=e.target.closest("[data-room-tool]");if(roomTool){handleRoomTool(roomTool.dataset.roomTool).catch(err=>toast(err.message||"عملیات انجام نشد."));return}
