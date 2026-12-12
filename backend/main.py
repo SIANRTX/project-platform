@@ -393,9 +393,9 @@ async def create_post(
                     target.write(chunk)
             with thumb_path.open("rb") as source:
                 header = source.read(16)
-            if header.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            if header.startswith(b"\x89PNG\r\n\x1a\n"):
                 thumb_mime = "image/png"
-            elif header.startswith(b"\\xff\\xd8\\xff"):
+            elif header.startswith(b"\xff\xd8\xff"):
                 thumb_mime = "image/jpeg"
             elif header.startswith((b"GIF87a", b"GIF89a")):
                 thumb_mime = "image/gif"
