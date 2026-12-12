@@ -264,7 +264,7 @@ async function exportRoomReport(format){
    if(printWindow&&!printWindow.closed)printWindow.close();
   }catch(error){
    if(!printWindow){toast("ساخت PDF در دسترس نبود؛ پنجره چاپ مسدود شد. اجازه بازشدن پنجره را بده و دوباره تلاش کن.");return}
-   printWindow.document.open();printWindow.document.write(roomReportDocument(room)+'<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),500))<\\/script>');printWindow.document.close();
+   printWindow.document.open();printWindow.document.write(roomReportDocument(room)+'<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),500))<\/script>');printWindow.document.close();
    toast("ابزار PDF در دسترس نبود؛ از پنجره چاپ گزینه Save as PDF را انتخاب کن.");
   }finally{root?.remove()}
  }
