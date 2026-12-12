@@ -460,7 +460,7 @@ function bindAuthPage(){
  });
 }
 
-function configuredApiBase(){const meta=configuredApiBase();const saved=(localStorage.getItem("hk_api_base_v1")||"").trim();return (meta||saved).replace(/\\/+$/,"");}
+function configuredApiBase(){const meta=(document.querySelector("meta[name=api-base]")?.content||"").trim();const saved=(localStorage.getItem("hk_api_base_v1")||"").trim();return (meta||saved).replace(/\/+$/,"");}
 function apiUrl(path){const base=configuredApiBase();return path.startsWith("http")?path:base+path;}
 async function apiRequest(path,options={}){const headers=new Headers(options.headers||{});if(state?.user?.token)headers.set("Authorization","Bearer "+state.user.token);const response=await fetch(apiUrl(path),{...options,headers});const data=await response.json().catch(()=>({detail:"پاسخ سرور قابل خواندن نیست."}));if(!response.ok)throw new Error(data.detail||"ارتباط با سرور ناموفق بود.");return data;}
 async function syncPublicPosts(){
