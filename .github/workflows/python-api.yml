@@ -12,6 +12,8 @@ on:
       - "src/**"
       - "assets/js/**"
       - "connectivity-test.html"
+      - "teacher-studio.html"
+      - "teacher-studio.js"
       - "package.json"
       - "tsconfig.json"
       - ".github/workflows/python-api.yml"
@@ -51,3 +53,4 @@ jobs:
       - run: git diff --exit-code -- assets/js/api-client.js
       - run: node --check assets/js/api-client.js
       - run: node --check assets/js/connectivity-test.js
+      - run: node --check teacher-studio.js
