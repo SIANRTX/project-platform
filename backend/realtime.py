@@ -476,6 +476,24 @@ async def room_socket(websocket: WebSocket, code: str):
                 board.updated_at = utcnow()
                 db.commit()
                 await hub.broadcast(room.code, {"type": "board_update", "board": board_json(board, include_strokes=False), "by": user.name}, exclude=websocket)
+            elif event_type == "board_stroke":
+                board_id = str(payload.get("board_id", ""))
+                board = db.scalar(select(RoomBoard).where(RoomBoard.id == board_id, RoomBoard.room_id == room.id))
+                if not board:
+                    await websocket.send_json({"type": "error", "message": "تخته پیدا نشد."})
+                    continue
+                try:
+                    stroke = clean_strokes([payload.get("stroke")])
+                except HTTPException as exc:
+                    await websocket.send_json({"type": "error", "message": str(exc.detail)})
+                    continue
+                if not stroke:
+                    await websocket.send_json({"type": "error", "message": "خط یا شکل معتبر نیست."})
+                    continue
+                board.strokes = clean_strokes([*(board.strokes or []), *stroke])
+                board.updated_at = utcnow()
+                db.commit()
+                await hub.broadcast(room.code, {"type": "board_stroke", "board_id": board.id, "stroke": stroke[0], "updated_at": board.updated_at.isoformat(), "by": user.name}, exclude=websocket)
             elif event_type == "board_page":
                 board_id = str(payload.get("board_id", ""))
                 board = db.scalar(select(RoomBoard).where(RoomBoard.id == board_id, RoomBoard.room_id == room.id))
