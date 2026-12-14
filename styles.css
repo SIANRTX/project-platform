@@ -1653,5 +1653,5 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .whiteboard-file-tools label{display:flex;align-items:center;gap:6px;color:#dfe4ef;font-size:10px}
 .whiteboard-file-tools select option{background:#202638;color:#fff}
 .whiteboard-drawing-tools [data-board-tool="select"].is-active{background:#6c5ce7!important;border-color:#c4baff!important;color:#fff!important}
-#roomWhiteboard{touch-action:none}
+#roomWhiteboard{touch-action:none}#roomWhiteboard[style*="--laser-x"]{background-image:radial-gradient(circle 8px at var(--laser-x) var(--laser-y),#ff315b 0 65%,transparent 100%)}
 @media(max-width:600px){.whiteboard-file-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.whiteboard-file-tools>*{flex:0 0 auto}}
