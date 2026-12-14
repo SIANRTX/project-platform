@@ -1636,3 +1636,13 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .whiteboard-tools [data-board-tool="text"]{font-weight:800}
 .whiteboard-page-actions [data-board-action="undo"],.whiteboard-page-actions [data-board-action="redo"]{min-width:54px}
 @media(max-width:600px){.whiteboard-page-actions [data-board-action="undo"],.whiteboard-page-actions [data-board-action="redo"]{min-width:46px}}
+
+
+/* Stage 2: subject-specific whiteboard helpers (no simulations). */
+.whiteboard-subject-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:0 0 8px;border-bottom:1px solid #ffffff24}
+.whiteboard-subject-tools>label{font-size:10px;color:#e6e8f2;white-space:nowrap}
+.whiteboard-subject-tools select{height:34px;min-width:130px;padding:5px 9px;border:1px solid #ffffff35;border-radius:8px;background:#202638;color:#fff;font:inherit;font-size:10px}
+.whiteboard-subject-palette{display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex:1;min-width:180px}
+.whiteboard-subject-palette button{min-height:30px!important;padding:5px 9px!important;background:#6c5ce71c!important;border-color:#a99cff55!important;color:#f5f3ff!important}
+.whiteboard-subject-palette button:hover{background:#7564ee!important;border-color:#c4baff!important}
+@media(max-width:600px){.whiteboard-subject-tools{gap:5px}.whiteboard-subject-tools select{min-width:110px}.whiteboard-subject-palette{min-width:100%;gap:4px}.whiteboard-subject-palette button{font-size:9px!important;padding:4px 7px!important}}
