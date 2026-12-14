@@ -135,7 +135,8 @@ def test_room_and_whiteboard_are_shared_between_accounts():
     }
 
     board = joined.json()["boards"][0]
-    strokes = [{
+    assert "strokes" not in board  # room metadata never transfers every page body
+    strokes = [{}
         "tool": "pen",
         "color": "#123456",
         "size": 4,
@@ -148,11 +149,42 @@ def test_room_and_whiteboard_are_shared_between_accounts():
     )
     assert saved.status_code == 200
     assert saved.json()["title"] == "تخته مشترک"
-    assert saved.json()["strokes"] == strokes
+    assert "strokes" not in saved.json()
 
+    page = client.get(f"/api/rooms/{code}/boards/{board['id']}", headers=host_headers)
+    assert page.status_code == 200
+    assert page.json()["strokes"] == strokes
     reopened = client.get(f"/api/rooms/{code}", headers=host_headers)
     assert reopened.status_code == 200
-    assert reopened.json()["boards"][0]["strokes"] == strokes
+    assert "strokes" not in reopened.json()["boards"][0]
+
+    metadata = client.get(f"/api/rooms/{code}/boards", headers=guest_headers)
+    assert metadata.status_code == 200
+    assert len(metadata.json()) == 1
+    assert "strokes" not in metadata.json()[0]
+
+
+
+def test_room_board_batch_and_rich_objects_are_saved_per_page():
+    host = _register_user("host-pages@example.com", "مدرس صفحات")
+    headers = {"Authorization": "Bearer " + host["access_token"]}
+    room = client.post("/api/rooms", json={"title": "کلاس صفحات"}, headers=headers).json()
+    code = room["code"]
+    pages = client.post(f"/api/rooms/{code}/boards/batch", json={"count": 75, "title_prefix": "PDF"}, headers=headers)
+    assert pages.status_code == 201
+    assert len(pages.json()) == 75
+    assert all("strokes" not in page for page in pages.json())
+    page_id = pages.json()[1]["id"]
+    rich = [
+        {"type": "shape", "shape": "arrow", "tool": "shape", "color": "#123456", "size": 4, "points": [{"x": .1, "y": .2}, {"x": .8, "y": .9}]},
+        {"type": "text", "text": "فرمول", "x": .2, "y": .3, "color": "#123456", "size": 24},
+        {"type": "grid", "points": [{"x": .1, "y": .1}, {"x": .9, "y": .9}], "spacing": 30, "axes": True, "color": "#123456", "size": 1},
+    ]
+    saved = client.patch(f"/api/rooms/{code}/boards/{page_id}", json={"strokes": rich}, headers=headers)
+    assert saved.status_code == 200
+    downloaded = client.get(f"/api/rooms/{code}/boards/{page_id}", headers=headers)
+    assert downloaded.status_code == 200
+    assert [item["type"] for item in downloaded.json()["strokes"]] == ["shape", "text", "grid"]
 
 
 def test_websocket_chat_is_broadcast_to_other_devices():
