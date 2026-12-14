@@ -136,7 +136,7 @@ def test_room_and_whiteboard_are_shared_between_accounts():
 
     board = joined.json()["boards"][0]
     assert "strokes" not in board  # room metadata never transfers every page body
-    strokes = [{}
+    strokes = [{
         "tool": "pen",
         "color": "#123456",
         "size": 4,
