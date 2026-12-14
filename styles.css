@@ -1655,3 +1655,8 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .whiteboard-drawing-tools [data-board-tool="select"].is-active{background:#6c5ce7!important;border-color:#c4baff!important;color:#fff!important}
 #roomWhiteboard{touch-action:none}#roomWhiteboard[style*="--laser-x"]{background-image:radial-gradient(circle 8px at var(--laser-x) var(--laser-y),#ff315b 0 65%,transparent 100%)}
 @media(max-width:600px){.whiteboard-file-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.whiteboard-file-tools>*{flex:0 0 auto}}
+
+/* Lazy whiteboard page transitions: content is still fetched only for the selected page. */
+#roomWhiteboard{transition:opacity .16s ease,transform .16s ease}
+#roomWhiteboard.whiteboard-page-transition{opacity:.12;transform:scale(.995)}
+#whiteboardTransition{min-height:32px;padding:5px 8px;border:1px solid #ffffff30;border-radius:8px;background:#202638;color:#fff;font:inherit;font-size:10px}
