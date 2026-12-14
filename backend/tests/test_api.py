@@ -216,9 +216,9 @@ def test_websocket_broadcasts_page_navigation_without_page_payload():
             assert delta["type"] == "board_stroke"
             assert delta["board_id"] == board_id
             assert delta["stroke"] == stroke
-            saved_page = client.get(f"/api/rooms/{code}/boards/{board_id}", headers=host_headers)
-            assert saved_page.status_code == 200
-            assert saved_page.json()["strokes"] == [stroke]
+    saved_page = client.get(f"/api/rooms/{code}/boards/{board_id}", headers=host_headers)
+    assert saved_page.status_code == 200
+    assert saved_page.json()["strokes"] == [stroke]
 
 
 def test_websocket_chat_is_broadcast_to_other_devices():
