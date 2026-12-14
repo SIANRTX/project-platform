@@ -1660,3 +1660,5 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 #roomWhiteboard{transition:opacity .16s ease,transform .16s ease}
 #roomWhiteboard.whiteboard-page-transition{opacity:.12;transform:scale(.995)}
 #whiteboardTransition{min-height:32px;padding:5px 8px;border:1px solid #ffffff30;border-radius:8px;background:#202638;color:#fff;font:inherit;font-size:10px}
+
+#roomWhiteboard.whiteboard-page-loading{pointer-events:none;cursor:progress;opacity:.45}
