@@ -187,6 +187,30 @@ def test_room_board_batch_and_rich_objects_are_saved_per_page():
     assert [item["type"] for item in downloaded.json()["strokes"]] == ["shape", "text", "grid"]
 
 
+def test_websocket_broadcasts_page_navigation_without_page_payload():
+    host = _register_user("host-navigation@example.com", "مدرس ناوبری")
+    guest = _register_user("guest-navigation@example.com", "دانش‌آموز ناوبری")
+    host_headers = {"Authorization": "Bearer " + host["access_token"]}
+    guest_headers = {"Authorization": "Bearer " + guest["access_token"]}
+    room = client.post("/api/rooms", json={"title": "انتقال صفحه"}, headers=host_headers).json()
+    code = room["code"]
+    client.post(f"/api/rooms/{code}/join", headers=guest_headers)
+    host_ticket = client.post(f"/api/rooms/{code}/socket-ticket", headers=host_headers).json()["ticket"]
+    guest_ticket = client.post(f"/api/rooms/{code}/socket-ticket", headers=guest_headers).json()["ticket"]
+    with client.websocket_connect(f"/ws/rooms/{code}?ticket={host_ticket}") as host_socket:
+        ready = host_socket.receive_json()
+        with client.websocket_connect(f"/ws/rooms/{code}?ticket={guest_ticket}") as guest_socket:
+            guest_socket.receive_json()
+            host_socket.receive_json()  # presence
+            board_id = ready["room"]["boards"][0]["id"]
+            host_socket.send_json({"type": "board_page", "board_id": board_id, "transition": "smooth"})
+            event = guest_socket.receive_json()
+            assert event["type"] == "board_page"
+            assert event["board_id"] == board_id
+            assert event["transition"] == "smooth"
+            assert "strokes" not in event
+
+
 def test_websocket_chat_is_broadcast_to_other_devices():
     host = _register_user("host-ws@example.com", "میزبان")
     guest = _register_user("guest-ws@example.com", "مهمان")
