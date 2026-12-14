@@ -89,6 +89,11 @@ class BoardUpdate(BaseModel):
     strokes: list[dict[str, Any]] | None = None
 
 
+class BoardBatchCreate(BaseModel):
+    count: int = Field(ge=1)
+    title_prefix: str = Field(default="صفحه", min_length=1, max_length=48)
+
+
 def room_json(room: LiveRoom, db: Session, include_details: bool = False) -> dict[str, Any]:
     members = db.scalars(select(RoomMember).where(RoomMember.room_id == room.id)).all()
     result: dict[str, Any] = {
@@ -103,19 +108,22 @@ def room_json(room: LiveRoom, db: Session, include_details: bool = False) -> dic
     if include_details:
         boards = db.scalars(select(RoomBoard).where(RoomBoard.room_id == room.id).order_by(RoomBoard.created_at)).all()
         messages = db.scalars(select(RoomMessage).where(RoomMessage.room_id == room.id).order_by(RoomMessage.created_at.desc()).limit(100)).all()
-        result["boards"] = [board_json(b) for b in reversed(boards)]
+        result["boards"] = [board_json(b, include_strokes=False) for b in reversed(boards)]
         result["messages"] = [message_json(m) for m in reversed(messages)]
     return result
 
 
-def board_json(board: RoomBoard) -> dict[str, Any]:
-    return {
+def board_json(board: RoomBoard, include_strokes: bool = True) -> dict[str, Any]:
+    result = {
         "id": board.id,
         "title": board.title,
-        "strokes": board.strokes or [],
         "created_at": board.created_at.isoformat(),
         "updated_at": board.updated_at.isoformat(),
+        "stroke_count": len(board.strokes or []),
     }
+    if include_strokes:
+        result["strokes"] = board.strokes or []
+    return result
 
 
 def message_json(message: RoomMessage) -> dict[str, Any]:
@@ -142,25 +150,15 @@ def require_room_member(db: Session, code: str, user: User) -> tuple[LiveRoom, R
 
 
 def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    if len(value) > 5000:
-        raise HTTPException(413, "تعداد خطوط تخته بیش از حد مجاز است.")
     clean: list[dict[str, Any]] = []
     total_points = 0
-    for raw in value:
-        if not isinstance(raw, dict):
-            continue
-        tool = raw.get("tool", "pen")
-        color = raw.get("color", "#202124")
-        size = raw.get("size", 3)
-        points = raw.get("points", [])
-        if tool not in {"pen", "eraser"} or not isinstance(color, str) or not COLOR_PATTERN.fullmatch(color):
-            continue
-        if not isinstance(size, (int, float)) or not 1 <= float(size) <= 50 or not isinstance(points, list):
-            continue
-        if len(points) > 5000:
-            raise HTTPException(413, "تعداد نقاط یک خط بیش از حد مجاز است.")
-        normalized_points = []
-        for point in points:
+
+    def normalized_points(raw_points: Any) -> list[dict[str, float]]:
+        nonlocal total_points
+        if not isinstance(raw_points, list):
+            return []
+        points: list[dict[str, float]] = []
+        for point in raw_points:
             if not isinstance(point, dict):
                 continue
             try:
@@ -168,12 +166,68 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
             except (TypeError, ValueError):
                 continue
             if 0 <= x <= 1 and 0 <= y <= 1:
-                normalized_points.append({"x": x, "y": y})
-        total_points += len(normalized_points)
-        if total_points > 50000:
-            raise HTTPException(413, "حجم نقاشی تخته بیش از حد مجاز است.")
-        if normalized_points:
-            clean.append({"tool": tool, "color": color, "size": float(size), "points": normalized_points})
+                points.append({"x": x, "y": y})
+        total_points += len(points)
+        if total_points > 250000:
+            raise HTTPException(413, "داده‌های ترسیم این صفحه بیش از ظرفیت مجاز است.")
+        return points
+
+    for raw in value:
+        if not isinstance(raw, dict):
+            continue
+        kind = str(raw.get("type") or "")
+        color = raw.get("color", "#202124")
+        if not isinstance(color, str) or not COLOR_PATTERN.fullmatch(color):
+            color = "#202124"
+        try:
+            size = max(1.0, min(50.0, float(raw.get("size", 3))))
+        except (TypeError, ValueError):
+            size = 3.0
+        points = normalized_points(raw.get("points", []))
+        if kind == "image":
+            src = raw.get("src")
+            if not isinstance(src, str) or not re.match(r"^data:image/(png|jpeg|webp);base64,", src):
+                continue
+            try:
+                x, y = float(raw.get("x", 0)), float(raw.get("y", 0))
+                w, h = float(raw.get("w", 0.9)), float(raw.get("h", 0.9))
+            except (TypeError, ValueError):
+                continue
+            if 0 <= x <= 1 and 0 <= y <= 1 and 0 < w <= 1 and 0 < h <= 1:
+                clean.append({"type": "image", "src": src, "x": x, "y": y, "w": w, "h": h, "color": color, "size": size})
+            continue
+        if kind == "text":
+            text_value = raw.get("text")
+            if not isinstance(text_value, str) or not text_value.strip():
+                continue
+            try:
+                x, y = float(raw.get("x", 0)), float(raw.get("y", 0))
+            except (TypeError, ValueError):
+                continue
+            if 0 <= x <= 1 and 0 <= y <= 1:
+                clean.append({"type": "text", "text": text_value[:5000], "x": x, "y": y, "color": color, "size": size, "subject": str(raw.get("subject", ""))[:24]})
+            continue
+        if kind == "shape":
+            shape = raw.get("shape")
+            if shape in {"line", "arrow", "rect", "circle", "triangle"} and len(points) >= 2:
+                clean.append({"type": "shape", "shape": shape, "tool": "shape", "color": color, "size": size, "points": points[:2]})
+            continue
+        if kind in {"grid", "lines", "ruler", "protractor"}:
+            if (kind in {"grid", "lines", "ruler"} and len(points) < 2) or (kind == "protractor" and not points):
+                continue
+            item: dict[str, Any] = {"type": kind, "color": color, "size": size, "points": points[:1] if kind == "protractor" else points[:2]}
+            if kind in {"grid", "lines"}:
+                try:
+                    item["spacing"] = max(8, min(200, float(raw.get("spacing", 30))))
+                except (TypeError, ValueError):
+                    item["spacing"] = 30
+            if kind == "grid":
+                item["axes"] = bool(raw.get("axes", False))
+            clean.append(item)
+            continue
+        tool = raw.get("tool", "pen")
+        if tool in {"pen", "eraser"} and points:
+            clean.append({"tool": tool, "color": color, "size": size, "points": points})
     return clean
 
 
@@ -285,7 +339,32 @@ def create_board(code: str, payload: BoardCreate, user: User = Depends(current_u
     db.add(board)
     db.commit()
     db.refresh(board)
-    return board_json(board)
+    return board_json(board, include_strokes=False)
+
+
+@app.post("/api/rooms/{code}/boards/batch", status_code=201)
+def create_boards_batch(code: str, payload: BoardBatchCreate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    room, _ = require_room_member(db, code, user)
+    boards = [RoomBoard(id=secrets.token_urlsafe(12), room_id=room.id, title=f"{payload.title_prefix} {index + 1}", strokes=[]) for index in range(payload.count)]
+    db.add_all(boards)
+    db.commit()
+    return [board_json(board, include_strokes=False) for board in boards]
+
+
+@app.get("/api/rooms/{code}/boards")
+def list_room_boards(code: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    room, _ = require_room_member(db, code, user)
+    boards = db.scalars(select(RoomBoard).where(RoomBoard.room_id == room.id).order_by(RoomBoard.created_at, RoomBoard.id)).all()
+    return [board_json(board, include_strokes=False) for board in boards]
+
+
+@app.get("/api/rooms/{code}/boards/{board_id}")
+def get_room_board(code: str, board_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    room, _ = require_room_member(db, code, user)
+    board = db.scalar(select(RoomBoard).where(RoomBoard.id == board_id, RoomBoard.room_id == room.id))
+    if not board:
+        raise HTTPException(404, "تخته پیدا نشد.")
+    return board_json(board, include_strokes=True)
 
 
 @app.patch("/api/rooms/{code}/boards/{board_id}")
@@ -301,7 +380,7 @@ def update_board(code: str, board_id: str, payload: BoardUpdate, user: User = De
     board.updated_at = utcnow()
     db.commit()
     db.refresh(board)
-    return board_json(board)
+    return board_json(board, include_strokes=False)
 
 
 @app.post("/api/rooms/{code}/messages", status_code=201)
@@ -378,7 +457,15 @@ async def room_socket(websocket: WebSocket, code: str):
                 board.strokes = strokes
                 board.updated_at = utcnow()
                 db.commit()
-                await hub.broadcast(room.code, {"type": "board_update", "board": board_json(board), "by": user.name}, exclude=websocket)
+                await hub.broadcast(room.code, {"type": "board_update", "board": board_json(board, include_strokes=False), "by": user.name}, exclude=websocket)
+            elif event_type == "board_page":
+                board_id = str(payload.get("board_id", ""))
+                board = db.scalar(select(RoomBoard).where(RoomBoard.id == board_id, RoomBoard.room_id == room.id))
+                if not board:
+                    await websocket.send_json({"type": "error", "message": "تخته پیدا نشد."})
+                    continue
+                mode = payload.get("transition") if payload.get("transition") in {"smooth", "step"} else "step"
+                await hub.broadcast(room.code, {"type": "board_page", "board_id": board.id, "title": board.title, "transition": mode, "by": user.name}, exclude=websocket)
             elif event_type == "chat":
                 body = str(payload.get("text", "")).strip()
                 if not body or len(body) > 1000:
