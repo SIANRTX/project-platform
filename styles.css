@@ -1646,3 +1646,12 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .whiteboard-subject-palette button{min-height:30px!important;padding:5px 9px!important;background:#6c5ce71c!important;border-color:#a99cff55!important;color:#f5f3ff!important}
 .whiteboard-subject-palette button:hover{background:#7564ee!important;border-color:#c4baff!important}
 @media(max-width:600px){.whiteboard-subject-tools{gap:5px}.whiteboard-subject-tools select{min-width:110px}.whiteboard-subject-palette{min-width:100%;gap:4px}.whiteboard-subject-palette button{font-size:9px!important;padding:4px 7px!important}}
+
+/* Stage 3 — smartboard file import, object selection and templates. */
+.whiteboard-file-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;width:100%;padding:7px 0;border-bottom:1px solid #ffffff20}
+.whiteboard-file-tools button,.whiteboard-file-tools select{min-height:32px;padding:5px 10px;border:1px solid #ffffff30;border-radius:8px;background:#ffffff12;color:#f5f6fb;font:inherit;font-size:10px}
+.whiteboard-file-tools label{display:flex;align-items:center;gap:6px;color:#dfe4ef;font-size:10px}
+.whiteboard-file-tools select option{background:#202638;color:#fff}
+.whiteboard-drawing-tools [data-board-tool="select"].is-active{background:#6c5ce7!important;border-color:#c4baff!important;color:#fff!important}
+#roomWhiteboard{touch-action:none}#roomWhiteboard[style*="--laser-x"]{background-image:radial-gradient(circle 8px at var(--laser-x) var(--laser-y),#ff315b 0 65%,transparent 100%)}
+@media(max-width:600px){.whiteboard-file-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.whiteboard-file-tools>*{flex:0 0 auto}}
