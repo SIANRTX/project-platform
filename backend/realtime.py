@@ -333,22 +333,26 @@ def get_room(code: str, user: User = Depends(current_user), db: Session = Depend
 
 
 @app.post("/api/rooms/{code}/boards", status_code=201)
-def create_board(code: str, payload: BoardCreate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def create_board(code: str, payload: BoardCreate, user: User = Depends(current_user), db: Session = Depends(get_db)):
     room, _ = require_room_member(db, code, user)
     board = RoomBoard(id=secrets.token_urlsafe(12), room_id=room.id, title=payload.title.strip(), strokes=[])
     db.add(board)
     db.commit()
     db.refresh(board)
-    return board_json(board, include_strokes=False)
+    result = board_json(board, include_strokes=False)
+    await hub.broadcast(room.code, {"type": "board_created", "board": result})
+    return result
 
 
 @app.post("/api/rooms/{code}/boards/batch", status_code=201)
-def create_boards_batch(code: str, payload: BoardBatchCreate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def create_boards_batch(code: str, payload: BoardBatchCreate, user: User = Depends(current_user), db: Session = Depends(get_db)):
     room, _ = require_room_member(db, code, user)
     boards = [RoomBoard(id=secrets.token_urlsafe(12), room_id=room.id, title=f"{payload.title_prefix} {index + 1}", strokes=[]) for index in range(payload.count)]
     db.add_all(boards)
     db.commit()
-    return [board_json(board, include_strokes=False) for board in boards]
+    result = [board_json(board, include_strokes=False) for board in boards]
+    await hub.broadcast(room.code, {"type": "board_list", "boards": result})
+    return result
 
 
 @app.get("/api/rooms/{code}/boards")
@@ -368,7 +372,7 @@ def get_room_board(code: str, board_id: str, user: User = Depends(current_user),
 
 
 @app.patch("/api/rooms/{code}/boards/{board_id}")
-def update_board(code: str, board_id: str, payload: BoardUpdate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+async def update_board(code: str, board_id: str, payload: BoardUpdate, user: User = Depends(current_user), db: Session = Depends(get_db)):
     room, _ = require_room_member(db, code, user)
     board = db.scalar(select(RoomBoard).where(RoomBoard.id == board_id, RoomBoard.room_id == room.id))
     if not board:
@@ -380,7 +384,21 @@ def update_board(code: str, board_id: str, payload: BoardUpdate, user: User = De
     board.updated_at = utcnow()
     db.commit()
     db.refresh(board)
-    return board_json(board, include_strokes=False)
+    result = board_json(board, include_strokes=False)
+    await hub.broadcast(room.code, {"type": "board_update", "board": result})
+    return result
+
+
+@app.delete("/api/rooms/{code}/boards/{board_id}")
+async def delete_board(code: str, board_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    room, _ = require_room_member(db, code, user)
+    board = db.scalar(select(RoomBoard).where(RoomBoard.id == board_id, RoomBoard.room_id == room.id))
+    if not board:
+        raise HTTPException(404, "تخته پیدا نشد.")
+    db.delete(board)
+    db.commit()
+    await hub.broadcast(room.code, {"type": "board_deleted", "board_id": board_id})
+    return {"deleted": True}
 
 
 @app.post("/api/rooms/{code}/messages", status_code=201)
