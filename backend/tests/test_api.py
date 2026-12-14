@@ -210,6 +210,12 @@ def test_websocket_broadcasts_page_navigation_without_page_payload():
             assert event["board_id"] == board_id
             assert event["transition"] == "smooth"
             assert "strokes" not in event
+            stroke = {"tool": "pen", "color": "#123456", "size": 3, "points": [{"x": .2, "y": .3}, {"x": .4, "y": .5}]}
+            host_socket.send_json({"type": "board_stroke", "board_id": board_id, "stroke": stroke})
+            delta = guest_socket.receive_json()
+            assert delta["type"] == "board_stroke"
+            assert delta["board_id"] == board_id
+            assert delta["stroke"] == stroke
 
 
 def test_websocket_chat_is_broadcast_to_other_devices():
