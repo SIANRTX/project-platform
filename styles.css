@@ -1629,3 +1629,10 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 @media(orientation:landscape){
  .live-box-stage:fullscreen>.live-stage-screen{aspect-ratio:auto!important}
 }
+
+
+/* 0.0.54 — live-class smartboard stage 1 drawing tools. */
+.whiteboard-tools [data-board-tool="highlighter"].is-active{background:#b88a16!important;border-color:#f5d742!important;color:#fff!important}
+.whiteboard-tools [data-board-tool="text"]{font-weight:800}
+.whiteboard-page-actions [data-board-action="undo"],.whiteboard-page-actions [data-board-action="redo"]{min-width:54px}
+@media(max-width:600px){.whiteboard-page-actions [data-board-action="undo"],.whiteboard-page-actions [data-board-action="redo"]{min-width:46px}}
