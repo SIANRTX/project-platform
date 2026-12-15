@@ -204,7 +204,7 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
             except (TypeError, ValueError):
                 continue
             if 0 <= x <= 1 and 0 <= y <= 1 and 0 < w <= 1 and 0 < h <= 1:
-                clean.append(with_object_meta({"type": "image", "src": src, "x": x, "y": y, "w": w, "h": h, "color": color, "size": size, raw))
+                clean.append(with_object_meta({"type": "image", "src": src, "x": x, "y": y, "w": w, "h": h, "color": color, "size": size}, raw))
             continue
         if kind == "text":
             text_value = raw.get("text")
@@ -215,12 +215,12 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
             except (TypeError, ValueError):
                 continue
             if 0 <= x <= 1 and 0 <= y <= 1:
-                clean.append(with_object_meta({"type": "text", "text": text_value[:5000], "x": x, "y": y, "color": color, "size": size, "subject": str(raw.get("subject", ""))[:24], raw))
+                clean.append(with_object_meta({"type": "text", "text": text_value[:5000], "x": x, "y": y, "color": color, "size": size, "subject": str(raw.get("subject", ""))[:24]}, raw))
             continue
         if kind == "shape":
             shape = raw.get("shape")
             if shape in {"line", "arrow", "rect", "circle", "triangle"} and len(points) >= 2:
-                clean.append(with_object_meta({"type": "shape", "shape": shape, "tool": "shape", "color": color, "size": size, "points": points[:2], raw))
+                clean.append(with_object_meta({"type": "shape", "shape": shape, "tool": "shape", "color": color, "size": size, "points": points[:2]}, raw))
             continue
         if kind in {"grid", "lines", "ruler", "protractor"}:
             if (kind in {"grid", "lines", "ruler"} and len(points) < 2) or (kind == "protractor" and not points):
@@ -233,11 +233,11 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     item["spacing"] = 30
             if kind == "grid":
                 item["axes"] = bool(raw.get("axes", False))
-            clean.append(with_object_meta(item)
+            clean.append(with_object_meta(item, raw))
             continue
         tool = raw.get("tool", "pen")
         if tool in {"pen", "eraser"} and points:
-            clean.append(with_object_meta({"tool": tool, "color": color, "size": size, "points": points, raw))
+            clean.append(with_object_meta({"tool": tool, "color": color, "size": size, "points": points}, raw))
     return clean
 
 
