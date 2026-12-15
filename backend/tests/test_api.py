@@ -176,9 +176,9 @@ def test_room_board_batch_and_rich_objects_are_saved_per_page():
     assert all("strokes" not in page for page in pages.json())
     page_id = pages.json()[1]["id"]
     rich = [
-        {"type": "shape", "shape": "arrow", "tool": "shape", "color": "#123456", "size": 4, "points": [{"x": .1, "y": .2}, {"x": .8, "y": .9}]},
-        {"type": "text", "text": "فرمول", "x": .2, "y": .3, "color": "#123456", "size": 24},
-        {"type": "grid", "points": [{"x": .1, "y": .1}, {"x": .9, "y": .9}], "spacing": 30, "axes": True, "color": "#123456", "size": 1},
+        {"type": "shape", "shape": "arrow", "tool": "shape", "color": "#123456", "size": 4, "points": [{"x": .1, "y": .2}, {"x": .8, "y": .9}], "groupId": "group-demo-1"},
+        {"type": "text", "text": "فرمول", "x": .2, "y": .3, "color": "#123456", "size": 24, "locked": True},
+        {"type": "grid", "points": [{"x": .1, "y": .1}, {"x": .9, "y": .9}], "spacing": 30, "axes": True, "color": "#123456", "size": 1, "visible": False},
         {"type": "image", "src": "data:image/jpeg;base64,AA==", "x": .1, "y": .1, "w": .8, "h": .8, "color": "#123456", "size": 1},
     ]
     saved = client.patch(f"/api/rooms/{code}/boards/{page_id}", json={"strokes": rich}, headers=headers)
@@ -186,6 +186,10 @@ def test_room_board_batch_and_rich_objects_are_saved_per_page():
     downloaded = client.get(f"/api/rooms/{code}/boards/{page_id}", headers=headers)
     assert downloaded.status_code == 200
     assert [item["type"] for item in downloaded.json()["strokes"]] == ["shape", "text", "grid", "image"]
+    saved_objects = downloaded.json()["strokes"]
+    assert saved_objects[0]["groupId"] == "group-demo-1"
+    assert saved_objects[1]["locked"] is True
+    assert saved_objects[2]["visible"] is False
 
 
 def test_websocket_chat_is_broadcast_to_other_devices():
