@@ -1662,3 +1662,16 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 #whiteboardTransition{min-height:32px;padding:5px 8px;border:1px solid #ffffff30;border-radius:8px;background:#202638;color:#fff;font:inherit;font-size:10px}
 
 #roomWhiteboard.whiteboard-page-loading{pointer-events:none;cursor:progress;opacity:.45}
+
+
+/* Whiteboard object selection, resize handles and independent layers */
+.whiteboard-object-panel{display:flex;flex-direction:column;gap:6px;flex:1 1 100%;min-width:220px;max-height:190px;overflow:auto;padding:7px;border:1px solid #ffffff25;border-radius:10px;background:#0b1220b8}
+.whiteboard-object-actions{display:flex;flex-wrap:wrap;gap:5px}
+.whiteboard-object-actions button,.whiteboard-layer-row button{min-height:28px;padding:4px 8px;border:1px solid #ffffff28;border-radius:7px;background:#ffffff12;color:#f4f6ff;font:inherit;font-size:10px}
+.whiteboard-layer-list{display:flex;flex-direction:column;gap:4px}
+.whiteboard-layer-row{display:flex;align-items:center;gap:5px}
+.whiteboard-layer-row.is-selected{background:#6556c844;border-radius:7px}
+.whiteboard-layer-row .whiteboard-layer-select{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whiteboard-layer-row button:not(.whiteboard-layer-select){min-width:32px}
+.whiteboard-layer-list small{color:#d5d9e6;font-size:10px}
+@media(max-width:600px){.whiteboard-object-panel{max-height:125px}.whiteboard-object-actions button,.whiteboard-layer-row button{font-size:9px;padding:4px 6px}}
