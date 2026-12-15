@@ -1,4 +1,4 @@
-const CACHE = "hamkelasi-shell-v78";
+const CACHE = "hamkelasi-shell-v79";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./assets/hamkelasi-mark.svg", "./connectivity-test.html", "./teacher-studio.html", "./assets/js/api-client.js", "./assets/js/connectivity-test.js"];
 
 self.addEventListener("install", event => {
