@@ -1667,3 +1667,32 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .whiteboard-object-layer-panel{width:100%;max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-top:7px;border-top:1px solid #ffffff24;color:#fff;font-size:10px}.whiteboard-object-layers{display:flex;gap:5px;flex-wrap:wrap}.whiteboard-layer-row{display:flex;align-items:center;gap:8px;min-height:28px;padding:4px 8px!important;background:#ffffff0d!important}.whiteboard-layer-row.is-selected{background:#6556c8!important;border-color:#b9adff!important}.whiteboard-layer-row small{opacity:.7;font-size:9px}.whiteboard-object-layer-panel>small{color:#c6c9d4;font-size:9px}.whiteboard-drawing-tools button[data-board-action="group"],.whiteboard-drawing-tools button[data-board-action="ungroup"]{border-color:#9c8cff;background:#51439c}
 
 .whiteboard-layer-entry{display:flex;align-items:center;gap:6px;min-width:0}.whiteboard-layer-entry input[type=checkbox]{accent-color:#8b7cff;width:16px;height:16px;flex:0 0 auto}.whiteboard-layer-entry .whiteboard-layer-row{flex:1;min-width:0}
+
+
+/* Stage 4: AI whiteboard assistant */
+.whiteboard-ai-open-btn{background:linear-gradient(135deg,#6658d9,#8b5cf6)!important;color:#fff!important;border-color:transparent!important;font-weight:700}
+.whiteboard-ai-dialog{width:min(720px,calc(100vw - 24px));max-width:720px;max-height:min(88vh,900px);padding:0;border:1px solid var(--line,#e5e7eb);border-radius:20px;background:var(--surface,#fff);color:var(--text,#20283a);box-shadow:0 24px 80px #11182740}
+.whiteboard-ai-dialog::backdrop{background:#10131dcc;backdrop-filter:blur(4px)}
+.whiteboard-ai-dialog form{padding:20px;display:grid;gap:12px}
+.whiteboard-ai-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.whiteboard-ai-header>div{display:flex;align-items:center;gap:12px}
+.whiteboard-ai-header>div>span{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#eeeaff;color:#6658d9;font-size:23px}
+.whiteboard-ai-header b,.whiteboard-ai-header small{display:block}
+.whiteboard-ai-header small{color:var(--muted,#758096);margin-top:4px}
+.whiteboard-ai-header [data-ai-close]{font-size:24px;width:38px;height:38px;padding:0}
+.whiteboard-ai-label{font-size:13px;font-weight:700}
+.whiteboard-ai-dialog select,.whiteboard-ai-dialog textarea{width:100%;border:1px solid var(--line,#e5e7eb);border-radius:11px;padding:11px;background:var(--surface,#fff);color:inherit;font:inherit}
+.whiteboard-ai-dialog textarea{resize:vertical;min-height:84px;line-height:1.9}
+.whiteboard-ai-check{display:flex;align-items:center;gap:9px;font-size:13px}
+.whiteboard-ai-check input{width:17px;height:17px;accent-color:#6658d9}
+.whiteboard-ai-privacy{margin:0;color:var(--muted,#758096);font-size:12px;line-height:1.8}
+.whiteboard-ai-actions,.whiteboard-ai-result-actions{display:flex;gap:8px;flex-wrap:wrap}
+.whiteboard-ai-result{padding:14px;border:1px solid var(--line,#e5e7eb);border-radius:14px;background:var(--surface-soft,#f8f8fc);max-height:42vh;overflow:auto;line-height:2;white-space:pre-wrap}
+.whiteboard-ai-answer{margin:0 0 12px;white-space:pre-wrap;line-height:2.1}
+.whiteboard-ai-result svg{display:block;width:100%;max-height:340px;background:#fff;border-radius:12px;margin:12px 0}
+.whiteboard-ai-grid{stroke:#e6e8f0;stroke-width:1}
+.whiteboard-ai-axis{stroke:#68738a;stroke-width:1.5}
+.whiteboard-ai-curve{fill:none;stroke:#6658d9;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.whiteboard-ai-equation{display:block;margin:8px 0 12px;direction:ltr;text-align:center}
+.whiteboard-ai-result-actions button{border:1px solid var(--line,#e5e7eb);border-radius:9px;padding:8px 12px;background:var(--surface,#fff);color:inherit}
+@media(max-width:600px){.whiteboard-ai-dialog{width:calc(100vw - 12px);max-height:92vh;border-radius:15px}.whiteboard-ai-dialog form{padding:14px}.whiteboard-ai-result{max-height:38vh}}
