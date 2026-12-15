@@ -379,3 +379,126 @@ def test_server_reports_require_admin_and_can_hide_content(monkeypatch):
     )
     assert reviewed.status_code == 200 and reviewed.json()["post_hidden"] is True
     assert all(item["id"] != post_id for item in client.get("/api/posts").json())
+
+
+
+def test_whiteboard_ai_requires_authentication_and_server_key(monkeypatch):
+    monkeypatch.setattr(main, "OPENAI_API_KEY", "")
+    response = client.post(
+        "/api/ai/whiteboard-assist",
+        json={"action": "explain", "question": "این فرمول چیست؟"},
+    )
+    assert response.status_code == 401
+
+    user = _register_user("ai-disabled@example.com", "کاربر هوش مصنوعی")
+    headers = {"Authorization": "Bearer " + user["access_token"]}
+    unavailable = client.post(
+        "/api/ai/whiteboard-assist",
+        headers=headers,
+        json={"action": "explain", "question": "این فرمول چیست؟"},
+    )
+    assert unavailable.status_code == 503
+    assert "پیکربندی" in unavailable.json()["detail"]
+
+
+def test_whiteboard_ai_text_response_uses_authenticated_request(monkeypatch):
+    user = _register_user("ai-enabled@example.com", "کاربر هوش مصنوعی")
+    headers = {"Authorization": "Bearer " + user["access_token"]}
+    monkeypatch.setattr(main, "OPENAI_API_KEY", "test-openai-key")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"choices": [{"message": {"content": "برای حل، ابتدا دو طرف معادله را ساده می‌کنیم."}}]}
+
+    class FakeAsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, url, headers, json):
+            assert url == "https://api.openai.com/v1/chat/completions"
+            assert headers["Authorization"] == "Bearer test-openai-key"
+            assert json["model"] == main.OPENAI_MODEL
+            return FakeResponse()
+
+    monkeypatch.setattr(main.httpx, "AsyncClient", FakeAsyncClient)
+    response = client.post(
+        "/api/ai/whiteboard-assist",
+        headers=headers,
+        json={"action": "solve", "question": "معادله ۲x+۴=۱۰ را حل کن."},
+    )
+    assert response.status_code == 200
+    assert response.json()["action"] == "solve"
+    assert "معادله" in response.json()["answer"]
+
+
+def test_whiteboard_ai_graph_response_is_validated(monkeypatch):
+    user = _register_user("ai-graph@example.com", "کاربر نمودار")
+    headers = {"Authorization": "Bearer " + user["access_token"]}
+    monkeypatch.setattr(main, "OPENAI_API_KEY", "test-openai-key")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            import json
+            graph = {
+                "equation": "y = x²",
+                "explanation": "نمودار سهمی رو به بالاست.",
+                "x_min": -2, "x_max": 2, "y_min": 0, "y_max": 4,
+                "points": [{"x": -2, "y": 4}, {"x": 0, "y": 0}, {"x": 2, "y": 4}],
+            }
+            return {"choices": [{"message": {"content": json.dumps(graph)}}]}
+
+    class FakeAsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, url, headers, json):
+            assert json["response_format"] == {"type": "json_object"}
+            return FakeResponse()
+
+    monkeypatch.setattr(main.httpx, "AsyncClient", FakeAsyncClient)
+    response = client.post(
+        "/api/ai/whiteboard-assist",
+        headers=headers,
+        json={"action": "graph", "question": "y=x^2"},
+    )
+    assert response.status_code == 200
+    assert response.json()["graph"]["equation"] == "y = x²"
+    assert len(response.json()["graph"]["points"]) == 3
+
+
+def test_whiteboard_ai_rejects_invalid_image_and_graph_prompt(monkeypatch):
+    user = _register_user("ai-invalid@example.com", "کاربر آزمون")
+    headers = {"Authorization": "Bearer " + user["access_token"]}
+    monkeypatch.setattr(main, "OPENAI_API_KEY", "test-openai-key")
+
+    invalid_image = client.post(
+        "/api/ai/whiteboard-assist",
+        headers=headers,
+        json={"action": "explain", "image_data_url": "data:text/html;base64,SGVsbG8="},
+    )
+    assert invalid_image.status_code == 422
+
+    missing_function = client.post(
+        "/api/ai/whiteboard-assist",
+        headers=headers,
+        json={"action": "graph"},
+    )
+    assert missing_function.status_code == 422
