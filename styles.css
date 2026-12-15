@@ -1665,3 +1665,5 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 
 /* Whiteboard object transforms, independent object layers and grouping */
 .whiteboard-object-layer-panel{width:100%;max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-top:7px;border-top:1px solid #ffffff24;color:#fff;font-size:10px}.whiteboard-object-layers{display:flex;gap:5px;flex-wrap:wrap}.whiteboard-layer-row{display:flex;align-items:center;gap:8px;min-height:28px;padding:4px 8px!important;background:#ffffff0d!important}.whiteboard-layer-row.is-selected{background:#6556c8!important;border-color:#b9adff!important}.whiteboard-layer-row small{opacity:.7;font-size:9px}.whiteboard-object-layer-panel>small{color:#c6c9d4;font-size:9px}.whiteboard-drawing-tools button[data-board-action="group"],.whiteboard-drawing-tools button[data-board-action="ungroup"]{border-color:#9c8cff;background:#51439c}
+
+.whiteboard-layer-entry{display:flex;align-items:center;gap:6px;min-width:0}.whiteboard-layer-entry input[type=checkbox]{accent-color:#8b7cff;width:16px;height:16px;flex:0 0 auto}.whiteboard-layer-entry .whiteboard-layer-row{flex:1;min-width:0}
