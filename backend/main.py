@@ -2,6 +2,11 @@ from __future__ import annotations
 
 import os
 import uuid
+import base64
+import binascii
+import json
+import math
+import httpx
 from datetime import datetime, timedelta, timezone
 from collections import defaultdict, deque
 import time
@@ -43,6 +48,8 @@ ADMIN_EMAILS = {item.strip().lower() for item in os.getenv("ADMIN_EMAILS", "").s
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(APP_DIR / "uploads")))
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(500 * 1024 * 1024)))
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini").strip() or "gpt-4.1-mini"
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "*").split(",") if x.strip()]
 
 S3_BUCKET = os.getenv("S3_BUCKET", "")
@@ -191,6 +198,8 @@ class InMemoryRateLimitMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
         if path in {"/api/auth/login", "/api/auth/register"}:
             bucket, maximum = "auth", 30
+        elif path.startswith("/api/ai/"):
+            bucket, maximum = "ai", 8
         elif path.startswith("/api/"):
             bucket, maximum = path.split("/", 3)[2] if len(path.split("/", 3)) > 2 else "api", 120
         else:
@@ -342,6 +351,149 @@ def save_media(upload: UploadFile, key: str, temp_path: Path, content_type: Opti
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "service": "hamkelas-api", "version": app.version}
+
+
+class WhiteboardAIRequest(BaseModel):
+    action: str = Field(min_length=1, max_length=30)
+    question: str = Field(default="", max_length=4000)
+    image_data_url: Optional[str] = Field(default=None, max_length=6_000_000)
+
+
+_WHITEBOARD_AI_TASKS = {
+    "transcribe": "متن و فرمول‌های روی تخته را با حفظ زبان فارسی و نمادگذاری ریاضی بازنویسی کن. بخش‌های ناخوانا را حدس نزن و با [ناخوانا] مشخص کن.",
+    "explain": "محتوای تخته را برای دانش‌آموز دبیرستانی ساده، مرحله‌به‌مرحله و با توضیح چرایی هر مرحله آموزش بده.",
+    "solve": "مسئله را دقیق و مرحله‌به‌مرحله حل کن. داده‌ها، خواسته، فرمول‌ها، جایگذاری و پاسخ نهایی را جدا کن. اگر صورت مسئله ناقص است، صریح بگو.",
+    "notes": "از محتوای تخته یک جزوه مرتب فارسی با عنوان، تیترهای کوتاه، تعریف‌ها، فرمول‌ها و نکات مهم بساز. چیزی را که در تصویر نیست به‌عنوان واقعیت درس اضافه نکن.",
+    "quiz": "پنج سؤال آموزشی متناسب با محتوای تخته بساز؛ ترکیبی از مفهومی و محاسباتی. در پایان پاسخ‌نامه کوتاه و تشریحی بده.",
+    "graph": "تابع یا رابطه ریاضی را از درخواست کاربر استخراج کن و نقاط نمونه برای رسم نمودار تولید کن. اگر تابع مشخص نیست سؤال روشن‌کننده بخواه."
+}
+
+
+@app.post("/api/ai/whiteboard-assist")
+async def whiteboard_ai_assist(
+    payload: WhiteboardAIRequest,
+    user: User = Depends(current_user),
+):
+    """Run an explicitly requested AI action on a whiteboard snapshot or text prompt."""
+    if not OPENAI_API_KEY:
+        raise HTTPException(503, "سرویس هوش مصنوعی هنوز روی سرور پیکربندی نشده است.")
+    action = payload.action.strip().lower()
+    if action not in _WHITEBOARD_AI_TASKS:
+        raise HTTPException(422, "نوع درخواست هوشمند معتبر نیست.")
+    question = payload.question.strip()
+    if action == "graph" and not question:
+        raise HTTPException(422, "برای رسم نمودار، تابع یا رابطه را وارد کن.")
+    if not question and not payload.image_data_url:
+        raise HTTPException(422, "متن درخواست یا تصویر تخته را ارسال کن.")
+
+    image_url = None
+    if payload.image_data_url:
+        prefix, separator, encoded = payload.image_data_url.partition(",")
+        if not separator or prefix not in {
+            "data:image/png;base64",
+            "data:image/jpeg;base64",
+            "data:image/webp;base64",
+        }:
+            raise HTTPException(422, "فرمت تصویر تخته معتبر نیست.")
+        try:
+            image_bytes = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(422, "داده تصویر معتبر نیست.")
+        if not image_bytes or len(image_bytes) > 4 * 1024 * 1024:
+            raise HTTPException(413, "حجم تصویر ارسالی باید حداکثر ۴ مگابایت باشد.")
+        image_url = payload.image_data_url
+
+    system_prompt = (
+        "تو دستیار آموزشی فارسی هم‌کلاسی هستی. پاسخ دقیق، روشن و متناسب با سطح دبیرستان بده. "
+        "زبان پاسخ فارسی باشد؛ فرمول‌ها را خوانا بنویس. اگر تصویر مبهم یا اطلاعات ناکافی است، "
+        "ابهام را اعلام کن و چیزی را جعل نکن. "
+        + _WHITEBOARD_AI_TASKS[action]
+    )
+    if action == "graph":
+        system_prompt += (
+            " فقط یک شیء JSON معتبر برگردان و هیچ متن دیگری ننویس. ساختار دقیق: "
+            '{"equation":"...","explanation":"...","x_min":-10,"x_max":10,'
+            '"y_min":-10,"y_max":10,"points":[{"x":0,"y":0}]}. '
+            "بین ۲ تا ۱۰۱ نقطه مرتب‌شده از چپ به راست تولید کن؛ نقاط باید عددی و متناهی باشند. "
+            "دامنه و برد را طوری انتخاب کن که شکل اصلی تابع دیده شود."
+        )
+
+    user_content = [{"type": "text", "text": question or "لطفاً محتوای تصویر تخته را بررسی کن."}]
+    if image_url:
+        user_content.append({"type": "image_url", "image_url": {"url": image_url, "detail": "high"}})
+    request_body = {
+        "model": OPENAI_MODEL,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_content},
+        ],
+        "temperature": 0.2,
+        "max_tokens": 2200,
+    }
+    if action == "graph":
+        request_body["response_format"] = {"type": "json_object"}
+
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(75.0, connect=10.0)) as client:
+            response = await client.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers={"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"},
+                json=request_body,
+            )
+            response.raise_for_status()
+            completion = response.json()
+    except httpx.TimeoutException:
+        raise HTTPException(504, "پاسخ هوش مصنوعی بیش از حد طول کشید؛ دوباره تلاش کن.")
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 429:
+            raise HTTPException(503, "سرویس هوش مصنوعی فعلاً شلوغ است؛ کمی بعد دوباره تلاش کن.")
+        raise HTTPException(502, "ارتباط با سرویس هوش مصنوعی ناموفق بود.")
+    except httpx.RequestError:
+        raise HTTPException(502, "اتصال به سرویس هوش مصنوعی برقرار نشد.")
+
+    try:
+        answer_text = completion["choices"][0]["message"]["content"]
+        if not isinstance(answer_text, str) or not answer_text.strip():
+            raise ValueError("empty response")
+    except (KeyError, IndexError, TypeError, ValueError):
+        raise HTTPException(502, "پاسخ هوش مصنوعی قابل پردازش نبود.")
+
+    if action != "graph":
+        return {"action": action, "answer": answer_text.strip(), "graph": None}
+
+    try:
+        graph = json.loads(answer_text)
+        x_min, x_max = float(graph["x_min"]), float(graph["x_max"])
+        y_min, y_max = float(graph["y_min"]), float(graph["y_max"])
+        raw_points = graph["points"]
+        if (
+            not all(math.isfinite(value) for value in (x_min, x_max, y_min, y_max))
+            or x_min >= x_max or y_min >= y_max
+            or max(abs(x_min), abs(x_max), abs(y_min), abs(y_max)) > 100000
+            or not isinstance(raw_points, list) or not 2 <= len(raw_points) <= 101
+        ):
+            raise ValueError("invalid graph bounds")
+        points = []
+        for point in raw_points:
+            x, y = float(point["x"]), float(point["y"])
+            if not math.isfinite(x) or not math.isfinite(y):
+                raise ValueError("non-finite graph point")
+            if x_min <= x <= x_max and y_min <= y <= y_max:
+                points.append({"x": x, "y": y})
+        if len(points) < 2:
+            raise ValueError("not enough visible points")
+        return {
+            "action": action,
+            "answer": str(graph.get("explanation", "نمودار آماده شد."))[:4000],
+            "graph": {
+                "equation": str(graph.get("equation", ""))[:200],
+                "x_min": x_min, "x_max": x_max, "y_min": y_min, "y_max": y_max,
+                "points": points,
+            },
+        }
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+        raise HTTPException(502, "داده نمودار از هوش مصنوعی معتبر نبود؛ درخواست را دوباره اجرا کن.")
+
 
 
 @app.post("/api/auth/register", status_code=201)
