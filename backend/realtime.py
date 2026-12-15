@@ -176,8 +176,10 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
         object_id = raw.get("id")
         if isinstance(object_id, str) and 0 < len(object_id) <= 100:
             item["id"] = object_id
-        item["visible"] = bool(raw.get("visible", True))
-        item["locked"] = bool(raw.get("locked", False))
+        if "visible" in raw:
+            item["visible"] = bool(raw.get("visible"))
+        if "locked" in raw:
+            item["locked"] = bool(raw.get("locked"))
         group_id = raw.get("groupId")
         if isinstance(group_id, str) and 0 < len(group_id) <= 100:
             item["groupId"] = group_id
