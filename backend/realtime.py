@@ -172,6 +172,20 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
             raise HTTPException(413, "داده‌های ترسیم این صفحه بیش از ظرفیت مجاز است.")
         return points
 
+    def with_meta(item: dict[str, Any], raw: dict[str, Any]) -> dict[str, Any]:
+        object_id = raw.get("id")
+        if isinstance(object_id, str) and 0 < len(object_id) <= 100:
+            item["id"] = object_id
+        item["visible"] = bool(raw.get("visible", True))
+        item["locked"] = bool(raw.get("locked", False))
+        group_id = raw.get("groupId")
+        if isinstance(group_id, str) and 0 < len(group_id) <= 100:
+            item["groupId"] = group_id
+        layer_name = raw.get("layerName")
+        if isinstance(layer_name, str) and layer_name.strip():
+            item["layerName"] = layer_name.strip()[:40]
+        return item
+
     for raw in value:
         if not isinstance(raw, dict):
             continue
@@ -194,7 +208,7 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
             except (TypeError, ValueError):
                 continue
             if 0 <= x <= 1 and 0 <= y <= 1 and 0 < w <= 1 and 0 < h <= 1:
-                clean.append({"type": "image", "src": src, "x": x, "y": y, "w": w, "h": h, "color": color, "size": size})
+                clean.append(with_meta({"type": "image", "src": src, "x": x, "y": y, "w": w, "h": h, "color": color, "size": size}, raw))
             continue
         if kind == "text":
             text_value = raw.get("text")
@@ -205,12 +219,12 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
             except (TypeError, ValueError):
                 continue
             if 0 <= x <= 1 and 0 <= y <= 1:
-                clean.append({"type": "text", "text": text_value[:5000], "x": x, "y": y, "color": color, "size": size, "subject": str(raw.get("subject", ""))[:24]})
+                clean.append(with_meta({"type": "text", "text": text_value[:5000], "x": x, "y": y, "color": color, "size": size, "subject": str(raw.get("subject", ""))[:24]}, raw))
             continue
         if kind == "shape":
             shape = raw.get("shape")
             if shape in {"line", "arrow", "rect", "circle", "triangle"} and len(points) >= 2:
-                clean.append({"type": "shape", "shape": shape, "tool": "shape", "color": color, "size": size, "points": points[:2]})
+                clean.append(with_meta({"type": "shape", "shape": shape, "tool": "shape", "color": color, "size": size, "points": points[:2]}, raw))
             continue
         if kind in {"grid", "lines", "ruler", "protractor"}:
             if (kind in {"grid", "lines", "ruler"} and len(points) < 2) or (kind == "protractor" and not points):
@@ -223,11 +237,11 @@ def clean_strokes(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     item["spacing"] = 30
             if kind == "grid":
                 item["axes"] = bool(raw.get("axes", False))
-            clean.append(item)
+            clean.append(with_meta(item, raw))
             continue
         tool = raw.get("tool", "pen")
         if tool in {"pen", "eraser"} and points:
-            clean.append({"tool": tool, "color": color, "size": size, "points": points})
+            clean.append(with_meta({"tool": tool, "color": color, "size": size, "points": points}, raw))
     return clean
 
 
