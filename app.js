@@ -299,7 +299,7 @@ function syncRoomPanelLayout(){
  const shell=$("#liveRoomShell"),stack=$("#liveSideStack");if(!stack)return;
  const portrait=window.matchMedia("(orientation: portrait) and (max-width: 800px)").matches,mode=portrait?"portrait":"landscape",previous=stack.dataset.layoutMode;
  let chatOpen=stack.dataset.chatOpen!=="false",peopleOpen=stack.dataset.peopleOpen!=="false";
- if(!previous&&portrait){stack.dataset.activePanel="none";chatOpen=false;peopleOpen=false}
+ if(!previous){stack.dataset.activePanel="none";chatOpen=false;peopleOpen=false}
  else if(previous&&previous!==mode){
   if(portrait){const active=chatOpen?"chat":(peopleOpen?"people":"none");stack.dataset.activePanel=active;chatOpen=active==="chat";peopleOpen=active==="people"}
   else{chatOpen=stack.dataset.activePanel==="chat";peopleOpen=stack.dataset.activePanel==="people"}
