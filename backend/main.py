@@ -54,6 +54,7 @@ ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "*").split(",
 
 S3_BUCKET = os.getenv("S3_BUCKET", "")
 S3_PUBLIC_BASE_URL = os.getenv("S3_PUBLIC_BASE_URL", "").rstrip("/")
+ALLOW_LOCAL_MEDIA_STORAGE = os.getenv("ALLOW_LOCAL_MEDIA_STORAGE", "false").strip().lower() in {"1", "true", "yes"}
 s3 = None
 if S3_BUCKET:
     s3 = boto3.client(
@@ -332,7 +333,7 @@ def detect_media_type(path: Path, kind: str) -> str:
 
 
 def save_media(upload: UploadFile, key: str, temp_path: Path, content_type: Optional[str] = None) -> str:
-    if not s3 and os.getenv("ENVIRONMENT") == "production":
+    if not s3 and os.getenv("ENVIRONMENT") == "production" and not ALLOW_LOCAL_MEDIA_STORAGE:
         temp_path.unlink(missing_ok=True)
         raise HTTPException(status_code=503, detail="ذخیره‌سازی رسانه هنوز پیکربندی نشده است؛ برای آپلود، فضای S3-compatible را متصل کن.")
     if s3:
