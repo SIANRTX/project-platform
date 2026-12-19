@@ -1772,9 +1772,10 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .live-box-chat:fullscreen .live-chat-form{flex:0 0 auto!important}
 
 
-/* Final desktop layout correction: stage + participants (left) + chat (right).
-   The nested side stack becomes transparent to the grid so all three panels
-   occupy independent grid cells instead of being stacked in a narrow column. */
+
+/* Desktop live classroom: three independent grid areas, no panel overlays.
+   With both panels open, keep the stage visible and place people left of chat.
+   With only one panel open, that panel becomes the full work area. */
 @media (min-width:801px){
   .live-standalone .live-layout{
     direction:ltr!important;
@@ -1805,12 +1806,8 @@ body.live-class-active .content{padding:0!important;margin:0!important}
     min-width:0!important;
     min-height:0!important;
   }
-  .live-standalone .live-side-stack>.live-box-people{
-    grid-area:people!important;
-  }
-  .live-standalone .live-side-stack>.live-box-chat{
-    grid-area:chat!important;
-  }
+  .live-standalone .live-side-stack>.live-box-people{grid-area:people!important}
+  .live-standalone .live-side-stack>.live-box-chat{grid-area:chat!important}
   .live-standalone .live-side-stack>.live-box-people,
   .live-standalone .live-side-stack>.live-box-chat{
     direction:rtl!important;
@@ -1877,43 +1874,28 @@ body.live-class-active .content{padding:0!important;margin:0!important}
   .live-standalone .live-side-stack[data-people-open="false"]>.live-box-people{
     display:none!important;
   }
-  .live-standalone .live-side-stack[data-chat-open="true"][data-people-open="false"]{
-    display:contents!important;
+
+  /* Only chat: hide the stage and let chat use the complete content area. */
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="false"]){
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"chat"!important;
   }
-  .live-standalone .live-side-stack[data-chat-open="false"][data-people-open="true"]{
-    display:contents!important;
-  }
-  .live-standalone .live-side-stack[data-chat-open="true"][data-people-open="false"]~*,
-  .live-standalone .live-side-stack[data-chat-open="false"][data-people-open="true"]~*{
-    min-width:0;
-  }
-  .live-standalone.has-open-panel .live-layout:has(.live-box-chat:not([hidden])):has(.live-box-people:not([hidden])){}
-  .live-standalone .live-side-stack[data-chat-open="true"][data-people-open="false"]{
-    grid-area:auto!important;
-  }
-  .live-standalone .live-side-stack[data-chat-open="false"][data-people-open="true"]{
-    grid-area:auto!important;
-  }
-  .live-standalone:not(.has-open-panel) .live-side-stack{
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="false"])>.live-box-stage{
     display:none!important;
   }
+  /* Only participants: same full-area behavior. */
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="false"][data-people-open="true"]){
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"people"!important;
+  }
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="false"][data-people-open="true"])>.live-box-stage{
+    display:none!important;
+  }
+  /* Neither panel: the live stage uses the whole layout. */
+  .live-standalone:not(.has-open-panel) .live-side-stack{display:none!important}
   .live-standalone:not(.has-open-panel) .live-layout{
     grid-template-columns:minmax(0,1fr)!important;
     grid-template-areas:"stage"!important;
-  }
-  .live-standalone.has-open-panel .live-side-stack[data-chat-open="true"][data-people-open="false"]{
-    display:contents!important;
-  }
-  .live-standalone.has-open-panel .live-side-stack[data-chat-open="false"][data-people-open="true"]{
-    display:contents!important;
-  }
-  .live-standalone.has-open-panel .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="false"]){
-    grid-template-columns:minmax(0,1fr) minmax(280px,.62fr)!important;
-    grid-template-areas:"stage chat"!important;
-  }
-  .live-standalone.has-open-panel .live-layout:has(.live-side-stack[data-chat-open="false"][data-people-open="true"]){
-    grid-template-columns:minmax(0,1fr) minmax(280px,.62fr)!important;
-    grid-template-areas:"stage people"!important;
   }
   .live-standalone .live-demo-note{display:none!important}
 }
