@@ -112,7 +112,13 @@
     }
   }
   function enterRoom(nextRoom) {
+    intentionalSocketClose = true;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = null;
     if (socket) socket.close();
+    socket = null;
+    intentionalSocketClose = false;
+    reconnectAttempts = 0;
     room = nextRoom;
     activeBoard = room.boards[0] || null;
     $("roomTitleText").textContent = room.title;
@@ -124,9 +130,7 @@
     renderBoards();
     renderMessages(room.messages || []);
     setStatus(status, "در حال ایجاد ارتباط زنده…");
-    return api.connectRoom(room.code, handleEvent, function (message) {
-      setStatus(status, "وضعیت اتصال: " + message, message === "متصل" ? "ok" : "bad");
-    }).then(function (connection) { socket = connection; });
+    return openRoomSocket(false);
   }
   function scheduleReconnect() {
     if (!room || intentionalSocketClose || reconnectTimer || !navigator.onLine) return;
