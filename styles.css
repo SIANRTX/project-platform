@@ -1908,3 +1908,122 @@ body.live-class-active .content{padding:0!important;margin:0!important}
   .live-standalone .live-chat-drawer,
   .live-standalone .live-participants-drawer{padding:7px!important}
 }
+
+
+/* Desktop live classroom layout bounds — prevent intrinsic-width overflow. */
+@media (min-width:801px){
+  .live-standalone,
+  .live-standalone #liveLayout,
+  .live-standalone .live-layout{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .live-standalone .live-layout{
+    direction:ltr!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.7fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    grid-template-areas:"stage people chat"!important;
+    gap:10px!important;
+    align-items:stretch!important;
+    overflow:hidden!important;
+  }
+  .live-standalone .live-layout>*,
+  .live-standalone .live-side-stack>*{
+    box-sizing:border-box!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+  .live-standalone .live-layout>.live-box-stage{
+    grid-area:stage!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    overflow:hidden!important;
+  }
+  .live-standalone .live-side-stack{display:contents!important}
+  .live-standalone .live-side-stack>.live-box-people{
+    grid-area:people!important;
+  }
+  .live-standalone .live-side-stack>.live-box-chat{
+    grid-area:chat!important;
+  }
+  .live-standalone .live-side-stack>.live-box-people,
+  .live-standalone .live-side-stack>.live-box-chat{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:100%!important;
+    margin:0!important;
+    position:relative!important;
+    inset:auto!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  .live-standalone .live-chat-drawer,
+  .live-standalone .live-participants-drawer{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    flex:1 1 0!important;
+    overflow:auto!important;
+    position:static!important;
+    inset:auto!important;
+    box-sizing:border-box!important;
+  }
+  .live-standalone .live-chat-log{
+    width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    flex:1 1 0!important;
+    overflow:auto!important;
+  }
+  .live-standalone .live-chat-form{width:100%!important;min-width:0!important;flex:0 0 auto!important}
+  .live-standalone .live-side-stack[data-chat-open="false"]>.live-box-chat,
+  .live-standalone .live-side-stack[data-people-open="false"]>.live-box-people{display:none!important}
+
+  /* Both side panels open: stage remains inside the viewport; chat is right,
+     participants are left, and all three columns share the available width. */
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="true"]){
+    grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.7fr)!important;
+    grid-template-areas:"stage people chat"!important;
+  }
+  /* If the stage is explicitly hidden/collapsed, the two panels fill the
+     complete row at equal height instead of leaving an empty stage column. */
+  .live-standalone.stage-collapsed .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="true"]){
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:"people chat"!important;
+  }
+  .live-standalone.stage-collapsed .live-box-stage{display:none!important}
+
+  /* A single panel gets the same full available footprint as the stage. */
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="false"]){
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"chat"!important;
+  }
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="false"])>.live-box-stage{display:none!important}
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="false"][data-people-open="true"]){
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"people"!important;
+  }
+  .live-standalone .live-layout:has(.live-side-stack[data-chat-open="false"][data-people-open="true"])>.live-box-stage{display:none!important}
+  .live-standalone:not(.has-open-panel) .live-side-stack{display:none!important}
+  .live-standalone:not(.has-open-panel) .live-layout{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"stage"!important;
+  }
+  .live-standalone .live-demo-note{display:none!important}
+}
+@media (min-width:801px) and (max-width:1050px){
+  .live-standalone .live-layout{gap:7px!important}
+  .live-standalone .live-box-head{min-width:0!important;padding-inline:7px!important}
+}
