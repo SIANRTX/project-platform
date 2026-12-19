@@ -1999,13 +1999,11 @@ body.live-class-active .content{padding:0!important;margin:0!important}
   }
   /* If the stage is explicitly hidden/collapsed, the two panels fill the
      complete row at equal height instead of leaving an empty stage column. */
-  .live-standalone.stage-collapsed .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="true"]),
-  .live-standalone:not(.has-stage-visible) .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="true"]){
+  .live-standalone.stage-collapsed .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="true"]){
     grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
     grid-template-areas:"people chat"!important;
   }
-  .live-standalone.stage-collapsed .live-box-stage,
-  .live-standalone:not(.has-stage-visible) .live-box-stage{display:none!important}
+  .live-standalone.stage-collapsed .live-box-stage{display:none!important}
 
   /* A single panel gets the same full available footprint as the stage. */
   .live-standalone .live-layout:has(.live-side-stack[data-chat-open="true"][data-people-open="false"]){
