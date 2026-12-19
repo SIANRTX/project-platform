@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "infra/**"
+      - "Dockerfile"
+      - "docker-compose.yml"
       - "app.js"
       - "index.html"
       - "styles.css"
