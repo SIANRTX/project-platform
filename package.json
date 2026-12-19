@@ -5,9 +5,13 @@
   "description": "Typed client foundation and multi-device connectivity tests for Hamkelasi",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build:client": "tsc -p tsconfig.json"
+    "build:client": "tsc -p tsconfig.json && esbuild assets/js/live-room-media.js --bundle --format=iife --global-name=HamkelasLiveMedia --outfile=assets/js/live-room-media.bundle.js"
   },
   "devDependencies": {
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "esbuild": "0.25.5"
+  },
+  "dependencies": {
+    "livekit-client": "2.15.6"
   }
 }
