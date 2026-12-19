@@ -23,3 +23,7 @@ uploads/
 
 # JavaScript tooling
 node_modules/
+
+# Private TLS certificate material
+infra/certs/*.pem
+infra/certs/*.key
