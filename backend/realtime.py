@@ -4,6 +4,13 @@ import json
 import re
 import secrets
 import time
+import os
+import hmac
+import hashlib
+import base64
+from datetime import timedelta
+
+from livekit import api as livekit_api
 from datetime import datetime, timezone
 from typing import Any
 
@@ -533,3 +540,58 @@ async def room_socket(websocket: WebSocket, code: str):
         online = hub.disconnect(room.code, websocket)
         db.close()
         await hub.broadcast(room.code, {"type": "presence", "online": online, "user": user.name})
+
+
+@app.post("/api/rooms/{code}/media-token")
+def create_media_token(code: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Issue a short-lived LiveKit token only to an authenticated room member."""
+    room, _member = require_room_member(db, code, user)
+    livekit_url = os.getenv("LIVEKIT_URL", "").strip()
+    api_key = os.getenv("LIVEKIT_API_KEY", "").strip()
+    api_secret = os.getenv("LIVEKIT_API_SECRET", "").strip()
+    if not (livekit_url and api_key and api_secret):
+        raise HTTPException(503, "سرویس صوتی و تصویری هنوز روی سرور پیکربندی نشده است.")
+
+    token = (
+        livekit_api.AccessToken(api_key, api_secret)
+        .with_identity(str(user.id))
+        .with_name(user.name)
+        .with_ttl(timedelta(hours=4))
+        .with_grants(livekit_api.VideoGrants(
+            room_join=True,
+            room=room.code,
+            can_publish=True,
+            can_subscribe=True,
+            can_publish_data=True,
+        ))
+        .to_jwt()
+    )
+
+    ice_servers = []
+    turn_secret = os.getenv("TURN_SECRET", "").strip()
+    turn_domain = os.getenv("TURN_DOMAIN", "").strip()
+    if turn_secret and turn_domain:
+        expiry = int(time.time()) + 14400
+        username = f"{expiry}:{user.id}"
+        credential = base64.b64encode(
+            hmac.new(turn_secret.encode(), username.encode(), hashlib.sha1).digest()
+        ).decode()
+        ice_servers.append({
+            "urls": [
+                f"turn:{turn_domain}:3478?transport=udp",
+                f"turn:{turn_domain}:3478?transport=tcp",
+                f"turns:{turn_domain}:5349?transport=tcp",
+            ],
+            "username": username,
+            "credential": credential,
+        })
+
+    return {
+        "token": token,
+        "url": livekit_url,
+        "room": room.code,
+        "identity": str(user.id),
+        "name": user.name,
+        "ice_servers": ice_servers,
+        "expires_in": 14400,
+    }
