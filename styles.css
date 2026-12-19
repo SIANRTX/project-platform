@@ -1696,3 +1696,59 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 .whiteboard-ai-equation{display:block;margin:8px 0 12px;direction:ltr;text-align:center}
 .whiteboard-ai-result-actions button{border:1px solid var(--line,#e5e7eb);border-radius:9px;padding:8px 12px;background:var(--surface,#fff);color:inherit}
 @media(max-width:600px){.whiteboard-ai-dialog{width:calc(100vw - 12px);max-height:92vh;border-radius:15px}.whiteboard-ai-dialog form{padding:14px}.whiteboard-ai-result{max-height:38vh}}
+
+
+/* Desktop live classroom: hide the site edge-menu and give side panels
+   exclusive, viewport-filling space instead of stacking over one another. */
+body.live-class-active .sidebar-edge-toggle{display:none!important}
+@media(min-width:801px){
+  .live-standalone .live-side-stack{
+    position:fixed;inset:0;z-index:18;pointer-events:none;
+  }
+  .live-standalone .live-box-chat,
+  .live-standalone .live-box-people{
+    display:none;position:absolute;top:0;bottom:0;width:100%;min-width:0;
+    margin:0;padding:0;border:0;border-radius:0;background:#101722;
+    pointer-events:none;overflow:hidden;
+  }
+  .live-standalone #liveSideStack[data-chat-open="true"] .live-box-chat,
+  .live-standalone #liveSideStack[data-people-open="true"] .live-box-people{
+    display:flex;flex-direction:column;pointer-events:auto;
+  }
+  .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"] .live-box-chat,
+  .live-standalone #liveSideStack[data-people-open="true"][data-chat-open="false"] .live-box-people{
+    left:0;right:0;width:100%;
+  }
+  .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="true"] .live-box-chat{
+    right:0;left:auto;width:50%;
+  }
+  .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="true"] .live-box-people{
+    left:0;right:auto;width:50%;
+  }
+  .live-standalone .live-side-stack .live-box-head{
+    flex:0 0 62px;min-height:62px;margin:0;padding:12px 20px;
+    border:0;border-bottom:1px solid #ffffff20;border-radius:0;
+    background:#151d2b;color:#f8f9ff;
+  }
+  .live-standalone .live-side-stack .live-chat-drawer,
+  .live-standalone .live-side-stack .live-participants-drawer{
+    position:absolute;top:62px;right:0;bottom:82px;left:0;
+    width:auto;max-width:none;max-height:none;min-height:0;
+    margin:0;padding:18px;border:0;border-radius:0;
+    overflow:auto;background:#101722;color:#f8f9ff;
+  }
+  .live-standalone .live-side-stack .live-chat-drawer{
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .live-standalone .live-side-stack .live-chat-log{
+    flex:1;min-height:0;max-height:none;overflow:auto;
+  }
+  .live-standalone .live-side-stack .live-chat-form{flex:0 0 auto}
+  .live-standalone .live-side-stack .live-participants-drawer{
+    padding:18px 22px;
+  }
+  .live-standalone.has-open-panel .live-stage-screen{
+    visibility:hidden;pointer-events:none;
+  }
+  .live-standalone.has-open-panel .live-demo-note{display:none}
+}
