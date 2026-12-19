@@ -130,7 +130,10 @@
     renderBoards();
     renderMessages(room.messages || []);
     setStatus(status, "در حال ایجاد ارتباط زنده…");
-    return openRoomSocket(false);
+    return openRoomSocket(false).catch(function (error) {
+      setStatus(status, "اتصال اولیه برقرار نشد؛ تلاش مجدد خودکار انجام می‌شود. " + (error.message || ""), "bad");
+      scheduleReconnect();
+    });
   }
   function scheduleReconnect() {
     if (!room || intentionalSocketClose || reconnectTimer || !navigator.onLine) return;
@@ -144,7 +147,7 @@
   }
   function openRoomSocket(isReconnect) {
     if (!room) return Promise.reject(new Error("کلاس فعالی وجود ندارد."));
-    reconnecting = !!isReconnect;
+    reconnecting = true;
     return api.connectRoom(room.code, handleEvent, function (message) {
       if (message === "متصل") {
         reconnectAttempts = 0;
@@ -157,12 +160,16 @@
     }).then(function (connection) {
       socket = connection;
       connection.addEventListener("close", function () {
+        reconnecting = false;
         if (!intentionalSocketClose) scheduleReconnect();
       });
+    }).catch(function (error) {
+      reconnecting = false;
+      throw error;
     });
   }
   window.addEventListener("online", function () {
-    if (room && (!socket || socket.readyState !== WebSocket.OPEN)) {
+    if (room && !reconnecting && (!socket || socket.readyState !== WebSocket.OPEN)) {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       reconnectTimer = null;
       openRoomSocket(true).catch(scheduleReconnect);
@@ -265,8 +272,12 @@
     } catch (error) { setStatus($("authStatus"), error.message, "bad"); }
   });
   $("logout").addEventListener("click", function () {
+    intentionalSocketClose = true;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = null;
     if (socket) socket.close();
-    socket = null; api.logout(); updateAuthStatus("از حساب خارج شدی.");
+    socket = null; room = null; reconnecting = false;
+    api.logout(); updateAuthStatus("از حساب خارج شدی.");
   });
   $("createRoom").addEventListener("click", async function () {
     try { requireLogin(); var created = await api.createRoom($("roomTitle").value.trim() || "کلاس آزمایشی"); await enterRoom(created); }
