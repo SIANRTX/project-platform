@@ -3,6 +3,7 @@
   var api = window.HKApi;
   var $ = function (id) { return document.getElementById(id); };
   var socket = null, room = null, activeBoard = null, tool = "pen", drawing = false, stroke = null;
+  var reconnectTimer = null, reconnectAttempts = 0, intentionalSocketClose = false, reconnecting = false;
   var canvas = $("board"), ctx = canvas.getContext("2d");
   var status = $("connectionStatus");
 
@@ -111,7 +112,13 @@
     }
   }
   function enterRoom(nextRoom) {
+    intentionalSocketClose = true;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = null;
     if (socket) socket.close();
+    socket = null;
+    intentionalSocketClose = false;
+    reconnectAttempts = 0;
     room = nextRoom;
     activeBoard = room.boards[0] || null;
     $("roomTitleText").textContent = room.title;
@@ -123,10 +130,54 @@
     renderBoards();
     renderMessages(room.messages || []);
     setStatus(status, "در حال ایجاد ارتباط زنده…");
-    return api.connectRoom(room.code, handleEvent, function (message) {
-      setStatus(status, "وضعیت اتصال: " + message, message === "متصل" ? "ok" : "bad");
-    }).then(function (connection) { socket = connection; });
+    return openRoomSocket(false).catch(function (error) {
+      setStatus(status, "اتصال اولیه برقرار نشد؛ تلاش مجدد خودکار انجام می‌شود. " + (error.message || ""), "bad");
+      scheduleReconnect();
+    });
   }
+  function scheduleReconnect() {
+    if (!room || intentionalSocketClose || reconnectTimer || !navigator.onLine) return;
+    reconnectAttempts += 1;
+    var delay = Math.min(30000, 1000 * Math.pow(2, Math.min(reconnectAttempts - 1, 5)));
+    setStatus(status, "اتصال قطع شده؛ تلاش مجدد در " + Math.ceil(delay / 1000) + " ثانیه…", "bad");
+    reconnectTimer = setTimeout(function () {
+      reconnectTimer = null;
+      openRoomSocket(true).catch(function () { scheduleReconnect(); });
+    }, delay);
+  }
+  function openRoomSocket(isReconnect) {
+    if (!room) return Promise.reject(new Error("کلاس فعالی وجود ندارد."));
+    reconnecting = true;
+    return api.connectRoom(room.code, handleEvent, function (message) {
+      if (message === "متصل") {
+        reconnectAttempts = 0;
+        reconnecting = false;
+        setStatus(status, "اتصال زنده برقرار شد.", "ok");
+      } else {
+        setStatus(status, "وضعیت اتصال: " + message, "bad");
+        if (message === "قطع اتصال" || message === "خطای ارتباط") scheduleReconnect();
+      }
+    }).then(function (connection) {
+      socket = connection;
+      connection.addEventListener("close", function () {
+        reconnecting = false;
+        if (!intentionalSocketClose) scheduleReconnect();
+      });
+    }).catch(function (error) {
+      reconnecting = false;
+      throw error;
+    });
+  }
+  window.addEventListener("online", function () {
+    if (room && !reconnecting && (!socket || socket.readyState !== WebSocket.OPEN)) {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+      openRoomSocket(true).catch(scheduleReconnect);
+    }
+  });
+  window.addEventListener("offline", function () {
+    setStatus(status, "این دستگاه آفلاین است؛ با برگشت اینترنت اتصال خودکار برقرار می‌شود.", "bad");
+  });
   function broadcastBoard() {
     if (!room || !activeBoard) return;
     var payload = { type: "board_update", board_id: activeBoard.id, strokes: activeBoard.strokes };
@@ -175,6 +226,31 @@
       setStatus($("serverStatus"), "سرور فعال است · دیتابیس: " + result.database + " · نسخه API: " + result.api_version, "ok");
     } catch (error) { setStatus($("serverStatus"), error.message, "bad"); }
   });
+  $("runNetworkTest").addEventListener("click", async function () {
+    var button = $("runNetworkTest");
+    button.disabled = true;
+    setStatus($("networkStatus"), "در حال اندازه‌گیری تأخیر ارتباط با سرور…");
+    try {
+      if (!api.apiBase()) throw new Error("ابتدا آدرس API را وارد و بررسی کن.");
+      var samples = [];
+      for (var i = 0; i < 5; i++) {
+        var started = performance.now();
+        var response = await fetch(api.apiBase() + "/healthz?probe=" + Date.now() + "-" + i, { cache: "no-store" });
+        if (!response.ok) throw new Error("سرور در آزمایش پاسخ سالم نداد.");
+        await response.json();
+        samples.push(Math.round(performance.now() - started));
+      }
+      samples.sort(function (a, b) { return a - b; });
+      var median = samples[2];
+      var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      var hint = connection && connection.effectiveType ? " · نوع شبکه مرورگر: " + connection.effectiveType : "";
+      var grade = median < 180 ? "پاسخ سرور سریع" : median < 400 ? "پاسخ متوسط" : "تأخیر زیاد";
+      var extra = connection && connection.downlink ? " · سرعت تخمینی مرورگر: " + connection.downlink + " Mbps" : "";
+      setStatus($("networkStatus"), grade + " · میانه تأخیر: " + median + " ms" + hint + extra + " · این آزمایش کیفیت کامل صدا/تصویر را تضمین نمی‌کند.", median < 400 ? "ok" : "bad");
+    } catch (error) {
+      setStatus($("networkStatus"), error.message || String(error), "bad");
+    } finally { button.disabled = false; }
+  });
   function updateAuthStatus(message) {
     var current = api.user();
     setStatus($("authStatus"), current ? message + " · واردشده: " + current.name : message, current ? "ok" : "");
@@ -196,8 +272,12 @@
     } catch (error) { setStatus($("authStatus"), error.message, "bad"); }
   });
   $("logout").addEventListener("click", function () {
+    intentionalSocketClose = true;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = null;
     if (socket) socket.close();
-    socket = null; api.logout(); updateAuthStatus("از حساب خارج شدی.");
+    socket = null; room = null; reconnecting = false;
+    api.logout(); updateAuthStatus("از حساب خارج شدی.");
   });
   $("createRoom").addEventListener("click", async function () {
     try { requireLogin(); var created = await api.createRoom($("roomTitle").value.trim() || "کلاس آزمایشی"); await enterRoom(created); }
@@ -242,5 +322,5 @@
     socket.send(JSON.stringify({ type: "chat", text: text }));
     $("chatInput").value = "";
   });
-  window.addEventListener("pagehide", function () { if (socket) socket.close(); });
+  window.addEventListener("pagehide", function () { intentionalSocketClose = true; if (reconnectTimer) clearTimeout(reconnectTimer); if (socket) socket.close(); });
 })();
