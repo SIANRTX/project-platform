@@ -34,8 +34,10 @@ function removeParticipant(identity){$("#hk-tile-"+CSS.escape(identity))?.remove
 function attachTrack(track,publication,participant){
   const el=tile(participant.identity,participant.name||participant.identity,track.kind==="video");
   if(!el)return;
-  track.attach(el);
-  const video=el.querySelector("video");if(video){video.autoplay=true;video.playsInline=true;}
+  let media=el.querySelector(track.kind);
+  if(!media){media=document.createElement(track.kind);media.autoplay=true;media.playsInline=true;if(track.kind==="audio")media.hidden=true;el.append(media);}
+  track.attach(media);
+  if(track.kind==="video"){media.autoplay=true;media.playsInline=true;}
 }
 async function mount(config){
   const ui=ensureUI();if(!ui)return;
@@ -44,7 +46,7 @@ async function mount(config){
   const response=await fetch(config.apiBase+"/api/rooms/"+encodeURIComponent(config.roomCode)+"/media-token",{method:"POST",headers:{Authorization:"Bearer "+config.token}});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.detail||"گرفتن مجوز تماس ناموفق بود.");
-  const room=new Room({adaptiveStream:true,dynacast:true,stopLocalTrackOnUnpublish:true,videoCaptureDefaults:{resolution:VideoPresets.h360,resolution:{width:640,height:360},frameRate:15},publishDefaults:{videoSimulcastLayers:[VideoPresets.h180,VideoPresets.h360]} ,rtcConfig:payload.ice_servers?.length?{iceServers:payload.ice_servers}:undefined});
+  const room=new Room({adaptiveStream:true,dynacast:true,stopLocalTrackOnUnpublish:true,videoCaptureDefaults:{resolution:VideoPresets.h360.resolution,frameRate:15},publishDefaults:{videoSimulcastLayers:[VideoPresets.h180,VideoPresets.h360]} ,rtcConfig:payload.ice_servers?.length?{iceServers:payload.ice_servers}:undefined});
   active={room,roomCode:config.roomCode,mic:false,camera:false,share:false,config};
   room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>attachTrack(track,publication,participant));
   room.on(RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(node=>node.remove()));
@@ -71,7 +73,7 @@ async function mount(config){
   syncButtons();
 }
 async function toggleMic(){if(!active)return;try{active.mic=!active.mic;await active.room.localParticipant.setMicrophoneEnabled(active.mic);syncButtons();}catch(e){active.mic=false;syncButtons();status("دسترسی میکروفون برقرار نشد: "+e.message);}}
-async function toggleCamera(){if(!active)return;try{active.camera=!active.camera;await active.room.localParticipant.setCameraEnabled(active.camera,{resolution:VideoPresets.h360,frameRate:15});syncButtons();}catch(e){active.camera=false;syncButtons();status("دسترسی دوربین برقرار نشد: "+e.message);}}
+async function toggleCamera(){if(!active)return;try{active.camera=!active.camera;await active.room.localParticipant.setCameraEnabled(active.camera,{resolution:VideoPresets.h360.resolution,frameRate:15});syncButtons();}catch(e){active.camera=false;syncButtons();status("دسترسی دوربین برقرار نشد: "+e.message);}}
 async function toggleShare(){if(!active)return;try{active.share=!active.share;await active.room.localParticipant.setScreenShareEnabled(active.share,{audio:false});syncButtons();}catch(e){active.share=false;syncButtons();status("اشتراک صفحه انجام نشد: "+e.message);}}
 function syncButtons(){if(!active)return;const ui=ensureUI();if(!ui)return;const m=ui.controls.querySelector("[data-hk-mic]"),c=ui.controls.querySelector("[data-hk-camera]"),s=ui.controls.querySelector("[data-hk-share]");m.setAttribute("aria-pressed",String(active.mic));c.setAttribute("aria-pressed",String(active.camera));m.textContent=active.mic?"🎙️ خاموش‌کردن میکروفون":"🎙️ روشن‌کردن میکروفون";c.textContent=active.camera?"📷 خاموش‌کردن دوربین":"📷 روشن‌کردن دوربین";s.textContent=active.share?"⏹️ توقف اشتراک صفحه":"🖥️ اشتراک صفحه";}
 async function disconnect(){if(!active)return;const old=active;active=null;try{await old.room.disconnect();}catch{}}
