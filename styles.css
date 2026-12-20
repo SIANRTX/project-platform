@@ -2413,3 +2413,40 @@ body.live-class-active .content{padding:0!important;margin:0!important}
     grid-row:auto!important;
   }
 }
+
+
+/* Desktop single-panel height: use a definite grid track and height.
+   Do not switch the stack to an auto-height flex container: it can shrink
+   to the visible panel's content height instead of filling the classroom. */
+@media screen and (min-width:801px){
+  body.live-class-active .live-standalone #liveLayout{
+    height:100%!important;
+    min-height:0!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:stretch!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack{
+    display:grid!important;
+    height:100%!important;
+    min-height:0!important;
+    align-self:stretch!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+    align-content:stretch!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"],
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"]{
+    display:grid!important;
+    height:100%!important;
+    grid-template-rows:minmax(0,1fr)!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"]>.live-box-chat,
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"]>.live-box-people{
+    display:flex!important;
+    height:100%!important;
+    min-height:0!important;
+    align-self:stretch!important;
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+}
