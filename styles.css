@@ -2351,3 +2351,15 @@ body.live-class-active .content{padding:0!important;margin:0!important}
     gap:7px!important;
   }
 }
+
+
+/* Single-panel grid fix: use the grid-template shorthand so stale row/area
+   declarations cannot leave an unused implicit track in either open state. */
+@media screen and (min-width:801px){
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"]{
+    grid-template:"chat" minmax(0,1fr) / minmax(0,1fr)!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"]{
+    grid-template:"people" minmax(0,1fr) / minmax(0,1fr)!important;
+  }
+}
