@@ -2223,3 +2223,73 @@ body.live-class-active .content{padding:0!important;margin:0!important}
     grid-template-areas:"stage side"!important;
   }
 }
+
+
+/* Desktop classroom layout repair v2.
+   Keep the side stack as ONE grid item. Earlier display:contents rules let its
+   children escape the two-column layout and become implicit grid items. */
+@media screen and (min-width:801px){
+  body.live-class-active .live-standalone #liveLayout{
+    display:grid!important;
+    position:relative!important;
+    grid-template-columns:minmax(0,1.65fr) minmax(300px,.8fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    grid-template-areas:"stage side"!important;
+    align-items:stretch!important;
+    gap:10px!important;
+    flex:1 1 0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:hidden!important;
+  }
+  body.live-class-active .live-standalone #liveLayout > .live-box-stage{
+    grid-area:stage!important;
+    grid-column:1!important;grid-row:1!important;
+    display:flex!important;position:relative!important;
+    width:100%!important;height:100%!important;
+    min-width:0!important;min-height:0!important;
+    margin:0!important;overflow:hidden!important;
+  }
+  body.live-class-active .live-standalone #liveLayout > #liveSideStack{
+    grid-area:side!important;
+    grid-column:2!important;grid-row:1!important;
+    display:grid!important;
+    position:relative!important;inset:auto!important;float:none!important;
+    transform:none!important;translate:none!important;
+    width:100%!important;height:100%!important;
+    min-width:0!important;min-height:0!important;
+    max-width:none!important;max-height:none!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:"people" "chat"!important;
+    gap:10px!important;overflow:hidden!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack > .live-box-people{
+    grid-area:people!important;grid-column:1!important;grid-row:1!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack > .live-box-chat{
+    grid-area:chat!important;grid-column:1!important;grid-row:2!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack > .live-box-people,
+  body.live-class-active .live-standalone #liveSideStack > .live-box-chat{
+    display:flex!important;position:relative!important;inset:auto!important;
+    width:100%!important;height:100%!important;min-width:0!important;
+    min-height:0!important;max-width:none!important;max-height:none!important;
+    margin:0!important;overflow:hidden!important;flex-direction:column!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"] > .live-box-chat,
+  body.live-class-active .live-standalone #liveSideStack[data-people-open="false"] > .live-box-people{display:none!important}
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"],
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"]{grid-template-rows:minmax(0,1fr)!important}
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"] > .live-box-chat{grid-row:1!important}
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"] > .live-box-people{grid-row:1!important}
+  body.live-class-active .live-standalone #liveLayout > .live-box-stage .live-stage-screen{
+    position:relative!important;inset:auto!important;width:100%!important;
+    height:auto!important;min-height:0!important;flex:1 1 auto!important;
+  }
+}
+@media screen and (min-width:801px) and (max-width:1050px){
+  body.live-class-active .live-standalone #liveLayout{grid-template-columns:minmax(0,1.45fr) minmax(260px,.85fr)!important;gap:7px!important}
+}
