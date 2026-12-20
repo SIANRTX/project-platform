@@ -2225,9 +2225,9 @@ body.live-class-active .content{padding:0!important;margin:0!important}
 }
 
 
-/* Desktop classroom layout repair v2.
-   Keep the side stack as ONE grid item. Earlier display:contents rules let its
-   children escape the two-column layout and become implicit grid items. */
+/* Live classroom layout — single source of truth.
+   Desktop: stage + side column; one open panel fills the side column,
+   two panels split it evenly. With stage collapsed, panels use the full row. */
 @media screen and (min-width:801px){
   body.live-class-active .live-standalone #liveLayout{
     display:grid!important;
@@ -2237,75 +2237,69 @@ body.live-class-active .content{padding:0!important;margin:0!important}
     grid-template-areas:"stage side"!important;
     align-items:stretch!important;
     gap:10px!important;
-    flex:1 1 0!important;
     width:100%!important;
-    height:auto!important;
+    height:100%!important;
+    min-width:0!important;
     min-height:0!important;
     max-height:none!important;
     overflow:hidden!important;
   }
   body.live-class-active .live-standalone #liveLayout > .live-box-stage{
     grid-area:stage!important;
-    grid-column:1!important;grid-row:1!important;
-    display:flex!important;position:relative!important;
-    width:100%!important;height:100%!important;
-    min-width:0!important;min-height:0!important;
-    margin:0!important;overflow:hidden!important;
+    display:flex!important;
+    position:relative!important;
+    width:100%!important;
+    height:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    margin:0!important;
+    overflow:hidden!important;
   }
   body.live-class-active .live-standalone #liveLayout > #liveSideStack{
     grid-area:side!important;
-    grid-column:2!important;grid-row:1!important;
     display:grid!important;
-    position:relative!important;inset:auto!important;float:none!important;
-    transform:none!important;translate:none!important;
-    width:100%!important;height:100%!important;
-    min-width:0!important;min-height:0!important;
-    max-width:none!important;max-height:none!important;
+    position:relative!important;
+    inset:auto!important;
+    grid-column:2!important;
+    grid-row:1!important;
     grid-template-columns:minmax(0,1fr)!important;
     grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
     grid-template-areas:"people" "chat"!important;
-    gap:10px!important;overflow:hidden!important;
+    align-content:stretch!important;
+    align-items:stretch!important;
+    gap:10px!important;
+    width:100%!important;
+    height:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:none!important;
+    max-height:none!important;
+    margin:0!important;
+    overflow:hidden!important;
   }
   body.live-class-active .live-standalone #liveSideStack > .live-box-people{
-    grid-area:people!important;grid-column:1!important;grid-row:1!important;
+    grid-area:people!important;
   }
   body.live-class-active .live-standalone #liveSideStack > .live-box-chat{
-    grid-area:chat!important;grid-column:1!important;grid-row:2!important;
+    grid-area:chat!important;
   }
   body.live-class-active .live-standalone #liveSideStack > .live-box-people,
   body.live-class-active .live-standalone #liveSideStack > .live-box-chat{
-    display:flex!important;position:relative!important;inset:auto!important;
-    width:100%!important;height:100%!important;min-width:0!important;
-    min-height:0!important;max-width:none!important;max-height:none!important;
-    margin:0!important;overflow:hidden!important;flex-direction:column!important;
+    display:flex!important;
+    flex-direction:column!important;
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    height:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:100%!important;
+    max-height:none!important;
+    margin:0!important;
+    overflow:hidden!important;
   }
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"] > .live-box-chat,
-  body.live-class-active .live-standalone #liveSideStack[data-people-open="false"] > .live-box-people{display:none!important}
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"],
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"]{grid-template-rows:minmax(0,1fr)!important}
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"] > .live-box-chat{grid-row:1!important}
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"] > .live-box-people{grid-row:1!important}
-  body.live-class-active .live-standalone #liveLayout > .live-box-stage .live-stage-screen{
-    position:relative!important;inset:auto!important;width:100%!important;
-    height:auto!important;min-height:0!important;flex:1 1 auto!important;
-  }
-}
-@media screen and (min-width:801px) and (max-width:1050px){
-  body.live-class-active .live-standalone #liveLayout{grid-template-columns:minmax(0,1.45fr) minmax(260px,.85fr)!important;gap:7px!important}
-}
 
-
-/* Classroom panel state rules v3: one panel fills the side column,
-   no side panels gives the stage the full width, and stage toggle wins
-   over all legacy display rules. */
-@media screen and (min-width:801px){
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="false"]{
-    display:none!important;
-  }
-  body.live-class-active .live-standalone #liveLayout:has(> #liveSideStack[data-chat-open="false"][data-people-open="false"]){
-    grid-template-columns:minmax(0,1fr)!important;
-    grid-template-areas:"stage"!important;
-  }
+  /* Only one visible panel: assign the sole grid track to that panel. */
   body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"]{
     grid-template-rows:minmax(0,1fr)!important;
     grid-template-areas:"chat"!important;
@@ -2314,13 +2308,21 @@ body.live-class-active .content{padding:0!important;margin:0!important}
     grid-template-rows:minmax(0,1fr)!important;
     grid-template-areas:"people"!important;
   }
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"] > .live-box-chat,
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"] > .live-box-people{
-    grid-column:1!important;grid-row:1!important;
-    display:flex!important;
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"] > .live-box-chat,
+  body.live-class-active .live-standalone #liveSideStack[data-people-open="false"] > .live-box-people{
+    display:none!important;
   }
 
-  /* Explicit stage collapse layout: panels take over the available canvas. */
+  /* Neither panel: hide the stack and let the stage occupy the full width. */
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="false"]{
+    display:none!important;
+  }
+  body.live-class-active .live-standalone #liveLayout:has(> #liveSideStack[data-chat-open="false"][data-people-open="false"]){
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"stage"!important;
+  }
+
+  /* Collapsed stage: the side panels take over the full classroom canvas. */
   body.live-class-active .live-standalone.stage-collapsed #liveLayout{
     grid-template-columns:minmax(0,1fr)!important;
     grid-template-areas:"side"!important;
@@ -2328,125 +2330,24 @@ body.live-class-active .content{padding:0!important;margin:0!important}
   body.live-class-active .live-standalone.stage-collapsed #liveLayout > .live-box-stage{
     display:none!important;
   }
-  body.live-class-active .live-standalone.stage-collapsed #liveSideStack{
-    display:grid!important;
-    grid-column:1!important;grid-row:1!important;
+  body.live-class-active .live-standalone.stage-collapsed #liveLayout > #liveSideStack{
+    grid-column:1!important;
+    grid-row:1!important;
   }
   body.live-class-active .live-standalone.stage-collapsed #liveSideStack[data-chat-open="true"][data-people-open="true"]{
     grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
     grid-template-rows:minmax(0,1fr)!important;
     grid-template-areas:"people chat"!important;
   }
-  body.live-class-active .live-standalone.stage-collapsed #liveSideStack[data-chat-open="true"][data-people-open="true"] > .live-box-people{grid-column:1!important;grid-row:1!important}
-  body.live-class-active .live-standalone.stage-collapsed #liveSideStack[data-chat-open="true"][data-people-open="true"] > .live-box-chat{grid-column:2!important;grid-row:1!important}
   body.live-class-active .live-standalone.stage-collapsed #liveSideStack[data-chat-open="true"][data-people-open="false"],
   body.live-class-active .live-standalone.stage-collapsed #liveSideStack[data-chat-open="false"][data-people-open="true"]{
     grid-template-columns:minmax(0,1fr)!important;
     grid-template-rows:minmax(0,1fr)!important;
   }
 }
-
-
-/* Single visible side panel must stretch across the complete classroom height.
-   Define the parent grid row explicitly; otherwise its implicit auto row can
-   size to content and leave unused space beneath the panel. */
-@media screen and (min-width:801px){
+@media screen and (min-width:801px) and (max-width:1050px){
   body.live-class-active .live-standalone #liveLayout{
-    grid-template-rows:minmax(0,1fr)!important;
-    align-items:stretch!important;
-  }
-  body.live-class-active .live-standalone #liveSideStack{
-    align-self:stretch!important;
-    height:100%!important;
-    min-height:0!important;
-    grid-auto-rows:minmax(0,1fr)!important;
-  }
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"],
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"]{
-    grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:minmax(0,1fr)!important;
-    align-content:stretch!important;
-  }
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"] > .live-box-chat,
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"] > .live-box-people{
-    align-self:stretch!important;
-    height:100%!important;
-    min-height:0!important;
-    grid-row:1!important;
-  }
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="true"]{
-    grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
-    align-content:stretch!important;
-  }
-}
-
-
-/* Final desktop single-panel sizing fix.
-   A one-child flex stack avoids the legacy two-row grid tracks that were
-   still constraining a lone visible panel after the earlier grid overrides. */
-@media screen and (min-width:801px){
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"],
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"]{
-    display:flex!important;
-    flex-direction:column!important;
-    align-items:stretch!important;
-    justify-content:stretch!important;
-    grid-template-columns:none!important;
-    grid-template-rows:none!important;
-    grid-auto-rows:auto!important;
-    align-content:stretch!important;
-    height:auto!important;
-    min-height:0!important;
-    align-self:stretch!important;
-  }
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"] > .live-box-chat,
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"] > .live-box-people{
-    display:flex!important;
-    flex:1 1 0!important;
-    width:100%!important;
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    align-self:stretch!important;
-    grid-area:auto!important;
-    grid-column:auto!important;
-    grid-row:auto!important;
-  }
-}
-
-
-/* Desktop single-panel height: use a definite grid track and height.
-   Do not switch the stack to an auto-height flex container: it can shrink
-   to the visible panel's content height instead of filling the classroom. */
-@media screen and (min-width:801px){
-  body.live-class-active .live-standalone #liveLayout{
-    height:100%!important;
-    min-height:0!important;
-    grid-template-rows:minmax(0,1fr)!important;
-    align-items:stretch!important;
-  }
-  body.live-class-active .live-standalone #liveSideStack{
-    display:grid!important;
-    height:100%!important;
-    min-height:0!important;
-    align-self:stretch!important;
-    grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
-    align-content:stretch!important;
-  }
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"],
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"]{
-    display:grid!important;
-    height:100%!important;
-    grid-template-rows:minmax(0,1fr)!important;
-  }
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"]>.live-box-chat,
-  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"]>.live-box-people{
-    display:flex!important;
-    height:100%!important;
-    min-height:0!important;
-    align-self:stretch!important;
-    grid-column:1!important;
-    grid-row:1!important;
+    grid-template-columns:minmax(0,1.45fr) minmax(260px,.85fr)!important;
+    gap:7px!important;
   }
 }
