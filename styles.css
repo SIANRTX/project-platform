@@ -2379,3 +2379,37 @@ body.live-class-active .content{padding:0!important;margin:0!important}
     align-content:stretch!important;
   }
 }
+
+
+/* Final desktop single-panel sizing fix.
+   A one-child flex stack avoids the legacy two-row grid tracks that were
+   still constraining a lone visible panel after the earlier grid overrides. */
+@media screen and (min-width:801px){
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"],
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"]{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    grid-template-columns:none!important;
+    grid-template-rows:none!important;
+    grid-auto-rows:auto!important;
+    align-content:stretch!important;
+    height:auto!important;
+    min-height:0!important;
+    align-self:stretch!important;
+  }
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="true"][data-people-open="false"] > .live-box-chat,
+  body.live-class-active .live-standalone #liveSideStack[data-chat-open="false"][data-people-open="true"] > .live-box-people{
+    display:flex!important;
+    flex:1 1 0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    align-self:stretch!important;
+    grid-area:auto!important;
+    grid-column:auto!important;
+    grid-row:auto!important;
+  }
+}
