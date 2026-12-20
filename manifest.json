@@ -6,7 +6,7 @@
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "minimal-ui",
   "background_color": "#f6f7fb",
   "theme_color": "#10131d",
   "icons": [
@@ -16,5 +16,10 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
+  ],
+  "id": "./",
+  "display_override": [
+    "minimal-ui",
+    "standalone"
   ]
 }
