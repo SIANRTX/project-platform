@@ -2186,3 +2186,40 @@ body.live-class-active .content{padding:0!important;margin:0!important}
     gap:7px!important;
   }
 }
+
+
+/* Final desktop override: keep the three classroom areas in a stable two-column grid.
+   The previous 801–1050px rule accidentally reintroduced a third implicit column,
+   pushing the side stack to the far edge and collapsing its panels. */
+@media (min-width:801px){
+  .live-standalone .live-layout{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.55fr) minmax(240px,.85fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    grid-template-areas:"stage side"!important;
+    align-items:stretch!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    gap:10px!important;
+  }
+  .live-standalone .live-layout>.live-box-stage{grid-area:stage!important;min-height:0!important;height:100%!important}
+  .live-standalone .live-layout>.live-side-stack{
+    grid-area:side!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:"people" "chat"!important;
+    width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  }
+  .live-standalone .live-side-stack>.live-box-people{grid-area:people!important}
+  .live-standalone .live-side-stack>.live-box-chat{grid-area:chat!important}
+  .live-standalone .live-side-stack>.live-box-people,
+  .live-standalone .live-side-stack>.live-box-chat{width:100%!important;height:100%!important;min-height:0!important}
+}
+@media (min-width:801px) and (max-width:1050px){
+  .live-standalone .live-layout{
+    grid-template-columns:minmax(0,1.4fr) minmax(210px,.8fr)!important;
+    grid-template-areas:"stage side"!important;
+  }
+}
