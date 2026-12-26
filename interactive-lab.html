@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="آزمایشگاه تعاملی هم‌کلاسی؛ شبیه‌سازی‌های علمی PhET و ابزارهای ریاضی Desmos">
+<title>آزمایشگاه تعاملی | هم‌کلاسی</title>
+<link rel="icon" type="image/svg+xml" href="./assets/hamkelasi-mark.svg">
+<style>
+:root{color-scheme:light;--ink:#20263a;--muted:#7d8498;--line:#e7e9f1;--purple:#6d5ce7;--purple-dark:#5142c5;--surface:#fff;--bg:#f5f6fb;--shadow:0 12px 35px #25204b0b;font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}
+.topbar{min-height:68px;background:#171b2b;color:#fff;padding:12px clamp(14px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;font-weight:800}.brand-mark{width:37px;height:37px;border-radius:12px;background:#7869ef;display:grid;place-items:center;font-size:19px}.brand small{display:block;color:#aeb3c5;font-size:10px;font-weight:400;margin-top:3px}
+.back-link{color:#d9dced;text-decoration:none;font-size:12px;border:1px solid #ffffff26;border-radius:10px;padding:9px 13px}.back-link:hover{background:#ffffff12}
+.page{max-width:1500px;margin:auto;padding:clamp(14px,3vw,34px)}
+.intro{background:linear-gradient(115deg,#242a43,#39305f 60%,#5445a9);color:#fff;border-radius:22px;padding:clamp(20px,4vw,36px);display:flex;justify-content:space-between;align-items:center;gap:24px;overflow:hidden;position:relative}
+.intro:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff24;border-radius:50%;left:5%;top:-155px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
+.eyebrow{font-size:11px;color:#c5bcff;margin-bottom:10px}.intro h1{font-size:clamp(23px,3vw,34px);margin:0 0 10px}.intro p{max-width:680px;color:#d4d5e5;font-size:13px;line-height:2;margin:0}.intro-mark{font-size:58px;opacity:.8;z-index:1;flex:none}
+.tabs{display:flex;gap:10px;margin:20px 0 16px}.main-tab{border:1px solid var(--line);background:#fff;color:#5e6478;border-radius:13px;padding:13px 20px;display:flex;align-items:center;gap:10px;font-weight:700;box-shadow:var(--shadow)}.main-tab .tab-icon{width:30px;height:30px;border-radius:9px;background:#f0edff;color:var(--purple);display:grid;place-items:center;font-size:17px}.main-tab[aria-selected=true]{background:var(--purple);border-color:var(--purple);color:#fff}.main-tab[aria-selected=true] .tab-icon{background:#ffffff20;color:#fff}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.4vw,23px);box-shadow:var(--shadow)}.panel[hidden]{display:none}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:17px}.panel-head h2{font-size:19px;margin:0 0 7px}.panel-head p{font-size:11px;color:var(--muted);line-height:1.9;margin:0;max-width:720px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;flex:none}.action-btn{border:1px solid var(--line);background:#fff;color:#454b60;border-radius:9px;padding:9px 12px;font-size:11px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}.action-btn.primary{background:var(--purple);color:#fff;border-color:var(--purple)}.action-btn:hover{border-color:#b9b1f5}
+.catalog-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.search-wrap{position:relative;flex:1 1 220px}.search-wrap input,.category-select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:#fbfbfe;color:var(--ink);padding:0 12px;outline:none;font-size:12px}.search-wrap input:focus,.category-select:focus{border-color:#9c91ef;box-shadow:0 0 0 3px #7968e918}.category-select{width:auto;min-width:155px}
+.lab-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,.82fr);gap:15px;align-items:start}
+.workspace{min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f7f8fc}
+.workspace-top{min-height:52px;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.workspace-title{min-width:0}.workspace-title strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.workspace-title small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.frame-actions{display:flex;gap:6px;flex:none}.icon-action{width:34px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#596078;font-size:15px}.frame-shell{height:min(72vh,790px);min-height:470px;background:#fff;position:relative}.frame-shell iframe{display:block;width:100%;height:100%;border:0;background:#fff}.frame-placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;color:var(--muted);font-size:12px;line-height:2;background:#fff}.frame-placeholder[hidden]{display:none}
+.sim-list{min-width:0}.list-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:12px}.list-heading small{font-size:10px;color:var(--muted);font-weight:400}.sim-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:680px;overflow:auto;padding:1px 2px 2px}
+.sim-card{border:1px solid var(--line);border-radius:12px;background:#fff;text-align:right;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,background .15s}.sim-card:hover{border-color:#c4bcff}.sim-card[aria-pressed=true]{border-color:var(--purple);background:#f7f5ff;box-shadow:0 0 0 2px #7968e915}.sim-card .sim-symbol{width:32px;height:32px;border-radius:10px;background:#f0edff;color:#6d5ce7;display:grid;place-items:center;font-size:16px}.sim-card strong{font-size:11px;line-height:1.7}.sim-card small{font-size:9px;color:var(--muted);line-height:1.7}.empty-state{grid-column:1/-1;border:1px dashed #d9dbe6;border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:11px}
+.category-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}.category-pill{border:1px solid var(--line);background:#fff;color:#70768a;border-radius:20px;padding:7px 10px;font-size:10px}.category-pill[aria-pressed=true]{background:#eeeaff;color:#5b4bd0;border-color:#d6d0ff}
+.desmos-layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:14px}.desmos-tools{display:grid;gap:7px;align-content:start}.desmos-tool{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px;text-align:right;display:flex;align-items:center;gap:10px;color:var(--ink)}.desmos-tool[aria-pressed=true]{border-color:var(--purple);background:#f7f5ff}.desmos-tool .tool-symbol{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#eaf3ff;color:#3978bb;font-size:16px;flex:none}.desmos-tool strong{display:block;font-size:11px}.desmos-tool small{display:block;font-size:9px;color:var(--muted);margin-top:4px}
+.desmos-workspace .frame-shell{height:min(76vh,850px);min-height:520px}
+.info-strip{margin-top:14px;padding:12px 14px;background:#f7f6ff;border:1px solid #e8e4ff;border-radius:11px;color:#67617f;font-size:10px;line-height:2}
+.footer-note{text-align:center;color:#969bad;font-size:10px;padding:20px 8px 5px;line-height:2}
+body.embed-fullscreen .frame-shell{height:100vh;min-height:0}
+@media(max-width:980px){.lab-layout{grid-template-columns:1fr}.sim-list{order:1}.workspace{order:2}.sim-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:none}.desmos-layout{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:680px){.topbar{min-height:58px}.brand small{display:none}.back-link{font-size:10px;padding:8px 10px}.page{padding:12px}.intro{border-radius:16px;padding:20px}.intro-mark{font-size:40px}.intro p{font-size:11px}.tabs{gap:7px;margin:13px 0}.main-tab{flex:1;justify-content:center;padding:10px 8px;font-size:11px}.main-tab .tab-icon{width:26px;height:26px}.panel{padding:12px;border-radius:14px}.panel-head{display:block}.head-actions{margin-top:12px}.head-actions .action-btn{flex:1}.panel-head h2{font-size:17px}.catalog-tools{gap:7px}.category-select{flex:1}.sim-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sim-card{padding:10px}.frame-shell{height:68vh;min-height:390px}.desmos-layout{grid-template-columns:1fr}.desmos-tools{display:flex;overflow-x:auto;padding-bottom:5px;scroll-snap-type:x mandatory}.desmos-tool{min-width:145px;scroll-snap-align:start;padding:9px}.desmos-workspace .frame-shell{height:72vh;min-height:430px}.workspace-top{align-items:flex-start}.workspace-title strong{max-width:48vw}.icon-action{width:32px}.info-strip{font-size:9px}}
+@media(max-width:380px){.intro-mark{display:none}.sim-grid{grid-template-columns:1fr 1fr}.sim-card strong{font-size:10px}.main-tab{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="./index.html"><span class="brand-mark">هـ</span><span>هم‌کلاسی<small>آزمایشگاه تعاملی</small></span></a>
+ <a class="back-link" href="./index.html">← بازگشت به هم‌کلاسی</a>
+</header>
+<main class="page">
+ <section class="intro">
+  <div><div class="eyebrow">یادگیری با تجربه و کشف</div><h1>آزمایشگاه تعاملی</h1><p>آزمایش‌های علمی PhET و ابزارهای ریاضی Desmos را جداگانه باز کن، پارامترها را تغییر بده و نتیجه را همان لحظه ببین. ابزارها مستقیماً از سرویس رسمی خودشان اجرا می‌شوند.</p></div>
+  <div class="intro-mark" aria-hidden="true">⚗</div>
+ </section>
+ <div class="tabs" role="tablist" aria-label="انتخاب مجموعه ابزار">
+  <button class="main-tab" id="tab-phet" type="button" role="tab" aria-selected="true" aria-controls="panel-phet"><span class="tab-icon">⚗</span> شبیه‌سازی‌های PhET</button>
+  <button class="main-tab" id="tab-desmos" type="button" role="tab" aria-selected="false" aria-controls="panel-desmos"><span class="tab-icon">ƒx</span> ابزارهای Desmos</button>
+ </div>
+ <section class="panel" id="panel-phet" role="tabpanel" aria-labelledby="tab-phet">
+  <div class="panel-head"><div><h2>آزمایشگاه علمی PhET</h2><p>شبیه‌سازی‌های تعاملی فیزیک، شیمی، ریاضی، زیست‌شناسی و علوم زمین. یک آزمایش را انتخاب کن تا در محیط همین صفحه اجرا شود.</p></div><div class="head-actions"><a class="action-btn primary" href="https://phet.colorado.edu/fa/simulations" target="_blank" rel="noopener noreferrer">مشاهده همه شبیه‌سازی‌ها ↗</a></div></div>
+  <div class="catalog-tools"><label class="search-wrap"><input id="phetSearch" type="search" placeholder="جست‌وجوی شبیه‌سازی…" aria-label="جست‌وجوی شبیه‌سازی‌های PhET"></label><select class="category-select" id="phetCategory" aria-label="دسته‌بندی شبیه‌سازی"><option value="all">همه موضوعات</option><option value="فیزیک">فیزیک</option><option value="شیمی">شیمی</option><option value="ریاضی">ریاضی</option><option value="زیست‌شناسی">زیست‌شناسی</option><option value="علوم زمین و فضا">علوم زمین و فضا</option></select></div>
+  <div class="lab-layout">
+   <div class="workspace" id="phetWorkspace">
+    <div class="workspace-top"><div class="workspace-title"><strong id="phetCurrentTitle">نیرو و حرکت: مبانی</strong><small id="phetCurrentMeta">فیزیک · شبیه‌سازی تعاملی</small></div><div class="frame-actions"><button class="icon-action" type="button" id="phetReload" title="بارگذاری دوباره" aria-label="بارگذاری دوباره">↻</button><button class="icon-action" type="button" id="phetFullscreen" title="تمام‌صفحه" aria-label="تمام‌صفحه">⛶</button><button class="icon-action" type="button" id="phetOpen" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</button></div></div>
+    <div class="frame-shell"><iframe id="phetFrame" title="شبیه‌سازی PhET" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_en.html?locale=fa"></iframe><div class="frame-placeholder" id="phetFallback" hidden>اگر شبیه‌سازی در این کادر باز نشد، از دکمه ↗ استفاده کن تا مستقیماً در وب‌سایت PhET باز شود.</div></div>
+   </div>
+   <aside class="sim-list"><div class="list-heading"><b>انتخاب آزمایش</b><small id="phetCount">۱۳ شبیه‌سازی</small></div><div class="category-pills" id="phetPills"><button class="category-pill" type="button" data-category="all" aria-pressed="true">همه</button><button class="category-pill" type="button" data-category="فیزیک" aria-pressed="false">فیزیک</button><button class="category-pill" type="button" data-category="شیمی" aria-pressed="false">شیمی</button><button class="category-pill" type="button" data-category="ریاضی" aria-pressed="false">ریاضی</button><button class="category-pill" type="button" data-category="زیست‌شناسی" aria-pressed="false">زیست‌شناسی</button><button class="category-pill" type="button" data-category="علوم زمین و فضا" aria-pressed="false">زمین و فضا</button></div><div class="sim-grid" id="phetCatalog"></div></aside>
+  </div>
+  <div class="info-strip">برای دسترسی به مجموعه کامل، از «مشاهده همه شبیه‌سازی‌ها» استفاده کن. فهرست این صفحه نمونه‌ای از شبیه‌سازی‌های HTML5 است؛ همه ابزارهای PhET در کادر داخلی قابل نمایش نیستند و بعضی موارد ممکن است در زبانه جدید بهتر اجرا شوند.</div>
+ </section>
+ <section class="panel" id="panel-desmos" role="tabpanel" aria-labelledby="tab-desmos" hidden>
+  <div class="panel-head"><div><h2>ابزارهای ریاضی Desmos</h2><p>ماشین‌حساب‌های تعاملی برای رسم نمودار، هندسه، فضای سه‌بعدی، محاسبات علمی و کار با ماتریس‌ها.</p></div><div class="head-actions"><a class="action-btn primary" href="https://www.desmos.com/" target="_blank" rel="noopener noreferrer">همه ابزارهای Desmos ↗</a></div></div>
+  <div class="desmos-layout">
+   <aside class="desmos-tools" id="desmosTools" aria-label="انتخاب ابزار Desmos"></aside>
+   <div class="workspace desmos-workspace" id="desmosWorkspace">
+    <div class="workspace-top"><div class="workspace-title"><strong id="desmosCurrentTitle">ماشین‌حساب گرافیکی</strong><small id="desmosCurrentMeta">رسم تابع، نقطه، جدول و اسلایدر</small></div><div class="frame-actions"><button class="icon-action" type="button" id="desmosReload" title="بارگذاری دوباره" aria-label="بارگذاری دوباره">↻</button><button class="icon-action" type="button" id="desmosFullscreen" title="تمام‌صفحه" aria-label="تمام‌صفحه">⛶</button><button class="icon-action" type="button" id="desmosOpen" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</button></div></div>
+    <div class="frame-shell"><iframe id="desmosFrame" title="ابزار Desmos" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="frame-placeholder" id="desmosFallback">برای اجرای ابزار، یک گزینه از فهرست انتخاب کن. اگر نمایش داخلی محدود بود، آن را در زبانه جدید باز کن.</div></div>
+   </div>
+  </div>
+  <div class="info-strip">ابزارهای Desmos در محیط رسمی خودشان اجرا می‌شوند. ذخیره‌سازی و اشتراک‌گذاری نمودارها ممکن است به امکانات حساب کاربری Desmos وابسته باشد.</div>
+ </section>
+ <div class="footer-note">هم‌کلاسی · آزمایشگاه تعاملی<br>اتصال این ابزارها به صفحه کلاس و امکان نمایش انتخاب‌شده برای دانش‌آموزان در مرحله بعد اضافه خواهد شد.</div>
+</main>
+<script>
+(function(){
+"use strict";
+const phetItems=[
+ {title:"نیرو و حرکت: مبانی",category:"فیزیک",desc:"نیرو، جرم، اصطکاک و حرکت",icon:"↗",slug:"forces-and-motion-basics"},
+ {title:"حرکت پرتابی",category:"فیزیک",desc:"زاویه پرتاب، سرعت و مسیر",icon:"➶",slug:"projectile-motion"},
+ {title:"مدار الکتریکی DC",category:"فیزیک",desc:"باتری، مقاومت، جریان و ولتاژ",icon:"ϟ",slug:"circuit-construction-kit-dc"},
+ {title:"پارک انرژی اسکیت",category:"فیزیک",desc:"انرژی جنبشی و پتانسیل",icon:"♧",slug:"energy-skate-park-basics"},
+ {title:"گرانش و مدارها",category:"فیزیک",desc:"گرانش، مدار و حرکت سیاره‌ها",icon:"◉",slug:"gravity-and-orbits"},
+ {title:"موج روی طناب",category:"فیزیک",desc:"دامنه، فرکانس و طول موج",icon:"〰",slug:"wave-on-a-string"},
+ {title:"حالت‌های ماده",category:"شیمی",desc:"جامد، مایع، گاز و دما",icon:"◌",slug:"states-of-matter-basics"},
+ {title:"ساخت اتم",category:"شیمی",desc:"پروتون، نوترون و الکترون",icon:"⚛",slug:"build-an-atom"},
+ {title:"رسم خط",category:"ریاضی",desc:"شیب، عرض از مبدأ و معادله خط",icon:"∕",slug:"graphing-lines"},
+ {title:"مساحت‌ساز",category:"ریاضی",desc:"مساحت، محیط و کسرها",icon:"▦",slug:"area-builder"}
+];
+const desmosItems=[
+ {id:"graph",title:"ماشین‌حساب گرافیکی",desc:"تابع، نمودار، جدول و اسلایدر",icon:"ƒx",url:"https://www.desmos.com/calculator?lang=fa"},
+ {id:"geometry",title:"هندسه",desc:"ساخت شکل‌ها و بررسی روابط هندسی",icon:"△",url:"https://www.desmos.com/geometry?lang=fa"},
+ {id:"3d",title:"ماشین‌حساب سه‌بعدی",desc:"نقاط، منحنی‌ها و سطح‌های سه‌بعدی",icon:"◇",url:"https://www.desmos.com/3d?lang=fa"},
+ {id:"scientific",title:"ماشین‌حساب علمی",desc:"توابع، مثلثات و محاسبات علمی",icon:"√",url:"https://www.desmos.com/scientific?lang=fa"},
+ {id:"four",title:"ماشین‌حساب چهارعمل اصلی",desc:"محاسبات پایه و روزمره",icon:"＋",url:"https://www.desmos.com/fourfunction?lang=fa"},
+ {id:"matrix",title:"ماشین‌حساب ماتریس",desc:"کار با ماتریس‌ها و عملیات خطی",icon:"▤",url:"https://www.desmos.com/matrix?lang=fa"},
+ {id:"notebook",title:"دفتر ریاضی",desc:"ترکیب متن، فرمول و نمودار",icon:"▧",url:"https://www.desmos.com/notebook?lang=fa"}
+];
+const $=id=>document.getElementById(id);
+let activePhet=phetItems[0],activeDesmos=null,category="all";
+function phetUrl(item){return "https://phet.colorado.edu/sims/html/"+item.slug+"/latest/"+item.slug+"_en.html?locale=fa"}
+function renderPhet(){
+ const q=$("phetSearch").value.trim().toLocaleLowerCase("fa");
+ const list=phetItems.filter(x=>(category==="all"||x.category===category)&&(!q||(x.title+" "+x.category+" "+x.desc).toLocaleLowerCase("fa").includes(q)));
+ $("phetCount").textContent=list.length.toLocaleString("fa-IR")+" شبیه‌سازی";
+ $("phetCatalog").innerHTML=list.length?list.map(x=>'<button type="button" class="sim-card" data-phet="'+x.slug+'" aria-pressed="'+(x.slug===activeP.slug)+'"><span class="sim-symbol">'+x.icon+'</span><strong>'+x.title+'</strong><small>'+x.category+' · '+x.desc+'</small></button>').join(""):'<div class="empty-state">موردی با این جست‌وجو پیدا نشد.</div>';
+}
+function choosePhet(item,scroll){
+ activePhet=item;$("phetCurrentTitle").textContent=item.title;$("phetCurrentMeta").textContent=item.category+" · "+item.desc;
+ const url=phetUrl(item);$("phetFrame").src=url;$("phetOpen").dataset.url=url;$("phetFallback").hidden=true;renderPhet();
+ if(scroll&&matchMedia("(max-width:980px)").matches)$("phetWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderDesmos(){
+ $("desmosTools").innerHTML=desmosItems.map(x=>'<button type="button" class="desmos-tool" data-desmos="'+x.id+'" aria-pressed="'+(activeDesmos&&activeDesmos.id===x.id)+'"><span class="tool-symbol">'+x.icon+'</span><span><strong>'+x.title+'</strong><small>'+x.desc+'</small></span></button>').join("");
+}
+function chooseDesmos(item,scroll){
+ activeDesmos=item;$("desmosCurrentTitle").textContent=item.title;$("desmosCurrentMeta").textContent=item.desc;$("desmosFrame").src=item.url;$("desmosOpen").dataset.url=item.url;$("desmosFallback").hidden=true;renderDesmos();
+ if(scroll&&matchMedia("(max-width:980px)").matches)$("desmosWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showTab(name){
+ const isPhet=name==="phet";$("panel-phet").hidden=!isPhet;$("panel-desmos").hidden=isPhet;
+ $("tab-phet").setAttribute("aria-selected",String(isPhet));$("tab-desmos").setAttribute("aria-selected",String(!isPhet));
+ if(!isPhet&&!activeDesmos)chooseDesmos(desmosItems[0],false);
+}
+$("tab-phet").addEventListener("click",()=>showTab("phet"));$("tab-desmos").addEventListener("click",()=>showTab("desmos"));
+$("phetSearch").addEventListener("input",renderPhet);
+$("phetCategory").addEventListener("change",()=>{category=$("phetCategory").value;document.querySelectorAll("[data-category]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));renderPhet()});
+$("phetPills").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;$("phetCategory").value=category;document.querySelectorAll("[data-category]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.category===category)));renderPhet()});
+$("phetCatalog").addEventListener("click",e=>{const b=e.target.closest("[data-phet]");if(!b)return;const item=phetItems.find(x=>x.slug===b.dataset.phet);if(item)choosePhet(item,true)});
+$("desmosTools").addEventListener("click",e=>{const b=e.target.closest("[data-desmos]");if(!b)return;const item=desmosItems.find(x=>x.id===b.dataset.desmos);if(item)chooseDesmos(item,true)});
+$("phetReload").addEventListener("click",()=>{$("phetFrame").src=phetUrl(activePhet)});
+$("desmosReload").addEventListener("click",()=>{if(activeDesmos)$("desmosFrame").src=activeDesmos.url});
+$("phetOpen").addEventListener("click",()=>window.open($("phetOpen").dataset.url||phetUrl(activePhet),"_blank","noopener,noreferrer"));
+$("desmosOpen").addEventListener("click",()=>{if(activeDesmos)window.open(activeDesmos.url,"_blank","noopener,noreferrer")});
+function fullscreen(id){const el=$(id);if(!document.fullscreenElement)el.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.().catch(()=>{})}
+$("phetFullscreen").addEventListener("click",()=>fullscreen("phetWorkspace"));
+$("desmosFullscreen").addEventListener("click",()=>fullscreen("desmosWorkspace"));
+renderPhet();choosePhet(phetItems[0],false);
+})();
+</script>
+</body>
+</html>
