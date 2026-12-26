@@ -1,53 +1,14 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827">
-<meta name="description" content="آزمایشگاه بومی هم‌کلاسی؛ شبیه‌سازی علمی و ابزارهای ریاضی تعاملی">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="description" content="آزمایشگاه تعاملی هم‌کلاسی؛ شبیه‌سازی علوم و ابزارهای ریاضی">
 <title>آزمایشگاه تعاملی | هم‌کلاسی</title>
 <link rel="icon" type="image/svg+xml" href="./assets/hamkelasi-mark.svg">
-<link rel="stylesheet" href="./interactive-lab.css?v=1.0.0">
+<link rel="stylesheet" href="./interactive-lab.css?v=2.0.0">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="./index.html"><span class="brand-mark">هـ</span><span>هم‌کلاسی<small>آزمایشگاه تعاملی</small></span></a>
-  <div class="top-status"><span class="status-dot"></span> موتور بومی · بدون وابستگی خارجی</div>
-  <a class="back-link" href="./index.html">بازگشت به هم‌کلاسی ←</a>
-</header>
-<main class="app">
-  <section class="hero">
-    <div><span class="eyebrow">یادگیری با آزمایش و کشف</span><h1>آزمایشگاه تعاملی هم‌کلاسی</h1><p>مفهوم‌ها را فقط نخوان؛ پارامترها را تغییر بده، آزمایش کن و نتیجه را همان لحظه ببین.</p></div>
-    <div class="hero-art" aria-hidden="true">∑</div>
-  </section>
-  <nav class="mode-tabs" aria-label="انتخاب محیط">
-    <button class="mode-tab active" data-mode="science" aria-pressed="true"><span>⚗</span><b>آزمایشگاه علوم</b><small>شبیه‌سازی‌های تعاملی</small></button>
-    <button class="mode-tab" data-mode="math" aria-pressed="false"><span>ƒx</span><b>ریاضی و نمودار</b><small>رسم تابع و هندسه</small></button>
-  </nav>
-  <section class="mode-panel" id="sciencePanel">
-    <aside class="catalog panel-card">
-      <div class="section-title"><div><span class="eyebrow">کتابخانه آزمایش‌ها</span><h2>موضوع را انتخاب کن</h2></div><span class="count" id="scienceCount">۵ آزمایش</span></div>
-      <label class="search"><span>⌕</span><input id="scienceSearch" type="search" placeholder="جست‌وجوی آزمایش..." aria-label="جست‌وجوی آزمایش"></label>
-      <div class="filter-row" id="scienceFilters">
-        <button class="filter active" data-filter="همه" aria-pressed="true">همه</button><button class="filter" data-filter="حرکت" aria-pressed="false">حرکت</button><button class="filter" data-filter="موج" aria-pressed="false">موج</button><button class="filter" data-filter="برق" aria-pressed="false">برق</button>
-      </div>
-      <div class="simulation-list" id="simulationList"></div>
-      <p class="side-hint">آزمایش‌ها در همین صفحه و با موتور داخلی اجرا می‌شوند.</p>
-    </aside>
-    <section class="workbench panel-card">
-      <header class="workbench-head"><div><span class="eyebrow" id="scienceCategory">فیزیک · حرکت</span><h2 id="scienceTitle">حرکت پرتابی</h2><p id="scienceDescription">مسیر حرکت جسم را با تغییر سرعت و زاویه بررسی کن.</p></div><div class="workbench-actions"><button class="icon-btn" id="scienceReset" title="بازنشانی آزمایش" aria-label="بازنشانی">↺</button><button class="icon-btn" id="scienceFullscreen" title="تمام‌صفحه" aria-label="تمام‌صفحه">⛶</button></div></header>
-      <div class="simulation-stage"><canvas id="scienceCanvas" aria-label="نمایش شبیه‌سازی علمی"></canvas><div class="canvas-overlay"><span class="live-pill"><i></i> شبیه‌سازی زنده</span><span id="scienceReadout">زمان: ۰٫۰ ثانیه</span></div></div>
-      <div class="transport"><button class="primary-btn" id="sciencePlay">▶ شروع آزمایش</button><button class="secondary-btn" id="scienceStep">گام بعدی</button><button class="secondary-btn" id="scienceRestart">از ابتدا</button><label class="speed-control">سرعت اجرا <select id="scienceSpeed"><option value="0.5">نیم‌سرعت</option><option value="1" selected>عادی</option><option value="2">۲ برابر</option></select></label></div>
-      <div class="controls-area"><div class="section-title"><div><span class="eyebrow">کنترل آزمایش</span><h3>پارامترها را تغییر بده</h3></div><button class="text-btn" id="resetControls">بازگردانی مقادیر</button></div><div class="parameter-grid" id="scienceControls"></div></div>
-      <div class="observation"><span class="observation-icon">✦</span><div><b>چه چیزی را بررسی می‌کنی؟</b><p id="scienceTip">با افزایش زاویه پرتاب، شکل مسیر و برد افقی جسم چگونه تغییر می‌کند؟</p></div></div>
-    </section>
-  </section>
-  <section class="mode-panel math-panel" id="mathPanel" hidden>
-    <aside class="math-sidebar panel-card"><div class="section-title"><div><span class="eyebrow">ماشین‌حساب گرافیکی</span><h2>عبارت‌ها</h2></div><button class="text-btn" id="addExpression">+ افزودن</button></div><div class="expression-list" id="expressionList"></div><div class="math-help"><b>راهنمای نوشتن</b><p>از x، عددها و عملگرهای + − × ÷ ^ و پرانتز استفاده کن.</p><p>توابع: sin، cos، tan، sqrt، abs، ln، log، exp</p><p>نمونه: <code>sin(x)</code> یا <code>x^2-3*x+2</code></p></div><div class="math-tools"><button class="secondary-btn" id="fitGraph">نمایش کل نمودار</button><button class="secondary-btn" id="clearExpressions">پاک‌کردن عبارت‌ها</button></div></aside>
-    <section class="graph-workbench panel-card"><header class="workbench-head"><div><span class="eyebrow">محیط رسم و تحلیل</span><h2>نمودار توابع</h2><p>چند تابع را هم‌زمان رسم کن و با صفحه کار کن.</p></div><div class="workbench-actions"><button class="icon-btn" id="graphReset" title="بازنشانی محدوده" aria-label="بازنشانی محدوده">↺</button><button class="icon-btn" id="graphFullscreen" title="تمام‌صفحه" aria-label="تمام‌صفحه">⛶</button></div></header><div class="graph-stage"><canvas id="graphCanvas" aria-label="صفحه مختصات و نمودار توابع"></canvas><div class="graph-hint">برای جابه‌جایی، بکش · برای بزرگ‌نمایی، اسکرول یا دو انگشت</div></div><div class="graph-footer"><span id="graphCoordinates">x: ۰ · y: ۰</span><span>مقیاس: <b id="graphScale">۱</b></span><button class="text-btn" id="toggleGrid">نمایش/پنهان‌کردن شبکه</button></div></section>
-  </section>
-  <footer class="footer-note">هم‌کلاسی · آزمایشگاه بومی تعاملی <span>نسخه آغازین موتور اختصاصی</span></footer>
-</main>
-<script src="./interactive-lab.js?v=1.0.0" defer></script>
-</body>
-</html>
+<header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">هـ</span><span>هم‌کلاسی<small>آزمایشگاه تعاملی</small></span></a><div class="top-status"><i></i> ابزارهای بومی · قابل استفاده بدون سرویس خارجی</div><a class="back-link" href="./index.html">بازگشت به هم‌کلاسی ←</a></header>
+<main class="app"><nav class="breadcrumbs" id="breadcrumbs" aria-label="مسیر صفحه"></nav><div id="appRoot" aria-live="polite"></div><footer class="footer-note">هم‌کلاسی · آزمایشگاه تعاملی <span>نسخه توسعه‌یافته</span></footer></main>
+<script src="./interactive-lab.js?v=2.0.0" defer></script>
+</body></html>
