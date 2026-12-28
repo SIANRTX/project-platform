@@ -626,33 +626,41 @@ function studentNotebooksMarkup(){
 }
 
 window.sirtaTurnNotebookPage=function(direction){
- const pageTurn=document.querySelector('[data-notebook-page-turn="'+direction+'"]');if(!pageTurn)return;
+ if(view!=="student-notebook"||!studentNotebookIsOpen)return;
+ if(direction!=="next"&&direction!=="prev")return;
  if(direction==="prev"&&studentNotebookSpread===0){
-  if(pageTurn.dataset.closing==="true")return;pageTurn.dataset.closing="true";
+  const spreadEl=document.querySelector(".sirta-book-spread");
+  if(spreadEl?.classList.contains("is-closing"))return;
   document.querySelectorAll(".sirta-page-turn").forEach(button=>button.disabled=true);
-  document.querySelector(".sirta-book-spread")?.classList.add("is-closing");
-  window.setTimeout(()=>{studentNotebookIsOpen=false;studentNotebookOpening=false;setView("student-notebook")},1050);return;
+  spreadEl?.classList.add("is-closing");
+  window.setTimeout(()=>{studentNotebookIsOpen=false;studentNotebookOpening=false;setView("student-notebook")},1050);
+  return;
  }
- const side=direction==="next"?"left":"right",oldLeaf=document.querySelector(".sirta-book-spread>.sirta-paper."+side),leaf=oldLeaf?.cloneNode(true),oldSpread=document.querySelector(".sirta-book-spread"),oldRect=oldLeaf?.getBoundingClientRect(),spreadRect=oldSpread?.getBoundingClientRect();
  if(direction==="next"){
-  const targetSpread=studentNotebookSpread+1,requiredPages=targetSpread*2+2;
-  while(state.studentNotes.filter(n=>(n.notebookId||"notebook-default")===state.activeStudentNotebookId).length<requiredPages){
-   const now=Date.now(),id="note-"+now+"-"+Math.random().toString(36).slice(2,8);
-   state.studentNotes.push({id,notebookId:state.activeStudentNotebookId,title:"صفحه جدید",subject:"",body:"",strokes:[],createdAt:now,updatedAt:now});
+  const bookPages=state.studentNotes.filter(n=>(n.notebookId||"notebook-default")===state.activeStudentNotebookId);
+  const requiredPages=(studentNotebookSpread+1)*2+2;
+  let created=0;
+  while(bookPages.length+created<requiredPages){
+   const now=Date.now()+created;
+   state.studentNotes.push({id:"note-"+now+"-"+Math.random().toString(36).slice(2,8),notebookId:state.activeStudentNotebookId,title:"صفحه جدید",subject:"",body:"",strokes:[],createdAt:now,updatedAt:now});
+   created++;
   }
-  save();studentNotebookSpread=targetSpread;
+  if(created)save();
+  studentNotebookSpread++;
  }else studentNotebookSpread=Math.max(0,studentNotebookSpread-1);
  setView("student-notebook");
- if(leaf&&oldRect&&spreadRect){
-  const spreadEl=document.querySelector(".sirta-book-spread");leaf.classList.add("sirta-turn-overlay");if(direction==="prev")leaf.classList.add("reverse");leaf.removeAttribute("data-notebook-page");
-  leaf.querySelectorAll("input,textarea,canvas,button").forEach(x=>{x.disabled=true;x.style.pointerEvents="none"});
-  leaf.style.left=(oldRect.left-spreadRect.left)+"px";leaf.style.top=(oldRect.top-spreadRect.top)+"px";leaf.style.width=oldRect.width+"px";leaf.style.height=oldRect.height+"px";
-  spreadEl?.appendChild(leaf);leaf.addEventListener("animationend",()=>leaf.remove(),{once:true});
- }
 };
+document.addEventListener("click",function(event){
+ const button=event.target.closest?.("[data-notebook-page-turn]");
+ if(!button)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ window.sirtaTurnNotebookPage(button.dataset.notebookPageTurn);
+},true);
+
 function studentNotebookMarkup(){
  const book=state.studentNotebooks.find(b=>b.id===state.activeStudentNotebookId)||state.studentNotebooks[0],pages=state.studentNotes.filter(n=>(n.notebookId||"notebook-default")===book?.id).slice().sort((a,b)=>(a.createdAt||a.updatedAt||0)-(b.createdAt||b.updatedAt||0)),count=Math.max(1,Math.ceil(pages.length/2)),spread=Math.min(studentNotebookSpread,count-1);studentNotebookSpread=spread;
- const sheet=(p,side,i)=>{const blank=!p,id=p?.id||"blank-"+i,turn=side==="left"?"next":"prev",hand=side==="left"?"☜":"☞",label=side==="left"?"رفتن به صفحه بعد":"رفتن به صفحه قبل";return '<article class="sirta-paper '+side+' paper-'+(book?.style||"lined")+(blank?' is-blank':'')+'" data-notebook-page="'+esc(id)+'"><div class="sirta-paper-top"><span>'+esc(book?.title||"دفتر من")+'</span><small>صفحه '+(i+1).toLocaleString("fa-IR")+'</small></div><input class="sirta-page-title" data-page-title="'+esc(id)+'" value="'+esc(p?.title||"")+'" placeholder="عنوان صفحه" '+(blank?'disabled':'')+'><textarea class="sirta-page-text" data-page-text="'+esc(id)+'" placeholder="روی هر خطی که خواستی کلیک کن و بنویس…">'+esc(p?.body||"")+'</textarea><canvas class="sirta-ink-canvas" data-ink-canvas="'+esc(id)+'"></canvas><div class="sirta-paper-footer"><span>'+esc(p?.subject||"یادداشت شخصی")+'</span><span>'+String(i+1).padStart(2,"0")+'</span></div><button type="button" class="sirta-page-turn '+side+'" data-notebook-page-turn="'+turn+'" onclick="window.sirtaTurnNotebookPage(this.dataset.notebookPageTurn)" '+""+' aria-label="'+label+'" title="'+label+'">'+hand+'</button></article>'};
+ const sheet=(p,side,i)=>{const blank=!p,id=p?.id||"blank-"+i,turn=side==="left"?"next":"prev",hand=side==="left"?"☜":"☞",label=side==="left"?"رفتن به صفحه بعد":"رفتن به صفحه قبل";return '<article class="sirta-paper '+side+' paper-'+(book?.style||"lined")+(blank?' is-blank':'')+'" data-notebook-page="'+esc(id)+'"><div class="sirta-paper-top"><span>'+esc(book?.title||"دفتر من")+'</span><small>صفحه '+(i+1).toLocaleString("fa-IR")+'</small></div><input class="sirta-page-title" data-page-title="'+esc(id)+'" value="'+esc(p?.title||"")+'" placeholder="عنوان صفحه" '+(blank?'disabled':'')+'><textarea class="sirta-page-text" data-page-text="'+esc(id)+'" placeholder="روی هر خطی که خواستی کلیک کن و بنویس…">'+esc(p?.body||"")+'</textarea><canvas class="sirta-ink-canvas" data-ink-canvas="'+esc(id)+'"></canvas><div class="sirta-paper-footer"><span>'+esc(p?.subject||"یادداشت شخصی")+'</span><span>'+String(i+1).padStart(2,"0")+'</span></div><button type="button" class="sirta-page-turn '+side+'" data-notebook-page-turn="'+turn+'" '+""+' aria-label="'+label+'" title="'+label+'">'+hand+'</button></article>'};
  const ri=spread*2,li=ri+1;
  if(!studentNotebookIsOpen){return '<div class="sirta-notebook-app sirta-notebook-closed" style="--book-cover:'+esc(book?.coverColor||"#89745f")+'"><main class="sirta-closed-stage"><div class="sirta-closed-book" role="button" tabindex="0" data-notebook-open-cover aria-label="باز کردن دفتر"><div class="sirta-closed-pages"></div><div class="sirta-closed-cover"><span class="sirta-closed-brand">SIRTA · SMART NOTEBOOK</span><span class="sirta-closed-emblem">✎</span><strong>'+esc(book?.title||"دفتر من")+'</strong><small>دفتر یادداشت شخصی</small><i></i><b>برای باز کردن، روی جلد بزن</b></div></div><div class="sirta-closed-hint">برای ورود به دفتر، روی جلد آن بزن</div><button type="button" class="sirta-notebook-exit" data-view="student-notebooks">← همه دفترها</button></main></div>'}
  return '<div class="sirta-notebook-app" style="--book-cover:'+esc(book?.coverColor||"#89745f")+'"><header class="sirta-notebook-toolbar"><div class="sirta-notebook-brand"><span class="sirta-book-emblem">✎</span><div><b>دفتر هوشمند</b><small>'+esc(book?.title||"دفتر من")+'</small></div></div><div class="sirta-notebook-tools"><select class="sirta-book-select" data-notebook-select aria-label="انتخاب دفتر">'+state.studentNotebooks.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===book?.id?'selected':'')+'>'+esc(b.title)+'</option>').join("")+'</select><button type="button" data-notebook-create class="sirta-create-book">＋ دفتر جدید</button><button type="button" data-book-rename>✎ تغییر نام</button><button type="button" data-book-move="up" title="انتقال دفتر به بالا">↑</button><button type="button" data-book-move="down" title="انتقال دفتر به پایین">↓</button><button type="button" data-book-delete class="sirta-book-delete">حذف دفتر</button><label class="sirta-color-label">جلد <input type="color" data-notebook-cover value="'+esc(book?.coverColor||"#89745f")+'"></label><select class="sirta-book-style" data-notebook-style aria-label="طرح صفحه"><option value="lined" '+((book?.style||"lined")==="lined"?"selected":"")+'>خط‌دار</option><option value="grid" '+(book?.style==="grid"?"selected":"")+'>شطرنجی</option><option value="dotted" '+(book?.style==="dotted"?"selected":"")+'>نقطه‌ای</option><option value="plain" '+(book?.style==="plain"?"selected":"")+'>ساده</option></select><button type="button" data-notebook-mode="text" class="'+(studentNotebookMode==="text"?"active":"")+'">متن</button><button type="button" data-notebook-mode="pen" class="'+(studentNotebookMode==="pen"?"active":"")+'">✎ قلم</button><button type="button" data-notebook-mode="eraser" class="'+(studentNotebookMode==="eraser"?"active":"")+'">پاک‌کن</button><label class="sirta-color-label">رنگ قلم <input type="color" data-notebook-color value="'+studentNotebookColor+'"></label><button type="button" data-notebook-add class="sirta-add-page">＋ صفحه جدید</button></div><button type="button" class="sirta-notebook-exit" data-view="student-notebooks">← همه دفترها</button></header><main class="sirta-notebook-stage"><div class="sirta-book-spread '+(studentNotebookOpening?'is-opening':'')+(studentNotebookTurn?' turn-'+studentNotebookTurn:'')+'"><div class="sirta-book-cover-edge"></div>'+sheet(pages[li],"left",li)+'<div class="sirta-book-spine">'+Array.from({length:19},()=>'<i></i>').join("")+'</div>'+sheet(pages[ri],"right",ri)+'<div class="sirta-book-cover-edge right"></div></div></main><footer class="sirta-notebook-status"><span>دفتر «'+esc(book?.title||"")+'»</span><span>'+pages.length.toLocaleString("fa-IR")+' صفحه ثبت‌شده</span></footer></div>';
