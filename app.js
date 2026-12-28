@@ -628,10 +628,6 @@ function studentNotebooksMarkup(){
 window.sirtaTurnNotebookPage=function(direction){
  if(view!=="student-notebook"||!studentNotebookIsOpen)return;
  if(direction!=="next"&&direction!=="prev")return;
- // Keep the outgoing physical sheet above the newly rendered page so the
- // next page is visible underneath it while the sheet swings away.
- const outgoingPaper=document.querySelector(".sirta-book-spread>.sirta-paper."+ (direction==="next"?"right":"left"));
- const outgoingClone=outgoingPaper?outgoingPaper.cloneNode(true):null;
  if(direction==="prev"&&studentNotebookSpread===0){
   const spreadEl=document.querySelector(".sirta-book-spread");
   if(spreadEl?.classList.contains("is-closing"))return;
@@ -652,24 +648,14 @@ window.sirtaTurnNotebookPage=function(direction){
   if(created)save();
   studentNotebookSpread++;
  }else studentNotebookSpread=Math.max(0,studentNotebookSpread-1);
- // Apply the physical leaf-turn animation to the newly rendered spread.
  studentNotebookTurn=direction;
  setView("student-notebook");
- const newSpread=document.querySelector(".sirta-book-spread");
- if(newSpread&&outgoingClone){
-  outgoingClone.classList.remove("left","right");
-  outgoingClone.classList.add("sirta-turn-overlay");
-  if(direction==="prev")outgoingClone.classList.add("reverse");
-  Object.assign(outgoingClone.style,{
-   top:"0",bottom:"0",height:"100%",width:"calc((100% - 30px) / 2)",
-   left:direction==="next"?"calc(50% + 15px)":"0",
-   right:"auto",margin:"0",transformOrigin:direction==="next"?"0% 50%":"100% 50%"
-  });
-  newSpread.appendChild(outgoingClone);
-  newSpread.classList.remove("turn-"+direction);
- }
- studentNotebookTurn="";
- window.setTimeout(()=>outgoingClone?.remove(),820);
+ window.setTimeout(()=>{
+  if(studentNotebookTurn===direction){
+   studentNotebookTurn="";
+   document.querySelector(".sirta-book-spread")?.classList.remove("turn-"+direction);
+  }
+ },720);
 };
 document.addEventListener("click",function(event){
  const button=event.target.closest?.("[data-notebook-page-turn]");
