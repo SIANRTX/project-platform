@@ -3398,3 +3398,24 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 .sirta-book-spread>.sirta-paper{direction:rtl!important}
 .sirta-book-spread>.sirta-paper.left{transform-origin:100% 50%!important}
 .sirta-book-spread>.sirta-paper.right{transform-origin:0% 50%!important}
+
+
+/* Keep the notebook body and the opposite page fixed while turning a leaf */
+.sirta-book-spread{animation:none}
+.sirta-book-spread.is-opening{animation:sirtaBookOpen .55s cubic-bezier(.2,.8,.2,1) both}
+.sirta-book-spread.turn-next,.sirta-book-spread.turn-prev{animation:none!important;transform:none!important;opacity:1!important}
+.sirta-book-spread.turn-next .sirta-paper.left{transform-origin:100% 50%;animation:sirtaLeafForward 620ms cubic-bezier(.22,.72,.2,1) both}
+.sirta-book-spread.turn-prev .sirta-paper.right{transform-origin:0% 50%;animation:sirtaLeafBackward 620ms cubic-bezier(.22,.72,.2,1) both}
+@keyframes sirtaLeafForward{
+  0%{transform:perspective(1100px) rotateY(0deg);filter:brightness(1);box-shadow:inset -12px 0 18px #6e5d4610}
+  38%{transform:perspective(1100px) rotateY(-11deg);filter:brightness(.94);box-shadow:inset -22px 0 25px #51443120}
+  72%{transform:perspective(1100px) rotateY(-4deg);filter:brightness(.98)}
+  100%{transform:none;filter:none;box-shadow:inset -12px 0 18px #6e5d4610}
+}
+@keyframes sirtaLeafBackward{
+  0%{transform:perspective(1100px) rotateY(0deg);filter:brightness(1);box-shadow:inset 12px 0 18px #6e5d4610}
+  38%{transform:perspective(1100px) rotateY(11deg);filter:brightness(.94);box-shadow:inset 22px 0 25px #51443120}
+  72%{transform:perspective(1100px) rotateY(4deg);filter:brightness(.98)}
+  100%{transform:none;filter:none;box-shadow:inset 12px 0 18px #6e5d4610}
+}
+@media(prefers-reduced-motion:reduce){.sirta-book-spread,.sirta-book-spread.is-opening,.sirta-book-spread.turn-next .sirta-paper.left,.sirta-book-spread.turn-prev .sirta-paper.right{animation:none!important}}
