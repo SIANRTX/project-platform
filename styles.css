@@ -3566,21 +3566,19 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 }
 
 
-/* Keep the paper animation layers intact while raising only the page controls. */
-.sirta-book-spread > .sirta-paper{
-  position:relative!important;
-  z-index:5!important;
-  pointer-events:auto!important;
-}
-.sirta-book-spread > .sirta-paper > .sirta-page-turn{
+/* Navigation controls are spread-level siblings, independent of animated paper stacking contexts. */
+.sirta-book-spread>.sirta-page-turn{
   position:absolute!important;
-  z-index:9999!important;
+  z-index:120!important;
+  bottom:13px!important;
   display:flex!important;
   visibility:visible!important;
+  opacity:1!important;
   pointer-events:auto!important;
   cursor:pointer!important;
   touch-action:manipulation!important;
 }
-.sirta-book-spread > .sirta-paper > .sirta-page-turn.left{left:13px!important}
-.sirta-book-spread > .sirta-paper > .sirta-page-turn.right{right:13px!important}
-.sirta-book-spread > .sirta-paper > .sirta-page-turn:disabled{pointer-events:none!important}
+.sirta-book-spread>.sirta-page-turn.left{left:13px!important}
+.sirta-book-spread>.sirta-page-turn.right{right:13px!important}
+.sirta-book-spread>.sirta-page-turn:disabled{pointer-events:none!important}
+@media(max-width:760px){.sirta-book-spread>.sirta-page-turn{bottom:9px!important}.sirta-book-spread>.sirta-page-turn.left{left:8px!important}.sirta-book-spread>.sirta-page-turn.right{right:8px!important}}
