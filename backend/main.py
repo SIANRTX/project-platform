@@ -178,7 +178,7 @@ def comment_json(comment: Comment) -> dict:
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Hamkelas API", version="0.4.0", description="Python API for the Hamkelas learning and video platform")
+app = FastAPI(title="SIRTA API", version="0.4.0", description="Python API for the SIRTA learning and video platform")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS if ALLOWED_ORIGINS != ["*"] else ["*"],
@@ -405,7 +405,7 @@ async def whiteboard_ai_assist(
         image_url = payload.image_data_url
 
     system_prompt = (
-        "تو دستیار آموزشی فارسی هم‌کلاسی هستی. پاسخ دقیق، روشن و متناسب با سطح دبیرستان بده. "
+        "تو دستیار آموزشی فارسی سیرتا هستی. پاسخ دقیق، روشن و متناسب با سطح دبیرستان بده. "
         "زبان پاسخ فارسی باشد؛ فرمول‌ها را خوانا بنویس. اگر تصویر مبهم یا اطلاعات ناکافی است، "
         "ابهام را اعلام کن و چیزی را جعل نکن. "
         + _WHITEBOARD_AI_TASKS[action]
