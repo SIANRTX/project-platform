@@ -3391,3 +3391,10 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
  .sirta-book-spread.turn-next>.sirta-paper.left,
  .sirta-book-spread.turn-prev>.sirta-paper.right{animation:none!important}
 }
+
+/* Keep grid geometry LTR so the named left/right leaves sit on their real sides.
+   Restore RTL only inside each paper for Persian text. */
+.sirta-book-spread{direction:ltr!important;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}
+.sirta-book-spread>.sirta-paper{direction:rtl!important}
+.sirta-book-spread>.sirta-paper.left{transform-origin:100% 50%!important}
+.sirta-book-spread>.sirta-paper.right{transform-origin:0% 50%!important}
