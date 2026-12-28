@@ -1,8 +1,8 @@
 {
-  "name": "hamkelasi-web",
+  "name": "sirta-web",
   "private": true,
   "version": "0.1.0",
-  "description": "Typed client foundation and multi-device connectivity tests for Hamkelasi",
+  "description": "Typed client foundation and multi-device connectivity tests for SIRTA",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build:client": "tsc -p tsconfig.json && esbuild assets/js/live-room-media.js --bundle --format=iife --global-name=HamkelasLiveMedia --outfile=assets/js/live-room-media.bundle.js"
