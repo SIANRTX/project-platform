@@ -1010,12 +1010,12 @@ const stopSirtaInk=()=>{if(studentNotebookDrawing){studentNotebookDrawing.page.u
 function drawSirtaInk(canvas,page){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);const x=canvas.getContext("2d");x.setTransform(canvas.width,0,0,canvas.height,0,0);x.lineCap="round";x.lineJoin="round";(page.strokes||[]).forEach(s=>{if(!s.points?.length)return;x.strokeStyle=s.color||"#25334a";x.lineWidth=(s.width||2.1)/Math.min(r.width,r.height);x.beginPath();x.moveTo(s.points[0].x,s.points[0].y);s.points.slice(1).forEach(q=>x.lineTo(q.x,q.y));if(s.points.length===1)x.lineTo(s.points[0].x+.001,s.points[0].y+.001);x.stroke()})}
 function initSirtaNotebook(){
  if(view!=="student-notebook")return;
- $("[data-ink-canvas]").forEach(c=>{
+ $$("[data-ink-canvas]").forEach(c=>{
   const p=state.studentNotes.find(x=>x.id===c.dataset.inkCanvas);
   if(p)drawSirtaInk(c,p);
   c.style.pointerEvents="none";
  });
- $(".sirta-page-turn").forEach(button=>{
+ $$(".sirta-page-turn").forEach(button=>{
   button.style.pointerEvents="auto";
   button.style.zIndex="9999";
   button.onclick=function(event){
