@@ -15,7 +15,7 @@
 
 1. در Render گزینه **New Blueprint** را انتخاب کن.
 2. مخزن \`SIANRTX/project-platform\` را متصل کن.
-3. فایل \`render.yaml\` سرویس \`sirta-api\` را تعریف می‌کند.
+3. فایل \`render.yaml\` سرویس \`hamkelas-api\` را تعریف می‌کند.
 4. متغیرهای زیر را بررسی و تکمیل کن:
    - \`DATABASE_URL\`: آدرس PostgreSQL پایدار
    - \`SECRET_KEY\`: کلید تصادفی طولانی و محرمانه؛ Render برای آن مقدار تولید می‌کند
