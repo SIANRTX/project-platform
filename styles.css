@@ -3361,3 +3361,33 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 @keyframes sirtaRtlNextLeaf{0%{transform:rotateY(0deg) translateZ(1px);filter:brightness(1);box-shadow:inset -18px 0 25px -16px #473a2d55}42%{transform:rotateY(-92deg) translateZ(28px);filter:brightness(.82);box-shadow:inset -30px 0 38px -18px #33271f88}100%{transform:rotateY(-180deg) translateZ(1px);filter:brightness(.96);box-shadow:inset 18px 0 25px -16px #473a2d44}}
 @keyframes sirtaRtlPrevLeaf{0%{transform:rotateY(0deg) translateZ(1px);filter:brightness(1);box-shadow:inset 18px 0 25px -16px #473a2d55}42%{transform:rotateY(92deg) translateZ(28px);filter:brightness(.82);box-shadow:inset 30px 0 38px -18px #33271f88}100%{transform:rotateY(180deg) translateZ(1px);filter:brightness(.96);box-shadow:inset -18px 0 25px -16px #473a2d44}}
 @media(prefers-reduced-motion:reduce){.sirta-book-spread.is-opening>.sirta-paper.left,.sirta-book-spread.is-opening>.sirta-paper.right,.sirta-book-spread.turn-next>.sirta-paper.left,.sirta-book-spread.turn-prev>.sirta-paper.right{animation:none!important}}
+
+/* Correct RTL leaf direction and keep the paper visible throughout the turn */
+.sirta-book-spread.turn-next>.sirta-paper.left{
+  z-index:8;
+  transform-origin:100% 50%;
+  backface-visibility:visible;
+  animation:sirtaRtlNextLeafFixed 780ms cubic-bezier(.22,.72,.16,1) both;
+}
+.sirta-book-spread.turn-prev>.sirta-paper.right{
+  z-index:8;
+  transform-origin:0 50%;
+  backface-visibility:visible;
+  animation:sirtaRtlPrevLeafFixed 780ms cubic-bezier(.22,.72,.16,1) both;
+}
+@keyframes sirtaRtlNextLeafFixed{
+  0%{transform:rotateY(0deg) translateX(0) translateZ(1px);filter:brightness(1)}
+  38%{transform:rotateY(48deg) translateX(7px) translateZ(20px);filter:brightness(.88)}
+  68%{transform:rotateY(76deg) translateX(13px) translateZ(27px);filter:brightness(.78)}
+  100%{transform:rotateY(0deg) translateX(0) translateZ(1px);filter:brightness(1)}
+}
+@keyframes sirtaRtlPrevLeafFixed{
+  0%{transform:rotateY(0deg) translateX(0) translateZ(1px);filter:brightness(1)}
+  38%{transform:rotateY(-48deg) translateX(-7px) translateZ(20px);filter:brightness(.88)}
+  68%{transform:rotateY(-76deg) translateX(-13px) translateZ(27px);filter:brightness(.78)}
+  100%{transform:rotateY(0deg) translateX(0) translateZ(1px);filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .sirta-book-spread.turn-next>.sirta-paper.left,
+ .sirta-book-spread.turn-prev>.sirta-paper.right{animation:none!important}
+}
