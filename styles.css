@@ -3564,3 +3564,24 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 .sirta-closed-cover:before{
   border-radius:3px;
 }
+
+
+/* Make notebook page-turn controls receive pointer input above every page layer. */
+.sirta-book-spread > .sirta-paper{
+  position:relative!important;
+  z-index:40!important;
+  pointer-events:auto!important;
+}
+.sirta-book-spread > .sirta-paper > .sirta-page-turn{
+  position:absolute!important;
+  z-index:9999!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  cursor:pointer!important;
+  touch-action:manipulation!important;
+}
+.sirta-book-spread > .sirta-paper > .sirta-page-turn.left{left:13px!important}
+.sirta-book-spread > .sirta-paper > .sirta-page-turn.right{right:13px!important}
+.sirta-book-spread > .sirta-paper > .sirta-page-turn:disabled{pointer-events:none!important}
