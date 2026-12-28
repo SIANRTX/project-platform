@@ -1,4 +1,4 @@
-const CACHE = "sirta-shell-v98";
+const CACHE = "sirta-shell-v99";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./assets/sirta-mark.svg", "./connectivity-test.html", "./interactive-lab.html", "./interactive-lab.css", "./interactive-lab.js", "./assets/js/api-client.js", "./assets/js/connectivity-test.js"];
 
 self.addEventListener("install", event => {
