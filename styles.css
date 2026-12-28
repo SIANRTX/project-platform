@@ -3169,3 +3169,46 @@ body.public-auth .content:has(.auth-page){max-width:1240px!important;padding:32p
 .student-pdf-overlay{position:absolute!important;inset:0!important;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .student-pdf-ink{preserveAspectRatio:none}
 @media(max-width:700px){.student-library-toolbar{align-items:flex-start;flex-direction:column}.student-library-controls{width:100%}.student-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.student-book-cover{height:170px}.student-book-details{padding:10px}.student-book-details h3{font-size:11px}}
+
+
+/* SIRTA PDF reader — immersive, viewport-filling layout */
+body.student-pdf-fullscreen{overflow:hidden!important}
+body.student-pdf-fullscreen .app-shell{position:static!important;display:block!important;min-height:0!important}
+body.student-pdf-fullscreen .sidebar,
+body.student-pdf-fullscreen .topbar,
+body.student-pdf-fullscreen .mobile-tabbar,
+body.student-pdf-fullscreen .page-title,
+body.student-pdf-fullscreen .student-footer{display:none!important}
+body.student-pdf-fullscreen .content{position:fixed!important;inset:0!important;z-index:500!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;overflow:auto!important;background:#eef0f6!important}
+body.student-pdf-fullscreen .student-pdf-workspace{width:100%;min-height:100%;padding:clamp(10px,1.5vw,24px);background:#eef0f6}
+.student-pdf-heading{display:flex;align-items:center;gap:18px;max-width:1800px;margin:0 auto 12px;padding:8px 4px}
+.student-pdf-heading>div{flex:1;min-width:0}
+.student-pdf-heading h1{font-size:clamp(16px,1.5vw,23px);margin:2px 0}
+.student-pdf-heading small{color:#85879a;font-size:10px}
+.student-pdf-heading .student-pdf-page-label{padding:9px 13px;border-radius:10px;background:#fff;color:#6556c9;font-weight:800;font-size:12px}
+body.student-pdf-fullscreen .student-reader{max-width:1800px;min-height:calc(100dvh - 105px);margin:0 auto;border-radius:18px;background:#e8eaf1;box-shadow:0 12px 45px #24243b12;display:flex;flex-direction:column}
+body.student-pdf-fullscreen .student-reader-top{flex:none}
+body.student-pdf-fullscreen .student-reader-tools{flex:none}
+body.student-pdf-fullscreen .student-reader-layout{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 285px}
+body.student-pdf-fullscreen .student-pdf-stage{min-height:calc(100dvh - 265px);max-height:none;overflow:auto;align-items:center;justify-content:flex-start;padding:24px;overscroll-behavior:contain}
+body.student-pdf-fullscreen .student-pdf-page-wrap{margin:0 auto 18px;max-width:none}
+body.student-pdf-fullscreen .student-pdf-page-wrap canvas{max-width:none!important}
+body.student-pdf-fullscreen .student-reader-sidebar{min-height:0;max-height:calc(100dvh - 220px);overflow:auto;border-right:1px solid #e6e5ef}
+body.student-pdf-fullscreen .student-reader-side-list{max-height:45vh;overflow:auto}
+body.student-pdf-fullscreen .student-reader-status{flex:none}
+@media(max-width:850px){
+ body.student-pdf-fullscreen .student-reader-layout{grid-template-columns:1fr}
+ body.student-pdf-fullscreen .student-pdf-stage{min-height:55dvh;padding:14px 8px}
+ body.student-pdf-fullscreen .student-reader-sidebar{max-height:none;border-right:0;border-top:1px solid #e6e5ef}
+}
+@media(max-width:600px){
+ body.student-pdf-fullscreen .student-pdf-workspace{padding:6px}
+ body.student-pdf-fullscreen .student-pdf-heading{gap:8px;margin-bottom:6px}
+ body.student-pdf-fullscreen .student-pdf-heading h1{font-size:14px}
+ body.student-pdf-fullscreen .student-pdf-heading small{display:none}
+ body.student-pdf-fullscreen .student-pdf-heading .student-btn{padding:8px;font-size:9px}
+ body.student-pdf-fullscreen .student-reader{min-height:calc(100dvh - 65px);border-radius:12px}
+ body.student-pdf-fullscreen .student-reader-top{padding:9px}
+ body.student-pdf-fullscreen .student-reader-tools>button{padding:7px 8px}
+ body.student-pdf-fullscreen .student-pdf-stage{min-height:55dvh}
+}
