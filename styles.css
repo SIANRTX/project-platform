@@ -3532,3 +3532,11 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 .sirta-page-turn:focus-visible{outline:2px solid #87643e;outline-offset:3px}
 .sirta-paper-footer{padding-bottom:2px;padding-left:48px;padding-right:48px}
 @media(max-width:760px){.sirta-page-turn{bottom:9px;width:34px;height:32px;font-size:25px}.sirta-page-turn.left{left:8px}.sirta-page-turn.right{right:8px}.sirta-paper-footer{padding-left:37px;padding-right:37px}.sirta-notebook-status{height:36px;font-size:8px}}
+
+
+/* Close the open notebook with the same physical cover motion used when opening it. */
+.sirta-book-spread.is-closing{animation:sirtaSpreadClose 1.05s cubic-bezier(.72,.08,.84,.35) both!important;transform-origin:50% 50%;pointer-events:none}
+.sirta-book-spread.is-closing:before{content:"";position:absolute;z-index:90;top:0;bottom:0;right:0;width:50%;border-radius:0 8px 8px 0;background:linear-gradient(110deg,color-mix(in srgb,var(--book-cover) 85%,#fff),var(--book-cover) 55%,color-mix(in srgb,var(--book-cover) 72%,#000));border:1px solid #ffffff55;box-shadow:inset 10px 0 15px #ffffff22,12px 10px 25px #0003;transform-origin:0 50%;animation:sirtaRealCoverClose 1.05s cubic-bezier(.72,.08,.84,.35) both;backface-visibility:visible}
+@keyframes sirtaSpreadClose{0%{opacity:1;transform:scale(1)}55%{transform:scaleX(.58) scaleY(.94)}100%{opacity:1;transform:scaleX(.34) scaleY(.88) translateY(10px)}}
+@keyframes sirtaRealCoverClose{0%{transform:rotateY(-180deg);opacity:0;filter:brightness(.94)}35%{opacity:1;transform:rotateY(-128deg);filter:brightness(.9)}72%{transform:rotateY(-38deg);filter:brightness(.8)}100%{transform:rotateY(0deg);filter:brightness(.72)}}
+@media(prefers-reduced-motion:reduce){.sirta-book-spread.is-closing,.sirta-book-spread.is-closing:before{animation:none!important}}
