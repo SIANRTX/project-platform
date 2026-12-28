@@ -1,4 +1,4 @@
-# هم‌کلاسی | Hamkelasi
+# سیرتا | SIRTA
 
 پلتفرم فارسی راست‌به‌چپ برای یادگیری، اشتراک عکس و ویدئو و کلاس‌های آموزشی.
 
@@ -69,7 +69,7 @@ https://sianrtx.github.io/project-platform/connectivity-test.html
 ## استقرار Render
 
 1. در Render گزینه New Blueprint را انتخاب و مخزن را متصل کن.
-2. render.yaml سرویس hamkelas-api را تعریف می‌کند.
+2. render.yaml سرویس sirta-api را تعریف می‌کند.
 3. DATABASE_URL را به PostgreSQL پایدار متصل کن.
 4. SECRET_KEY باید محرمانه و تصادفی باشد.
 5. ALLOWED_ORIGINS باید دامنه دقیق GitHub Pages یا دامنه سفارشی سایت باشد.
