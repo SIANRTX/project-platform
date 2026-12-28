@@ -23,7 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, func, select
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, func, inspect, select, text as sql_text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker, selectinload
 from pydantic import BaseModel, Field
 
@@ -80,6 +80,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     account_type: Mapped[str] = mapped_column(String(30), default="personal")
+    profile_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     posts: Mapped[list["Post"]] = relationship(back_populates="owner")
 
@@ -177,6 +178,10 @@ def comment_json(comment: Comment) -> dict:
 
 
 Base.metadata.create_all(bind=engine)
+with engine.begin() as connection:
+    user_columns = {column["name"] for column in inspect(connection).get_columns("users")}
+    if "profile_json" not in user_columns:
+        connection.execute(sql_text("ALTER TABLE users ADD COLUMN profile_json TEXT"))
 
 app = FastAPI(title="SIRTA API", version="0.4.0", description="Python API for the SIRTA learning and video platform")
 app.add_middleware(
@@ -261,7 +266,11 @@ def require_admin(user: User = Depends(current_user)) -> User:
 
 
 def user_json(user: User) -> dict:
-    return {"id": user.id, "name": user.name, "email": user.email, "type": user.account_type}
+    try:
+        role_details = json.loads(user.profile_json or "{}")
+    except (TypeError, ValueError):
+        role_details = {}
+    return {"id": user.id, "name": user.name, "email": user.email, "type": user.account_type, "role_details": role_details if isinstance(role_details, dict) else {}}
 
 
 def private_media_url(key: str, owner_id: int, visibility: str, viewer_id: Optional[int]) -> str:
@@ -503,6 +512,7 @@ def register(
     email: str = Form(...),
     password: str = Form(...),
     account_type: str = Form("personal"),
+    profile_details: str = Form("{}"),
     db: Session = Depends(get_db),
 ):
     clean_email = email.strip().lower()
@@ -515,8 +525,15 @@ def register(
         raise HTTPException(422, "رمز عبور باید حداقل ۸ نویسه باشد.")
     if db.scalar(select(User).where(User.email == clean_email)):
         raise HTTPException(409, "این ایمیل قبلاً ثبت شده است.")
+    try:
+        parsed_profile = json.loads(profile_details or "{}")
+    except (TypeError, ValueError):
+        raise HTTPException(422, "اطلاعات تکمیلی حساب معتبر نیست.")
+    if not isinstance(parsed_profile, dict) or len(profile_details) > 8000:
+        raise HTTPException(422, "حجم اطلاعات تکمیلی حساب بیش از حد مجاز است.")
+    clean_profile = {str(key)[:60]: str(value)[:300] for key, value in parsed_profile.items() if isinstance(value, (str, int, float, bool))}
     allowed_types = {"personal", "student", "teacher", "school", "business"}
-    user = User(name=clean_name, email=clean_email, password_hash=password_hash.hash(password), account_type="admin" if clean_email in ADMIN_EMAILS else (account_type if account_type in allowed_types else "personal"))
+    user = User(name=clean_name, email=clean_email, password_hash=password_hash.hash(password), account_type="admin" if clean_email in ADMIN_EMAILS else (account_type if account_type in allowed_types else "personal"), profile_json=json.dumps(clean_profile, ensure_ascii=False))
     db.add(user)
     db.commit()
     db.refresh(user)
