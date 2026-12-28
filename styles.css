@@ -3266,3 +3266,13 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 .sirta-paper textarea:focus,.sirta-paper input:focus{box-shadow:none}
 @media(max-width:760px){.sirta-notebook-toolbar{padding:8px 10px;flex-wrap:wrap;justify-content:center;gap:8px}.sirta-notebook-brand{min-width:0;margin-left:auto}.sirta-notebook-exit{margin-right:auto}.sirta-notebook-tools{order:3;width:100%;gap:5px}.sirta-notebook-tools button{padding:7px 9px;font-size:9px}.sirta-notebook-stage{padding:12px 7px;align-items:flex-start}.sirta-book-spread{width:100%;height:auto;min-height:calc(100vh - 190px);grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr)}.sirta-paper{padding:17px 12px 26px}.sirta-paper.left{padding-right:17px}.sirta-paper.right{padding-left:17px}.sirta-paper.left:before{right:8px}.sirta-paper.right:before{left:8px}.sirta-paper-top{font-size:6px;margin-bottom:18px}.sirta-page-title{font-size:12px}.sirta-page-text{font-size:11px;line-height:27px}.sirta-ink-canvas{left:12px;right:12px;top:95px;width:calc(100% - 24px);height:calc(100% - 125px)}.sirta-book-spine i{width:9px;height:5px}.sirta-notebook-navigation{gap:9px}.sirta-notebook-navigation span{font-size:7px}.sirta-notebook-navigation button{padding:8px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.sirta-book-spread{animation:none}}
+
+/* Multiple independent notebooks and paper variants */
+.sirta-book-select{max-width:145px;border:1px solid #e3e0eb;background:#fff;border-radius:9px;padding:9px 10px;color:#555568;font:inherit;font-size:10px}
+.sirta-notebook-tools .sirta-create-book{background:#e8f4ed;color:#27734c;border-color:#cce7d7}
+.sirta-paper.paper-grid{background-color:#fffdf8;background-image:linear-gradient(#dce5f1 1px,transparent 1px),linear-gradient(90deg,#dce5f1 1px,transparent 1px);background-size:25px 25px}
+.sirta-paper.paper-dotted{background-color:#fffdf8;background-image:radial-gradient(#cbd6e5 1px,transparent 1px);background-size:19px 19px}
+.sirta-paper.paper-plain{background:#fffdf8}
+.sirta-paper.paper-grid:before,.sirta-paper.paper-dotted:before,.sirta-paper.paper-plain:before{opacity:.55}
+.sirta-page-text{cursor:text;caret-color:#6654c7}
+@media(max-width:760px){.sirta-book-select{max-width:110px}.sirta-notebook-tools .sirta-create-book{padding:7px 8px}}
