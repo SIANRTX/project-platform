@@ -3451,3 +3451,63 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
  .sirta-book-spread.turn-next>.sirta-paper.right,
  .sirta-book-spread.turn-prev>.sirta-paper.left{animation:none!important}
 }
+
+
+/* Final RTL notebook turn correction: next = left to right; previous = right to left.
+   Keep the binding and the opposite sheet above/below the turning leaf at all times. */
+.sirta-book-spread{
+  isolation:isolate;
+  overflow:visible!important;
+  perspective:1800px;
+}
+.sirta-book-spread>.sirta-book-spine{
+  position:relative;
+  z-index:30!important;
+  transform:translateZ(3px);
+  visibility:visible!important;
+  opacity:1!important;
+}
+.sirta-book-spread>.sirta-paper{
+  position:relative;
+  min-width:0;
+  overflow:hidden;
+}
+.sirta-book-spread.turn-next>.sirta-paper.left{
+  z-index:20!important;
+  transform-origin:100% 50%!important;
+  backface-visibility:visible!important;
+  animation:sirtaTurnLeftToRight 760ms cubic-bezier(.22,.72,.16,1) both!important;
+}
+.sirta-book-spread.turn-prev>.sirta-paper.right{
+  z-index:20!important;
+  transform-origin:0% 50%!important;
+  backface-visibility:visible!important;
+  animation:sirtaTurnRightToLeft 760ms cubic-bezier(.22,.72,.16,1) both!important;
+}
+.sirta-book-spread.turn-next>.sirta-paper.right,
+.sirta-book-spread.turn-prev>.sirta-paper.left{
+  z-index:4!important;
+  animation:none!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.sirta-book-spread>.sirta-book-cover-edge{z-index:2}
+.sirta-book-spread>.sirta-book-cover-edge.right{z-index:2}
+@keyframes sirtaTurnLeftToRight{
+  0%{transform:rotateY(0deg) translateZ(2px);filter:brightness(1);box-shadow:inset -18px 0 25px -16px #40332655,0 4px 8px #0001}
+  24%{transform:rotateY(38deg) translateZ(12px);filter:brightness(.94)}
+  52%{transform:rotateY(92deg) translateZ(28px);filter:brightness(.78);box-shadow:inset -28px 0 38px -15px #30251d88,0 12px 30px #0003}
+  78%{transform:rotateY(148deg) translateZ(15px);filter:brightness(.88)}
+  100%{transform:rotateY(180deg) translateZ(2px);filter:brightness(.96);box-shadow:inset 18px 0 25px -16px #40332644}
+}
+@keyframes sirtaTurnRightToLeft{
+  0%{transform:rotateY(0deg) translateZ(2px);filter:brightness(1);box-shadow:inset 18px 0 25px -16px #40332655,0 4px 8px #0001}
+  24%{transform:rotateY(-38deg) translateZ(12px);filter:brightness(.94)}
+  52%{transform:rotateY(-92deg) translateZ(28px);filter:brightness(.78);box-shadow:inset 28px 0 38px -15px #30251d88,0 12px 30px #0003}
+  78%{transform:rotateY(-148deg) translateZ(15px);filter:brightness(.88)}
+  100%{transform:rotateY(-180deg) translateZ(2px);filter:brightness(.96);box-shadow:inset -18px 0 25px -16px #40332644}
+}
+@media(prefers-reduced-motion:reduce){
+ .sirta-book-spread.turn-next>.sirta-paper.left,
+ .sirta-book-spread.turn-prev>.sirta-paper.right{animation:none!important}
+}
