@@ -3582,3 +3582,33 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 .sirta-book-spread>.sirta-page-turn.right{right:13px!important}
 .sirta-book-spread>.sirta-page-turn:disabled{pointer-events:none!important}
 @media(max-width:760px){.sirta-book-spread>.sirta-page-turn{bottom:9px!important}.sirta-book-spread>.sirta-page-turn.left{left:8px!important}.sirta-book-spread>.sirta-page-turn.right{right:8px!important}}
+
+
+/* Smoother, more natural motion for the smart notebook. */
+.sirta-book-spread.is-opening{
+  animation:sirtaSpreadGrow 1.38s cubic-bezier(.22,.61,.36,1) both!important;
+}
+.sirta-book-spread.is-opening:before{
+  animation:sirtaRealCoverOpen 1.38s cubic-bezier(.22,.61,.36,1) both!important;
+}
+.sirta-book-spread.turn-next{
+  animation:sirtaTurnNext 850ms cubic-bezier(.22,.61,.36,1) both!important;
+}
+.sirta-book-spread.turn-prev{
+  animation:sirtaTurnPrev 850ms cubic-bezier(.22,.61,.36,1) both!important;
+}
+.sirta-book-spread.turn-next .sirta-paper.right{
+  animation:sirtaLeafForward 850ms cubic-bezier(.22,.61,.36,1) both!important;
+}
+.sirta-book-spread.turn-prev .sirta-paper.left{
+  animation:sirtaLeafBackward 850ms cubic-bezier(.22,.61,.36,1) both!important;
+}
+.sirta-book-spread.is-closing{
+  animation:sirtaSpreadClose 1.32s cubic-bezier(.65,.05,.35,1) both!important;
+}
+.sirta-book-spread.is-closing:before{
+  animation:sirtaRealCoverClose 1.32s cubic-bezier(.65,.05,.35,1) both!important;
+}
+.sirta-page-turn{
+  transition:transform .28s cubic-bezier(.22,.61,.36,1),background .28s ease,box-shadow .28s ease!important;
+}
