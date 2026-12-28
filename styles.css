@@ -3241,3 +3241,6 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 .student-book-cover .student-cover-fallback{position:absolute;inset:0;display:grid;place-items:center;z-index:1;transition:opacity .2s}
 @media(max-width:850px){body.student-pdf-fullscreen .student-reader-layout{grid-template-columns:1fr}body.student-pdf-fullscreen .student-reader-sidebar{max-height:230px;border-right:0;border-top:1px solid #e6e5ef}body.student-pdf-fullscreen .student-pdf-stage{padding:12px 6px}}
 @media(max-width:600px){body.student-pdf-fullscreen .student-pdf-workspace{padding:5px}body.student-pdf-fullscreen .student-reader-tools{gap:5px;padding:7px}body.student-pdf-fullscreen .student-reader-tools>button{padding:7px 8px;font-size:9px}body.student-pdf-fullscreen .student-pdf-pages{gap:9px}}
+
+/* Persian study calendar refinements */
+.student-calendar-day.is-selected{outline:2px solid var(--student-primary,#6d5ce8);outline-offset:-3px;background:rgba(109,92,232,.12);font-weight:800}.student-calendar-quick-form{margin-top:18px;padding-top:16px;border-top:1px solid var(--student-border,rgba(120,120,150,.16))}.student-calendar-quick-form label{min-width:0}.student-calendar-quick-form .student-form-row{gap:10px}
