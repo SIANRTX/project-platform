@@ -1,6 +1,6 @@
 {
-  "name": "هم‌کلاسی | فضای یادگیری",
-  "short_name": "هم‌کلاسی",
+  "name": "سیرتا | فضای یادگیری",
+  "short_name": "سیرتا",
   "description": "آموزش، کلاس زنده و اشتراک ویدئو",
   "lang": "fa",
   "dir": "rtl",
@@ -11,7 +11,7 @@
   "theme_color": "#10131d",
   "icons": [
     {
-      "src": "./assets/hamkelasi-mark.svg",
+      "src": "./assets/sirta-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
