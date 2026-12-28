@@ -1,4 +1,4 @@
-# Hamkelas Python API
+# SIRTA Python API
 
 FastAPI backend for account registration/login, shared posts, media uploads and per-user likes.
 
