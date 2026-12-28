@@ -648,7 +648,15 @@ window.sirtaTurnNotebookPage=function(direction){
   if(created)save();
   studentNotebookSpread++;
  }else studentNotebookSpread=Math.max(0,studentNotebookSpread-1);
+ // Apply the physical leaf-turn animation to the newly rendered spread.
+ studentNotebookTurn=direction;
  setView("student-notebook");
+ window.setTimeout(()=>{
+  if(studentNotebookTurn===direction){
+   studentNotebookTurn="";
+   document.querySelector(".sirta-book-spread")?.classList.remove("turn-"+direction);
+  }
+ },720);
 };
 document.addEventListener("click",function(event){
  const button=event.target.closest?.("[data-notebook-page-turn]");
