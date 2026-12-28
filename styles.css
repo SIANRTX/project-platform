@@ -3566,10 +3566,10 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 }
 
 
-/* Make notebook page-turn controls receive pointer input above every page layer. */
+/* Keep the paper animation layers intact while raising only the page controls. */
 .sirta-book-spread > .sirta-paper{
   position:relative!important;
-  z-index:40!important;
+  z-index:5!important;
   pointer-events:auto!important;
 }
 .sirta-book-spread > .sirta-paper > .sirta-page-turn{
@@ -3577,7 +3577,6 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
   z-index:9999!important;
   display:flex!important;
   visibility:visible!important;
-  opacity:1!important;
   pointer-events:auto!important;
   cursor:pointer!important;
   touch-action:manipulation!important;
