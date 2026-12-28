@@ -645,10 +645,10 @@ function bindAuthPage(){
   try{
    if(apiUrl("/api/auth/login").startsWith("http")&&document.querySelector('meta[name="api-base"]')?.content?.trim()){
     const data=new FormData();data.set("email",email);data.set("password",password);
-    if(authMode==="register"){data.set("name",String(fd.get("name")||"").trim());data.set("account_type",role.accountType);}
+    if(authMode==="register"){data.set("name",String(fd.get("name")||"").trim());data.set("account_type",role.accountType);data.set("profile_details",JSON.stringify(roleDetails));}
     const response=await fetch(apiUrl(authMode==="login"?"/api/auth/login":"/api/auth/register"),{method:"POST",body:data});const result=await response.json();if(!response.ok)throw new Error(result.detail||"ورود یا ثبت‌نام ناموفق بود.");
     if(authMode==="login"&&result.user?.type&&result.user.type!==role.accountType){toast("این حساب با نقش انتخاب‌شده مطابقت ندارد؛ نقش درست را انتخاب کن.");return}
-    state.user={...result.user,token:result.access_token,typeValue:result.user.type,role:selectedAuthRole,roleDetails:authMode==="register"?roleDetails:(state.user?.roleDetails||{})};
+    state.user={...result.user,token:result.access_token,typeValue:result.user.type,role:selectedAuthRole,roleDetails:authMode==="register"?(result.user?.role_details||roleDetails):(result.user?.role_details||{})};
    }else if(authMode==="register"){state.user={id:"local-"+Date.now(),name:String(fd.get("name")||"").trim(),email,type:role.title,typeValue:role.accountType,role:selectedAuthRole,roleDetails};}
    else{if(!state.user||state.user.email!==email){toast("در حالت پیش‌نمایش، ابتدا ثبت‌نام کن؛ ورود مشترک پس از اتصال API فعال می‌شود.");return}if(state.user.typeValue&&state.user.typeValue!==role.accountType){toast("این حساب با نقش انتخاب‌شده مطابقت ندارد؛ نقش درست را انتخاب کن.");return}}
    save();await syncPublicPosts();setView("home");updateHome();toast("با موفقیت وارد سیرتا شدی.");
