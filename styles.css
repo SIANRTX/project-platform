@@ -2431,7 +2431,7 @@ body.public-auth .content:has(.auth-page)>footer{display:none}
 .auth-role-form{display:grid!important;grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr);max-width:1080px;min-height:690px;margin:0 auto;border:1px solid #ffffff1b!important;border-radius:27px!important;background:#121528!important;box-shadow:0 30px 90px #03040d77!important}
 .auth-form-aside{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:690px;padding:26px 30px;overflow:hidden;background:radial-gradient(circle at 30% 45%,var(--role-glow),transparent 42%),linear-gradient(150deg,#252044,#14172b 75%)}
 .auth-form-aside:after{content:"";position:absolute;width:350px;height:350px;border:1px solid #ffffff19;border-radius:50%;left:-190px;bottom:-120px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05}
-.auth-back-link{position:relative;z-index:2;align-self:flex-start;border:1px solid #ffffff25;background:#ffffff0b;color:#e5e2f5;border-radius:11px;padding:10px 13px;font:600 10px inherit;cursor:pointer}
+.auth-back-link{position:relative;z-index:2;align-self:flex-start;border:1px solid #ffffff25;background:#ffffff0b;color:#e5e2f5;border-radius:11px;padding:10px 13px;font:600 10px Vazirmatn,sans-serif;cursor:pointer}
 .auth-aside-art{position:relative;z-index:1;height:210px;display:grid;place-items:center}
 .auth-aside-art b{position:relative;z-index:2;font-size:85px;font-weight:400;filter:drop-shadow(0 15px 25px #0006)}
 .auth-aside-art small{position:absolute;bottom:8px;color:#ffffff9a;font:700 8px Arial,sans-serif;letter-spacing:2px}
@@ -2451,23 +2451,23 @@ body.public-auth .content:has(.auth-page)>footer{display:none}
 .auth-selected-role>span:nth-child(2){display:flex;flex-direction:column;gap:3px}
 .auth-selected-role small{font-size:9px;color:#9694ad}
 .auth-selected-role b{font-size:12px;color:#fff}
-.auth-selected-role button{margin-right:auto;border:0;background:transparent;color:var(--role-color);font:700 10px inherit;cursor:pointer}
+.auth-selected-role button{margin-right:auto;border:0;background:transparent;color:var(--role-color);font:700 10px Vazirmatn,sans-serif;cursor:pointer}
 .auth-panel-new .auth-tabs{background:#0d1020;border:1px solid #ffffff0d;border-radius:12px;padding:4px;margin-bottom:22px}
-.auth-panel-new .auth-tab{color:#9e9bb5;border-radius:9px;padding:11px;font:700 11px inherit}
+.auth-panel-new .auth-tab{color:#9e9bb5;border-radius:9px;padding:11px;font:700 11px Vazirmatn,sans-serif}
 .auth-panel-new .auth-tab.active{background:#292444;color:#e1dcff;box-shadow:0 4px 15px #0003}
 .auth-panel-new h2{font-size:23px;color:#fff;margin:0 0 4px}
 .auth-panel-new>.muted{font-size:10px;color:#a7a5bb;margin-bottom:14px;line-height:1.9}
 .auth-panel-new form{display:flex;flex-direction:column}
 .auth-panel-new .field-label{display:block;color:#d4d1e4;font-size:10px;font-weight:700;margin:10px 0 7px}
 .auth-panel-new .field-label small{color:#89869f;font-weight:400}
-.auth-panel-new .form-control{height:45px;border:1px solid #34364e;border-radius:11px;padding:0 13px;background:#0e1120!important;color:#f5f4fb!important;font:500 11px inherit;transition:border-color .2s,box-shadow .2s}
+.auth-panel-new .form-control{height:45px;border:1px solid #34364e;border-radius:11px;padding:0 13px;background:#0e1120!important;color:#f5f4fb!important;font:500 11px Vazirmatn,sans-serif;transition:border-color .2s,box-shadow .2s}
 .auth-panel-new .form-control::placeholder{color:#68677f}
 .auth-panel-new .form-control:focus{border-color:var(--role-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--role-color) 15%,transparent)}
 .auth-role-fields,.auth-account-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
 .auth-field-wide{grid-column:1/-1}
 .auth-terms{display:flex;align-items:center;gap:9px;margin-top:16px;color:#aaa8bf;font-size:9px;line-height:1.8}
 .auth-terms input{accent-color:#9685ff;width:15px;height:15px}
-.auth-help-link{align-self:flex-start;margin-top:14px;border:0;background:none;color:#b9adff;font:600 10px inherit;cursor:pointer}
+.auth-help-link{align-self:flex-start;margin-top:14px;border:0;background:none;color:#b9adff;font:600 10px Vazirmatn,sans-serif;cursor:pointer}
 .auth-panel-new .auth-submit{display:flex;justify-content:center;align-items:center;gap:13px;margin-top:19px;min-height:48px;border-radius:12px;background:linear-gradient(115deg,var(--role-color),#7966ef);color:#fff;font-size:12px;box-shadow:0 10px 28px var(--role-glow)}
 .auth-submit span{font-size:18px}
 .auth-panel-new .form-note{font-size:8px;color:#77758f;margin:12px 0 0;line-height:1.9}
