@@ -3540,3 +3540,6 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 @keyframes sirtaSpreadClose{0%{opacity:1;transform:scale(1)}55%{transform:scaleX(.58) scaleY(.94)}100%{opacity:1;transform:scaleX(.34) scaleY(.88) translateY(10px)}}
 @keyframes sirtaRealCoverClose{0%{transform:rotateY(-180deg);opacity:0;filter:brightness(.94)}35%{opacity:1;transform:rotateY(-128deg);filter:brightness(.9)}72%{transform:rotateY(-38deg);filter:brightness(.8)}100%{transform:rotateY(0deg);filter:brightness(.72)}}
 @media(prefers-reduced-motion:reduce){.sirta-book-spread.is-closing,.sirta-book-spread.is-closing:before{animation:none!important}}
+
+.sirta-page-turn{pointer-events:auto!important;z-index:100!important;touch-action:manipulation;cursor:pointer!important}
+.sirta-page-turn:disabled{opacity:.55;cursor:default!important}
