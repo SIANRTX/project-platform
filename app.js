@@ -656,7 +656,7 @@ window.sirtaTurnNotebookPage=function(direction){
    studentNotebookTurn="";
    document.querySelector(".sirta-book-spread")?.classList.remove("turn-"+direction);
   }
- },720);
+ },900);
 };
 document.addEventListener("click",function(event){
  const button=event.target.closest?.("[data-notebook-page-turn]");
