@@ -3543,3 +3543,24 @@ body.student-pdf-fullscreen .student-reader-status{flex:none}
 
 .sirta-page-turn{pointer-events:auto!important;z-index:100!important;touch-action:manipulation;cursor:pointer!important}
 .sirta-page-turn:disabled{opacity:.55;cursor:default!important}
+
+
+/* Closed notebook: cover on the right, exposed page edges on the left (RTL book orientation). */
+.sirta-closed-pages{
+  inset:8px 13px 7px 0;
+  border-radius:13px 4px 4px 13px;
+  box-shadow:inset 12px 0 14px #82766630;
+}
+.sirta-closed-cover{
+  inset:0 0 0 10px;
+  border-radius:15px 5px 5px 15px;
+  transform-origin:0 50%;
+}
+.sirta-closed-cover:after{
+  left:auto;
+  right:15px;
+  box-shadow:-3px 0 8px #0002;
+}
+.sirta-closed-cover:before{
+  border-radius:3px;
+}
